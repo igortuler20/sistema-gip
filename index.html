@@ -143,6 +143,12 @@ tr:hover td{background:rgba(255,255,255,.015)}
 
 
 /* Recrutamento */
+.locked{opacity:.35;pointer-events:none;filter:grayscale(.4)}
+.cod-card.destaque{border-color:var(--warn);box-shadow:0 0 0 3px rgba(229,165,36,.15)}
+.cod-box{display:flex;gap:8px;align-items:flex-start;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px}
+.cod{flex:1;font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--soft);word-break:break-all;white-space:pre-wrap}
+.mono-in{font-family:ui-monospace,Consolas,monospace;font-size:12px}
+
 .rec-grid{display:grid;grid-template-columns:1fr 320px;gap:16px;align-items:start}
 .rec-grid .score{position:sticky;top:96px}
 .q-sec{font-family:Rajdhani;font-weight:700;text-transform:uppercase;color:var(--blue2);letter-spacing:.6px;margin:16px 0 6px;font-size:15px}
@@ -733,6 +739,13 @@ function anterior(u){
 const REC_PADRAO = {
   notaMinima: 70,
   bonus: 5,
+  discordLink: "https://discord.gg/svXswJA74F",
+  roupas: {
+    conscritoF: "mascara 0 0;mao 15 0;calca 137 0;mochila 0 0;sapato 25 0;acessorio -1 0;camisa 14 0;colete 0 0;decalque 0 0;jaqueta 0 0;chapeu -1 -1;oculos -1 -1;brinco -1 -1;relogio -1 -1;pulseira -1 -1",
+    conscritoM: "",
+    recrutaF: "mascara 0 0;mao 0 0;calca 298 0;mochila 0 0;sapato 25 0;acessorio -1 0;camisa 724 0;colete 322 0;decalque 0 0;jaqueta 1377 0;chapeu -1 -1;oculos -1 -1;brinco -1 -1;relogio -1 -1;pulseira -1 -1",
+    recrutaM: "mascara 0 0;mao 0 0;calca 12 0;mochila 0 0;sapato 25 0;acessorio 0 0;camisa 15 0;colete 0 0;decalque 0 0;jaqueta 0 0;chapeu -1 -1;oculos -1 -1;brinco -1 -1;relogio -1 -1;pulseira -1 -1",
+  },
   questoes: [
     {sec:"Comunicação · Código Q", texto:"Explique o que é o Código Q e como ele é usado no início do turno. Cite 5 códigos e seus significados."},
     {sec:"Abordagem e Acompanhamento", texto:"Como é feita a revista em uma mulher quando não há policial feminina (Fox) em QAP?"},
@@ -762,7 +775,7 @@ const PERMS_REC = {
   verExcluidos: c => rankOf(c) >= 5,
   editarQuestoes: c => rankOf(c) >= 6,
 };
-const novoForm = () => ({ nome:"", id:"", sexo:"", modo:"guiado", resp:{}, bonus:false, obs:"", notaDireta:"" });
+const novoForm = () => ({ nome:"", id:"", sexo:"", roupaOk:false, modo:"guiado", resp:{}, bonus:false, obs:"", notaDireta:"" });
 S.rec = { lista:[], config:null, tab:"nova", form:novoForm(), busca:"", filtro:"todos", periodo:"30", verId:null, mostrarExcluidos:false };
 
 const recCfg = () => S.rec.config || REC_PADRAO;
@@ -781,7 +794,7 @@ function recIniciarListeners(){
     }
   }, e => console.warn("recrutamentos", e)));
   S.unsub.push(onSnapshot(doc(db,"config","recrutamento"), snap => {
-    S.rec.config = snap.exists() ? { ...REC_PADRAO, ...snap.data() } : null;
+    S.rec.config = snap.exists() ? { ...REC_PADRAO, ...snap.data(), roupas:{ ...REC_PADRAO.roupas, ...(snap.data().roupas||{}) } } : null;
     if(S.page==="recrutamento" && S.rec.tab!=="nova") render();
   }, e => console.warn("config rec", e)));
 }
@@ -807,7 +820,7 @@ function renderRecrutamento(c){
   const p = S.perfil;
   if(S.rec.verId) return recRenderRelatorio(c, S.rec.lista.find(r=>r.id===S.rec.verId));
   const tabs = [["nova","Nova avaliação"],["historico","Histórico"],["estatisticas","Estatísticas"]];
-  if(PERMS_REC.editarQuestoes(p.cargo)) tabs.push(["questoes","Questões"]);
+  if(PERMS_REC.editarQuestoes(p.cargo)) tabs.push(["questoes","Configuração"]);
   c.innerHTML = `
     <div class="toolbar"><div class="tabs" id="recTabs">${tabs.map(([k,n])=>`<button data-t="${k}" class="${S.rec.tab===k?"active":""}">${n}${k==="historico"?`<span class="n">${recAtivos().length}</span>`:""}</button>`).join("")}</div></div>
     <div id="recBody"></div>`;
@@ -857,6 +870,12 @@ function recRenderNova(el){
           </div>
         </div>
       </div>
+      ${f.sexo ? recBlocoCodigo({
+        titulo:`👕 Roupa de conscrito (${SEXO[f.sexo]})`, id:"roupaC",
+        desc:"Antes de começar a prova, envie a roupa de conscrito para o candidato.",
+        codigo: cfg.roupas[f.sexo==="F"?"conscritoF":"conscritoM"], marcado:f.roupaOk,
+        rotulo:"Já enviei a roupa de conscrito", destaque:!f.roupaOk }) : `<div class="msg info">Selecione o <b>sexo</b> do conscrito para ver a roupa de conscrito e liberar a prova.</div>`}
+      <div class="${f.sexo && f.roupaOk ? "" : "locked"}" id="provaBloco">
       ${f.modo==="guiado" ? `
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:10px;flex-wrap:wrap">
@@ -875,6 +894,7 @@ function recRenderNova(el){
         <div class="field" style="margin-bottom:0"><label>Observação sobre o conscrito ${f.modo==="direto"?'<span style="color:var(--bad)">*</span>':'<span class="muted" style="text-transform:none;font-weight:400">(opcional)</span>'}</label>
         <textarea class="input" id="rObs" rows="3" maxlength="600" placeholder="Postura, comunicação, pontos fortes e o que precisa melhorar…">${esc(f.obs)}</textarea></div>
       </div>
+      </div>
     </div>
     <div>
       <div class="card score" id="score"></div>
@@ -885,8 +905,10 @@ function recRenderNova(el){
   $("#rNome").oninput = e => { f.nome = e.target.value; upd(); };
   $("#rId").oninput = e => { f.id = e.target.value.replace(/\D/g,""); e.target.value = f.id; recAtualizarAvisoId(); upd(); };
   $("#rObs").oninput = e => { f.obs = e.target.value; upd(); };
-  $("#rSexo").onclick = e => { const b=e.target.closest("[data-s]"); if(!b) return; f.sexo=b.dataset.s;
-    $("#rSexo").querySelectorAll("button").forEach(x=>x.classList.toggle("active", x.dataset.s===f.sexo)); upd(); };
+  $("#rSexo").onclick = e => { const b=e.target.closest("[data-s]"); if(!b) return;
+    if(f.sexo !== b.dataset.s){ f.sexo = b.dataset.s; f.roupaOk = false; recRenderNova(el); } };
+  recLigarCodigo("roupaC", v => { f.roupaOk = v; $("#provaBloco")?.classList.toggle("locked", !v);
+    $("#roupaC")?.classList.toggle("destaque", !v); upd(); });
   $("#rModo").onclick = e => { const b=e.target.closest("[data-m]"); if(!b) return; f.modo=b.dataset.m; recRenderNova(el); };
   if(f.modo==="guiado"){
     const marcar = (row, v) => {
@@ -928,6 +950,7 @@ function recAtualizarScore(){
   if(f.nome.trim().length < 2) pendencias.push("nome do conscrito");
   if(!/^\d{1,10}$/.test(f.id)) pendencias.push("ID");
   if(!f.sexo) pendencias.push("sexo");
+  else if(!f.roupaOk) pendencias.push("confirmar envio da roupa de conscrito");
   if(faltam) pendencias.push(`${faltam} questão(ões) sem marcar`);
   if(!notaOk) pendencias.push("nota");
   if(f.modo==="direto" && f.obs.trim().length < 3) pendencias.push("observação");
@@ -945,10 +968,10 @@ function recAtualizarScore(){
     </div>
     <label class="check"><input type="checkbox" id="rBonus" ${f.bonus?"checked":""}> <span>+${cfg.bonus} pontos por <b>bom comportamento</b></span></label>
     ${pendencias.length?`<div class="msg info" style="margin:12px 0 0;font-size:12px">Falta: ${pendencias.join(", ")}.</div>`:""}
-    <button class="btn primary block" id="rSalvar" style="margin-top:12px" ${pendencias.length?"disabled":""}>Finalizar e gerar relatório</button>
+    <button class="btn primary block" id="rSalvar" style="margin-top:12px" ${pendencias.length?"disabled":""}>${r.aprovado?"Ir para o checklist final →":"Finalizar e gerar relatório"}</button>
     <div class="muted" style="font-size:11px;margin-top:8px;text-align:center">Aplicado por ${esc(S.perfil.nome)}</div>`;
   $("#rBonus").onchange = e => { f.bonus = e.target.checked; recAtualizarScore(); };
-  $("#rSalvar").onclick = recSalvar;
+  $("#rSalvar").onclick = recChecklistFinal;
 }
 
 function recAtualizarAvisoId(){
@@ -963,12 +986,52 @@ function recAtualizarAvisoId(){
     ⚠️ Este ID já fez a prova <b>${ant.length}x</b> (${reprov} reprovação${reprov===1?"":"ões"}).
     Última: <a data-ver="${esc(ult.id)}">${recNum(ult.numero)}</a> em ${fmtData(ult.criadoEm)} — <b>${ult.aprovado?"APROVADO":"REPROVADO"}</b> (${fmtNota(ult.notaFinal)}), por ${esc(ult.aplicadorNome)}.</div>`;
   box.querySelector("[data-ver]").onclick = e => { S.rec.verId = e.target.dataset.ver; render(); };
-  if(!S.rec.form.sexo && ult.candidatoSexo){ S.rec.form.sexo = ult.candidatoSexo; $("#rSexo")?.querySelectorAll("button").forEach(x=>x.classList.toggle("active", x.dataset.s===ult.candidatoSexo)); recAtualizarScore(); }
+  if(!S.rec.form.sexo && ult.candidatoSexo){ S.rec.form.sexo = ult.candidatoSexo; if(ult.candidatoNome && !S.rec.form.nome) S.rec.form.nome = ult.candidatoNome; const el=$("#recBody"); if(el){ const foco=document.activeElement?.id; recRenderNova(el); const i=foco&&$("#"+foco); if(i){ i.focus(); try{ i.setSelectionRange(i.value.length,i.value.length); }catch(e){} } return; } }
   if(!S.rec.form.nome && ult.candidatoNome){ S.rec.form.nome = ult.candidatoNome; const n=$("#rNome"); if(n) n.value = ult.candidatoNome; recAtualizarScore(); }
 }
 
-async function recSalvar(){
-  const btn = $("#rSalvar"); btn.disabled = true; btn.textContent = "Salvando…";
+function recBlocoCodigo({titulo, id, desc, codigo, marcado, rotulo, destaque, link}){
+  const vazio = !codigo;
+  return `<div class="card cod-card ${destaque?"destaque":""}" id="${id}" style="margin-bottom:16px">
+    <h3 style="margin-bottom:4px">${titulo}</h3>
+    <p class="muted" style="font-size:12px;margin-bottom:10px">${desc}</p>
+    ${vazio ? `<div class="msg err" style="font-size:12px">Código ainda não cadastrado. O Comando ou Sub Comando pode cadastrar em Recrutamento → Configuração.</div>`
+      : `<div class="cod-box"><code class="cod">${esc(codigo)}</code><button class="btn sm primary" data-copiar="${esc(codigo)}">📋 Copiar</button></div>`}
+    ${link?`<a href="${esc(codigo)}" target="_blank" rel="noopener" style="font-size:12px">Abrir link ↗</a>`:""}
+    <label class="check"><input type="checkbox" data-chk="${id}" ${marcado?"checked":""}> <span><b>${rotulo}</b></span></label>
+  </div>`;
+}
+function recLigarCodigo(id, onChange, raiz=document){
+  const box = raiz.querySelector("#"+id); if(!box) return;
+  box.querySelectorAll("[data-copiar]").forEach(b => b.onclick = async () => {
+    try{ await navigator.clipboard.writeText(b.dataset.copiar); b.textContent = "✓ Copiado"; setTimeout(()=>b.textContent="📋 Copiar", 1500); }
+    catch(e){ toast("Não foi possível copiar. Selecione o texto manualmente.", true); }
+  });
+  const chk = box.querySelector("[data-chk]"); if(chk) chk.onchange = e => onChange(e.target.checked);
+}
+
+// Checklist antes de concluir: Discord da Brava Police e uniforme de recruta (só para aprovados)
+function recChecklistFinal(){
+  const f = S.rec.form, cfg = recCfg(), r = recCalcular(f);
+  if(!r.aprovado) return recSalvar({ roupaConscrito:true, discord:null, uniformeRecruta:null });
+  const st = { discord:false, uniforme:false };
+  const m = modal(`
+    <h3>✅ Aprovado — checklist final</h3>
+    <p class="muted" style="margin-bottom:14px">${esc(f.nome)} · ID ${esc(f.id)} · nota ${fmtNota(r.final)}. Antes de concluir, confirme os envios:</p>
+    ${recBlocoCodigo({ titulo:"💬 Discord da Brava Police", id:"ckDisc", desc:"Envie o convite do Discord para o novo recruta.", codigo:cfg.discordLink, rotulo:"Já enviei o Discord da Brava Police", link:true })}
+    ${recBlocoCodigo({ titulo:`🎽 Uniforme de recruta (${SEXO[f.sexo]})`, id:"ckUni", desc:"Envie o uniforme de recruta para o aprovado.", codigo:cfg.roupas[f.sexo==="F"?"recrutaF":"recrutaM"], rotulo:"Já enviei o uniforme de recruta" })}
+    <div class="foot"><button class="btn" id="cancel">Voltar</button><button class="btn primary" id="conf" disabled>Concluir recrutamento</button></div>`);
+  m.querySelector(".modal").style.maxWidth = "640px";
+  const atual = () => { $("#conf",m).disabled = !(st.discord && st.uniforme); };
+  recLigarCodigo("ckDisc", v => { st.discord = v; atual(); }, m);
+  recLigarCodigo("ckUni", v => { st.uniforme = v; atual(); }, m);
+  $("#cancel",m).onclick = () => m.remove();
+  $("#conf",m).onclick = async () => { $("#conf",m).disabled = true; $("#conf",m).textContent = "Salvando…";
+    const ok = await recSalvar({ roupaConscrito:true, discord:true, uniformeRecruta:true }); if(ok) m.remove(); else atual(); };
+}
+
+async function recSalvar(checklist){
+  const btn = $("#rSalvar"); if(btn){ btn.disabled = true; btn.textContent = "Salvando…"; }
   const f = S.rec.form, cfg = recCfg(), r = recCalcular(f);
   const erros = f.modo==="guiado" ? cfg.questoes.map((q,i)=>({n:i+1, texto:q.texto})).filter(x=>f.resp[x.n-1]===false) : [];
   const dados = {
@@ -978,7 +1041,7 @@ async function recSalvar(){
     erros, notaBase: Math.round(r.base*10)/10, bonus: r.bonus, notaFinal: Math.round(r.final*10)/10,
     notaMinima: cfg.notaMinima, aprovado: r.aprovado, observacao: f.obs.trim(),
     aplicadorUid: S.user.uid, aplicadorNome: S.perfil.nome, aplicadorCargo: S.perfil.cargo,
-    criadoEm: serverTimestamp(), excluido: false
+    checklist, criadoEm: serverTimestamp(), excluido: false
   };
   try{
     const novoRef = doc(collection(db,"recrutamentos"));
@@ -992,8 +1055,8 @@ async function recSalvar(){
     await log("Recrutamento registrado", {id:null, nome:dados.candidatoNome}, `ID ${dados.candidatoId} · nota ${fmtNota(dados.notaFinal)} · ${dados.aprovado?"aprovado":"reprovado"}`);
     S.rec.form = novoForm();
     S.rec.verId = novoRef.id; S.rec.recemCriado = novoRef.id;
-    render();
-  }catch(e){ toast(errMsg(e), true); btn.disabled = false; btn.textContent = "Finalizar e gerar relatório"; }
+    render(); return true;
+  }catch(e){ toast(errMsg(e), true); const b=$("#rSalvar"); if(b){ b.disabled = false; b.textContent = "Finalizar e gerar relatório"; } return false; }
 }
 
 /* ---------- Relatório ---------- */
@@ -1098,6 +1161,10 @@ function recRenderRelatorio(c, r){
         ${r.erros?.length?`<h3 style="margin:20px 0 8px">Questões que errou (${r.erros.length})</h3>
           <ul class="erros">${r.erros.map(e=>`<li><b>${e.n}.</b> ${esc(e.texto)}</li>`).join("")}</ul>`:""}
         ${r.observacao?`<h3 style="margin:20px 0 8px">Observação</h3><p style="white-space:pre-wrap">${esc(r.observacao)}</p>`:""}
+        ${r.checklist?`<h3 style="margin:20px 0 8px">Checklist</h3><ul class="erros">
+          <li>${r.checklist.roupaConscrito?"✅":"—"} Roupa de conscrito enviada</li>
+          ${r.aprovado?`<li>${r.checklist.discord?"✅":"—"} Discord da Brava Police enviado</li>
+          <li>${r.checklist.uniformeRecruta?"✅":"—"} Uniforme de recruta enviado</li>`:""}</ul>`:""}
       </div>
     </div>`;
   $("#voltar").onclick = () => { S.rec.verId = null; S.rec.recemCriado = null; if(novo) S.rec.tab="historico"; render(); };
@@ -1239,6 +1306,16 @@ function recRenderQuestoes(el){
         </div>
         <p class="muted" style="font-size:12px">A nota vai de 0 a 100 e cada questão vale 100 ÷ número de questões. Mudanças valem só para avaliações novas.</p>
       </div>
+      <div class="card" style="margin-bottom:16px">
+        <h3 style="margin-bottom:12px">Discord e uniformes</h3>
+        <div class="field"><label>Link do Discord da Brava Police</label><input class="input" id="cDisc" value="${esc(cfg.discordLink)}"></div>
+        <div class="row2">
+          <div class="field"><label>Roupa de conscrito — Feminino</label><textarea class="input mono-in" id="rcF" rows="3">${esc(cfg.roupas.conscritoF)}</textarea></div>
+          <div class="field"><label>Roupa de conscrito — Masculino</label><textarea class="input mono-in" id="rcM" rows="3" placeholder="Cole aqui o código da roupa de conscrito masculina">${esc(cfg.roupas.conscritoM)}</textarea></div>
+          <div class="field"><label>Uniforme de recruta — Feminino</label><textarea class="input mono-in" id="ruF" rows="3">${esc(cfg.roupas.recrutaF)}</textarea></div>
+          <div class="field"><label>Uniforme de recruta — Masculino</label><textarea class="input mono-in" id="ruM" rows="3">${esc(cfg.roupas.recrutaM)}</textarea></div>
+        </div>
+      </div>
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>Questões (${qs.length})</h3><button class="btn sm" id="qAdd">+ Adicionar questão</button></div>
         <div id="qEd">${qs.map((q,i)=>`<div class="q-ed" data-i="${i}">
@@ -1265,7 +1342,8 @@ function recRenderQuestoes(el){
       if(validas.length < 1){ toast("Cadastre pelo menos uma questão.", true); return; }
       if(!(min>=0 && min<=100) || !(bon>=0 && bon<=20)){ toast("Confira a nota mínima e o bônus.", true); return; }
       try{
-        await setDoc(doc(db,"config","recrutamento"), { questoes:validas, notaMinima:min, bonus:bon, atualizadoPor:S.perfil.nome, atualizadoEm:serverTimestamp() });
+        const roupas = { conscritoF:$("#rcF").value.trim(), conscritoM:$("#rcM").value.trim(), recrutaF:$("#ruF").value.trim(), recrutaM:$("#ruM").value.trim() };
+        await setDoc(doc(db,"config","recrutamento"), { questoes:validas, notaMinima:min, bonus:bon, discordLink:$("#cDisc").value.trim(), roupas, atualizadoPor:S.perfil.nome, atualizadoEm:serverTimestamp() });
         await log("Questões do recrutamento atualizadas", null, `${validas.length} questões · mínimo ${min} · bônus ${bon}`);
         toast("Configuração salva."); S.rec.form.resp = {};
       }catch(e){ toast(errMsg(e), true); }
