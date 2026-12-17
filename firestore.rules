@@ -22,12 +22,15 @@ service cloud.firestore {
       }.get(c, 0);
     }
     function meuRank() { return rank(eu().cargo); }
+    // Equipe = membros da GIP (e exceções autorizadas). Militares (cargo 'Militar') só acessam a Academia.
+    function equipe() { return ativo() && meuRank() >= 1; }
+    function militar() { return ativo() && eu().cargo == 'Militar'; }
     // Maior cargo que cada um pode atribuir: Comando → todos, Sub Comando → até Supervisor,
     // Supervisor → até Instrutor. Os demais não gerenciam usuários.
     function maxAtribuir() {
       return meuRank() == 7 ? 7 : (meuRank() == 6 ? 5 : (meuRank() == 5 ? 3 : 0));
     }
-    function cargoValido(c) { return c == null || rank(c) > 0; }
+    function cargoValido(c) { return c == null || rank(c) > 0 || c == 'Militar'; }
     function statusValido(s) { return s in ['pendente', 'ativo', 'recusado', 'desativado', 'resetado']; }
     // Login por ID: o e-mail interno da conta é <ID>.<versão>@sistema-gip.local
     function emailDoId(pid, v) { return pid + '.' + string(v) + '@sistema-gip.local'; }
@@ -43,12 +46,14 @@ service cloud.firestore {
 
     // ---------- Usuários ----------
     match /users/{uid} {
-      allow read: if logado() && (request.auth.uid == uid || ativo());
+      allow read: if logado() && (request.auth.uid == uid || equipe());
 
       // Cadastro comum: entra como pendente, sem cargo
       // Primeiro acesso: vira Comando, desde que o meta/setup seja criado na mesma operação
       allow create: if logado() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['nome','passaporte','email','unidade','cargo','status','criadoEm','aprovadoPor','aprovadoEm'])
+        && request.resource.data.keys().hasOnly(['nome','passaporte','email','unidade','tipo','patente','cargo','status','criadoEm','aprovadoPor','aprovadoEm'])
+        && (!('tipo' in request.resource.data) || request.resource.data.tipo in ['equipe', 'militar'])
+        && (!('patente' in request.resource.data) || (request.resource.data.patente is string && request.resource.data.patente.size() <= 40))
         && (!('unidade' in request.resource.data) || (request.resource.data.unidade is string && request.resource.data.unidade.size() >= 2 && request.resource.data.unidade.size() <= 30))
         && request.resource.data.nome is string && request.resource.data.nome.size() > 1 && request.resource.data.nome.size() <= 60
         && request.resource.data.passaporte is string && request.resource.data.passaporte.matches('^[0-9]{1,10}$')
@@ -70,11 +75,13 @@ service cloud.firestore {
         && cargoValido(request.resource.data.cargo)
         && statusValido(request.resource.data.status)
         && (request.resource.data.status != 'ativo' || request.resource.data.cargo != null)
+        // Militar precisa de patente
+        && (request.resource.data.cargo != 'Militar' || (request.resource.data.patente is string && request.resource.data.patente.size() > 0))
         // Exceções (CORE, COT, outras guarnições): no máximo Instrutor
         && (request.resource.data.get('unidade', 'GIP') == 'GIP' || rank(request.resource.data.cargo) <= 3)
         && (request.resource.data.get('unidade', 'GIP') is string && request.resource.data.get('unidade', 'GIP').size() <= 30)
         && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['cargo','status','unidade','autorizacao','aprovadoPor','aprovadoEm','atualizadoPor','atualizadoEm']);
+             .hasOnly(['cargo','status','unidade','tipo','patente','autorizacao','aprovadoPor','aprovadoEm','atualizadoPor','atualizadoEm']);
 
       allow delete: if false;   // contas nunca são apagadas, apenas desativadas
     }
@@ -109,23 +116,23 @@ service cloud.firestore {
 
     // ---------- Contadores (numeração REC-0001...) ----------
     match /meta/contadores {
-      allow read: if ativo();
-      allow create: if ativo() && request.resource.data.keys().hasOnly(['recrutamento'])
+      allow read: if equipe();
+      allow create: if equipe() && request.resource.data.keys().hasOnly(['recrutamento'])
         && request.resource.data.recrutamento == 1;
-      allow update: if ativo() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['recrutamento'])
+      allow update: if equipe() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['recrutamento'])
         && request.resource.data.recrutamento == resource.data.get('recrutamento', 0) + 1;
       allow delete: if false;
     }
 
     // ---------- Configuração da prova de recrutamento ----------
     match /config/recrutamento {
-      allow read: if ativo();
+      allow read: if equipe();
       allow write: if ativo() && meuRank() >= 6;
     }
 
     // ---------- Recrutamentos ----------
     match /recrutamentos/{id} {
-      allow read: if ativo();
+      allow read: if equipe();
       allow create: if ativo() && meuRank() >= 1
         && request.resource.data.aplicadorUid == request.auth.uid
         && request.resource.data.excluido == false
@@ -142,6 +149,31 @@ service cloud.firestore {
         && resource.data.excluido == false && request.resource.data.excluido == true
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['excluido','excluidoPor','excluidoEm','motivoExclusao']);
       allow delete: if false;
+    }
+
+    // ---------- Academia: patentes da militar (lista pública, usada no cadastro) ----------
+    match /config/academia {
+      allow read: if true;
+      allow write: if equipe() && meuRank() >= 6;
+    }
+
+    // ---------- Academia: cursos (conteúdos e provas em HTML) ----------
+    // visivelPara: [] = oculto · ['todos'] = todas as patentes · lista de patentes
+    function podeVerCurso(c) {
+      return equipe() || (militar() && ('todos' in c.visivelPara || eu().patente in c.visivelPara));
+    }
+    match /cursos/{id} {
+      allow read: if podeVerCurso(resource.data);
+      allow create, update: if equipe() && meuRank() >= 4
+        && request.resource.data.titulo is string && request.resource.data.titulo.size() > 1
+        && request.resource.data.tipo in ['conteudo', 'prova']
+        && request.resource.data.visivelPara is list;
+      allow delete: if equipe() && meuRank() >= 4;
+
+      match /partes/{n} {
+        allow read: if podeVerCurso(get(/databases/$(database)/documents/cursos/$(id)).data);
+        allow write: if equipe() && meuRank() >= 4;
+      }
     }
 
     // ---------- Histórico de ações (somente leitura para Comando e Sub Comando) ----------
