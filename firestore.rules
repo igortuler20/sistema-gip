@@ -1,0 +1,87 @@
+rules_version = '2';
+// ============================================================
+//  SISTEMA GIP · Regras de segurança do Firestore
+//  Cole este conteúdo em: Firestore Database → Regras → Publicar
+// ============================================================
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Funções auxiliares ----------
+    function logado() { return request.auth != null; }
+    function userPath(uid) { return /databases/$(database)/documents/users/$(uid); }
+    function eu() { return get(userPath(request.auth.uid)).data; }
+    function ativo() {
+      return logado() && exists(userPath(request.auth.uid))
+             && eu().status == 'ativo' && eu().cargo != null;
+    }
+    // Hierarquia da GIP (maior número = cargo mais alto)
+    function rank(c) {
+      return c == null ? 0 : {
+        'Comando': 7, 'Sub Comando': 6, 'Supervisor': 5, 'Instrutor Chefe': 4,
+        'Instrutor': 3, 'Instrutor Auxiliar': 2, 'Recrutador': 1
+      }.get(c, 0);
+    }
+    function meuRank() { return rank(eu().cargo); }
+    // Maior cargo que cada um pode atribuir: Comando → todos, Sub Comando → até Supervisor,
+    // Supervisor → até Instrutor. Os demais não gerenciam usuários.
+    function maxAtribuir() {
+      return meuRank() == 7 ? 7 : (meuRank() == 6 ? 5 : (meuRank() == 5 ? 3 : 0));
+    }
+    function cargoValido(c) { return c == null || rank(c) > 0; }
+    function statusValido(s) { return s in ['pendente', 'ativo', 'recusado', 'desativado']; }
+
+    // ---------- Primeiro acesso (cria o primeiro Comando) ----------
+    match /meta/setup {
+      allow read: if logado();
+      allow create: if logado()
+        && request.resource.data.comandoUid == request.auth.uid
+        && getAfter(userPath(request.auth.uid)).data.cargo == 'Comando';
+      allow update, delete: if false;
+    }
+
+    // ---------- Usuários ----------
+    match /users/{uid} {
+      allow read: if logado() && (request.auth.uid == uid || ativo());
+
+      // Cadastro comum: entra como pendente, sem cargo
+      // Primeiro acesso: vira Comando, desde que o meta/setup seja criado na mesma operação
+      allow create: if logado() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nome','passaporte','email','cargo','status','criadoEm','aprovadoPor','aprovadoEm'])
+        && request.resource.data.nome is string && request.resource.data.nome.size() > 1 && request.resource.data.nome.size() <= 60
+        && request.resource.data.passaporte is string && request.resource.data.passaporte.matches('^[0-9]{1,10}$')
+        && (
+          (request.resource.data.status == 'pendente' && request.resource.data.cargo == null)
+          ||
+          (request.resource.data.status == 'ativo' && request.resource.data.cargo == 'Comando'
+            && !exists(/databases/$(database)/documents/meta/setup)
+            && getAfter(/databases/$(database)/documents/meta/setup).data.comandoUid == request.auth.uid)
+        );
+
+      // Gestão: só quem tem cargo suficiente, nunca a própria conta,
+      // e só sobre quem está no mesmo nível ou abaixo do que pode atribuir
+      allow update: if ativo() && request.auth.uid != uid
+        && maxAtribuir() > 0
+        && rank(resource.data.cargo) <= maxAtribuir()
+        && rank(request.resource.data.cargo) <= maxAtribuir()
+        && cargoValido(request.resource.data.cargo)
+        && statusValido(request.resource.data.status)
+        && (request.resource.data.status != 'ativo' || request.resource.data.cargo != null)
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['cargo','status','aprovadoPor','aprovadoEm','atualizadoPor','atualizadoEm']);
+
+      allow delete: if false;   // contas nunca são apagadas, apenas desativadas
+    }
+
+    // ---------- Histórico de ações (somente leitura para Comando e Sub Comando) ----------
+    match /logs/{id} {
+      allow read: if ativo() && meuRank() >= 6;
+      allow create: if ativo() && request.resource.data.porUid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // Qualquer outra coleção fica bloqueada até os próximos módulos
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
