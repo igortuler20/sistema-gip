@@ -141,13 +141,56 @@ tr:hover td{background:rgba(255,255,255,.015)}
 .spin{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--blue2);border-radius:50%;animation:s 1s linear infinite}
 @keyframes s{to{transform:rotate(360deg)}}
 
+
+/* Recrutamento */
+.rec-grid{display:grid;grid-template-columns:1fr 320px;gap:16px;align-items:start}
+.rec-grid .score{position:sticky;top:96px}
+.q-sec{font-family:Rajdhani;font-weight:700;text-transform:uppercase;color:var(--blue2);letter-spacing:.6px;margin:16px 0 6px;font-size:15px}
+.q-row{display:grid;grid-template-columns:30px 1fr auto;gap:12px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;background:var(--bg2);cursor:pointer;transition:.12s}
+.q-row:hover{border-color:#24395c}
+.q-row.sel{box-shadow:0 0 0 2px rgba(0,102,255,.35)}
+.q-row.is-ok{border-color:rgba(31,184,106,.45);background:rgba(31,184,106,.06)}
+.q-row.is-bad{border-color:rgba(229,72,77,.45);background:rgba(229,72,77,.06)}
+.q-n{width:28px;height:28px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+.q-t{font-size:13.5px}
+.q-btns{display:flex;gap:6px}
+.qb{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;color:var(--soft);white-space:nowrap}
+.qb.ok.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.qb.bad.on{background:var(--bad);border-color:var(--bad);color:#fff}
+.qb.ok:hover{border-color:var(--ok)} .qb.bad:hover{border-color:var(--bad)}
+.score .lbl{color:var(--muted);font-size:12px;text-transform:uppercase;font-weight:600;letter-spacing:.4px}
+.score-val{font-family:Rajdhani;font-size:64px;font-weight:700;line-height:1}
+.score-val small{font-size:20px;color:var(--muted);margin-left:4px}
+.score-val.ok{color:var(--ok)} .score-val.bad{color:var(--bad)}
+.bar{position:relative;height:8px;background:var(--bg2);border-radius:8px;margin:10px 0 6px;overflow:visible}
+.bar-fill{height:100%;border-radius:8px;transition:width .2s}
+.bar-fill.ok{background:var(--ok)} .bar-fill.bad{background:var(--bad)}
+.bar-min{position:absolute;top:-4px;width:2px;height:16px;background:var(--soft)}
+.score-badge{text-align:center;font-family:Rajdhani;font-weight:700;font-size:20px;border-radius:10px;padding:8px;margin-bottom:12px}
+.score-badge.ok{background:rgba(31,184,106,.15);color:#7FF0B4;border:1px solid rgba(31,184,106,.4)}
+.score-badge.bad{background:rgba(229,72,77,.12);color:#FFA3A6;border:1px solid rgba(229,72,77,.35)}
+.score-lines div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
+.score-lines span{color:var(--muted)}
+.check{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13px;cursor:pointer}
+.check input{width:16px;height:16px;accent-color:var(--blue2)}
+textarea.input{resize:vertical;font-family:inherit}
+.rel-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;align-items:start}
+.card-img img{width:100%;border-radius:10px;border:1px solid var(--line);display:block}
+.erros{padding-left:0;list-style:none}
+.erros li{padding:6px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--soft)}
+.hbar{margin-bottom:12px}
+.hbar-top{display:flex;justify-content:space-between;gap:12px;font-size:13px}
+.q-ed{display:grid;grid-template-columns:30px 190px 1fr auto;gap:8px;align-items:start;margin-bottom:8px}
+.q-ed-btns{display:flex;gap:4px}
+@media(max-width:1100px){.rec-grid,.rel-grid{grid-template-columns:1fr}.rec-grid .score{position:static}.q-ed{grid-template-columns:30px 1fr}.q-ed .q-txt-in,.q-ed-btns{grid-column:2}}
+@media(max-width:600px){.q-row{grid-template-columns:30px 1fr}.q-btns{grid-column:2}}
 @media(max-width:1000px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){
   .app{grid-template-columns:1fr}
   .side{position:fixed;left:-260px;width:250px;z-index:40;transition:left .2s}
   .side.open{left:0}
   .menu-btn{display:inline-flex}
-  .content{padding:18px 14px 50px}.topbar{padding:14px}
+  .content{padding:18px 14px 50px}.topbar{padding:14px}#relogio{display:none}
   .g4,.g3,.row2{grid-template-columns:1fr}
 }
 </style>
@@ -250,7 +293,7 @@ const { initializeApp } = await import(FB+"firebase-app.js");
 const { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
         signOut } = await import(FB+"firebase-auth.js");
 const { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, query, orderBy, limit,
-        onSnapshot, serverTimestamp, writeBatch } = await import(FB+"firebase-firestore.js");
+        onSnapshot, serverTimestamp, writeBatch, runTransaction } = await import(FB+"firebase-firestore.js");
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -425,7 +468,7 @@ function telaStatus(){
    ===================================================================== */
 const PAGES = [
   {id:"inicio", ico:"🏠", nome:"Início", grupo:"Painel", pode:()=>true},
-  {id:"recrutamento", ico:"📝", nome:"Recrutamento", grupo:"Módulos", pode:c=>PERMS.recrutamento(c), soon:true,
+  {id:"recrutamento", ico:"📝", nome:"Recrutamento", grupo:"Módulos", pode:c=>PERMS.recrutamento(c),
     desc:"Aplicação da prova de recrutamento (guiada ou direta), nota, bônus de comportamento e relatório para o Discord.",
     itens:["Modo guiado: 20 questões × 5 pontos, Correta/Incorreta","Modo direto: nota + observação obrigatória","+5 pontos por bom comportamento · aprovação com 70","Cartão de resultado (imagem) e texto para o Discord","Histórico por passaporte e aviso de reprovação anterior"]},
   {id:"cfo", ico:"🎓", nome:"Curso CFO", grupo:"Módulos", pode:c=>PERMS.cfo(c), soon:true,
@@ -489,6 +532,7 @@ function montarPainel(){
       if(S.page==="usuarios" || S.page==="inicio") render();
     }, e => console.warn(e)));
   }
+  if(PERMS.recrutamento(p.cargo)) recIniciarListeners();
   render();
 }
 
@@ -502,6 +546,7 @@ function render(){
   if(S.page==="inicio") return renderInicio(c);
   if(S.page==="usuarios") return renderUsuarios(c);
   if(S.page==="historico") return renderHistorico(c);
+  if(S.page==="recrutamento") return renderRecrutamento(c);
   c.innerHTML = `<div class="card placeholder"><div class="ico">${pg.ico}</div><h3>${pg.nome}</h3>
     <p class="muted">${esc(pg.desc)}</p><ul>${pg.itens.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>
     <p style="margin-top:18px"><span class="badge pendente">Módulo em construção</span></p></div>`;
@@ -514,7 +559,9 @@ function renderInicio(c){
   const ativos = S.usuarios.filter(u=>u.status==="ativo").length;
   const pend = S.usuarios.filter(u=>u.status==="pendente").length;
   const h = new Date().getHours(); const saud = h<12?"Bom dia":h<18?"Boa tarde":"Boa noite";
-  const mods = PAGES.filter(x=>x.soon && x.pode(p.cargo));
+  const mods = PAGES.filter(x=>x.grupo==="Módulos" && x.pode(p.cargo));
+  const sete = (S.rec?.lista||[]).filter(r=>!r.excluido && r.criadoEm?.toDate && Date.now()-r.criadoEm.toDate().getTime() < 7*86400000);
+  const seteApr = sete.filter(r=>r.aprovado).length;
   c.innerHTML = `
     <div class="card hero"><img src="${LOGO}" alt="GIP"><div>
       <h3>${saud}, ${esc(p.nome)}</h3>
@@ -525,13 +572,13 @@ function renderInicio(c){
       <div class="card stat"><div class="lbl">Cadastros pendentes</div><div class="val" style="color:${pend?"var(--warn)":"inherit"}">${pend}</div>
         <div class="sub">${pend?`<a data-go="usuarios">Revisar agora →</a>`:"Nenhum aguardando"}</div></div>
       <div class="card stat"><div class="lbl">Membros ativos</div><div class="val">${ativos}</div><div class="sub">no sistema</div></div>
-      <div class="card stat"><div class="lbl">Recrutamentos</div><div class="val">—</div><div class="sub">módulo em breve</div></div>
+      <div class="card stat"><div class="lbl">Recrutamentos (7 dias)</div><div class="val">${sete.length}</div><div class="sub">${seteApr} aprovado(s) · <a data-go="recrutamento">abrir →</a></div></div>
       <div class="card stat"><div class="lbl">Upamentos pendentes</div><div class="val">—</div><div class="sub">módulo em breve</div></div>
     </div>` : ""}
     <h3 style="font-size:16px;text-transform:uppercase;color:var(--soft);margin-bottom:10px">Módulos</h3>
     <div class="grid g4">
       ${mods.map(m=>`<div class="card mod" data-go="${m.id}"><div class="ico">${m.ico}</div><h3>${m.nome}</h3><p>${esc(m.desc)}</p>
-        <span class="badge pendente" style="align-self:flex-start">Em breve</span></div>`).join("")}
+        ${m.soon?`<span class="badge pendente" style="align-self:flex-start">Em breve</span>`:`<span class="badge ativo" style="align-self:flex-start">Disponível</span>`}</div>`).join("")}
     </div>`;
   c.querySelectorAll("[data-go]").forEach(el => el.onclick = () => ir(el.dataset.go));
 }
@@ -679,6 +726,542 @@ function anterior(u){
     .sort((a,z)=>((z.atualizadoEm?.seconds||0)-(a.atualizadoEm?.seconds||0)))[0];
   return old ? old.cargo : null;
 }
+
+/* =====================================================================
+   MÓDULO: RECRUTAMENTO
+   ===================================================================== */
+const REC_PADRAO = {
+  notaMinima: 70,
+  bonus: 5,
+  questoes: [
+    {sec:"Comunicação · Código Q", texto:"Explique o que é o Código Q e como ele é usado no início do turno. Cite 5 códigos e seus significados."},
+    {sec:"Abordagem e Acompanhamento", texto:"Como é feita a revista em uma mulher quando não há policial feminina (Fox) em QAP?"},
+    {sec:"Abordagem e Acompanhamento", texto:"Qual princípio deve orientar o uso da força pelo policial?"},
+    {sec:"Abordagem e Acompanhamento", texto:"Em quais situações o policial pode utilizar força letal?"},
+    {sec:"Abordagem e Acompanhamento", texto:"Quais são as funções do P1, P2 e P3 durante o patrulhamento em viatura?"},
+    {sec:"Abordagem e Acompanhamento", texto:"Quantas VTRs iniciam um acompanhamento padrão?"},
+    {sec:"Abordagem e Acompanhamento", texto:"O que é um acompanhamento de baixa complexidade?"},
+    {sec:"Abordagem e Acompanhamento", texto:"O que é um acompanhamento de média complexidade?"},
+    {sec:"Abordagem e Acompanhamento", texto:"O que é um acompanhamento de alta complexidade (visual armado)?"},
+    {sec:"Gerais", texto:"Quando podem ser efetuados disparos (Código 5) contra um cidadão?"},
+    {sec:"Gerais", texto:"Qual é a conduta exigida do policial na comunicação via rádio durante o turno?"},
+    {sec:"Gerais", texto:"Quando o Aviso de Miranda deve ser lido? Recite-o."},
+    {sec:"Gerais", texto:"O que é o uso progressivo da força e como ele funciona?"},
+    {sec:"Gerais", texto:"Qual é o papel do policial para o bem da sociedade?"},
+    {sec:"Gerais", texto:"Questão 15 — texto não definido na planilha (o Comando pode editar em Questões)."},
+    {sec:"Gerais", texto:"Quando a revista veicular é permitida sem mandado judicial?"},
+    {sec:"Gerais", texto:"Quando um cidadão que desobedece a uma ordem policial pode ser preso?"},
+    {sec:"Práticas", texto:"Faça uma chamada completa no rádio informando um acompanhamento em andamento."},
+    {sec:"Práticas", texto:"Uma pessoa está usando máscara em uma praça pública. O que o policial deve fazer?"},
+    {sec:"Práticas", texto:"Interprete os códigos QTI, QRU, QTH e QRR e monte uma chamada realista de ocorrência."},
+  ]
+};
+const PERMS_REC = {
+  aplicar:   c => rankOf(c) >= 1,
+  excluirTodos: c => rankOf(c) >= 5,
+  verExcluidos: c => rankOf(c) >= 5,
+  editarQuestoes: c => rankOf(c) >= 6,
+};
+const novoForm = () => ({ nome:"", id:"", modo:"guiado", resp:{}, bonus:false, obs:"", notaDireta:"" });
+S.rec = { lista:[], config:null, tab:"nova", form:novoForm(), busca:"", filtro:"todos", periodo:"30", verId:null, mostrarExcluidos:false };
+
+const recCfg = () => S.rec.config || REC_PADRAO;
+const recNum = n => "REC-" + String(n||0).padStart(4,"0");
+const fmtNota = n => (Math.round(n*10)/10).toLocaleString("pt-BR");
+const recAtivos = () => S.rec.lista.filter(r => !r.excluido);
+
+function recIniciarListeners(){
+  S.unsub.push(onSnapshot(query(collection(db,"recrutamentos"), orderBy("criadoEm","desc"), limit(1000)), snap => {
+    S.rec.lista = snap.docs.map(d => ({id:d.id, ...d.data()}));
+    if(S.page==="inicio") render();
+    if(S.page==="recrutamento"){
+      if(S.rec.tab==="nova" && !S.rec.verId) recAtualizarAvisoId();
+      else render();
+    }
+  }, e => console.warn("recrutamentos", e)));
+  S.unsub.push(onSnapshot(doc(db,"config","recrutamento"), snap => {
+    S.rec.config = snap.exists() ? { ...REC_PADRAO, ...snap.data() } : null;
+    if(S.page==="recrutamento" && S.rec.tab!=="nova") render();
+  }, e => console.warn("config rec", e)));
+}
+
+// Cálculo da nota
+function recCalcular(f){
+  const cfg = recCfg(), n = cfg.questoes.length;
+  let base = 0, acertos = 0, respondidas = 0;
+  if(f.modo==="guiado"){
+    for(let i=0;i<n;i++){ if(f.resp[i]===true){acertos++;respondidas++;} else if(f.resp[i]===false) respondidas++; }
+    base = n ? (acertos * 100 / n) : 0;
+  } else {
+    const v = parseFloat(String(f.notaDireta).replace(",","."));
+    base = isNaN(v) ? 0 : Math.max(0, Math.min(100, v));
+  }
+  const bonus = f.bonus ? cfg.bonus : 0;
+  const final = Math.min(100, base + bonus);
+  return { base, bonus, final, aprovado: final >= cfg.notaMinima, acertos, respondidas, total:n };
+}
+
+/* ---------- Página ---------- */
+function renderRecrutamento(c){
+  const p = S.perfil;
+  if(S.rec.verId) return recRenderRelatorio(c, S.rec.lista.find(r=>r.id===S.rec.verId));
+  const tabs = [["nova","Nova avaliação"],["historico","Histórico"],["estatisticas","Estatísticas"]];
+  if(PERMS_REC.editarQuestoes(p.cargo)) tabs.push(["questoes","Questões"]);
+  c.innerHTML = `
+    <div class="toolbar"><div class="tabs" id="recTabs">${tabs.map(([k,n])=>`<button data-t="${k}" class="${S.rec.tab===k?"active":""}">${n}${k==="historico"?`<span class="n">${recAtivos().length}</span>`:""}</button>`).join("")}</div></div>
+    <div id="recBody"></div>`;
+  $("#recTabs").onclick = e => { const t=e.target.closest("[data-t]"); if(!t) return; S.rec.tab=t.dataset.t; render(); };
+  const body = $("#recBody");
+  if(S.rec.tab==="nova") return recRenderNova(body);
+  if(S.rec.tab==="historico") return recRenderHistorico(body);
+  if(S.rec.tab==="estatisticas") return recRenderEstatisticas(body);
+  if(S.rec.tab==="questoes") return recRenderQuestoes(body);
+}
+
+/* ---------- Nova avaliação ---------- */
+function recRenderNova(el){
+  const f = S.rec.form, cfg = recCfg();
+  let secAtual = "", qHTML = "";
+  cfg.questoes.forEach((q,i) => {
+    if(q.sec !== secAtual){ secAtual = q.sec; qHTML += `<div class="q-sec">${esc(q.sec)}</div>`; }
+    const r = f.resp[i];
+    qHTML += `<div class="q-row ${r===true?"is-ok":r===false?"is-bad":""}" data-q="${i}">
+      <div class="q-n">${i+1}</div>
+      <div class="q-t">${esc(q.texto)}</div>
+      <div class="q-btns">
+        <button class="qb ok ${r===true?"on":""}" data-v="1" title="Correta">✓ Correta</button>
+        <button class="qb bad ${r===false?"on":""}" data-v="0" title="Incorreta">✗ Incorreta</button>
+      </div></div>`;
+  });
+  el.innerHTML = `
+  <div class="rec-grid">
+    <div>
+      <div class="card" style="margin-bottom:16px">
+        <h3 style="margin-bottom:12px">Candidato</h3>
+        <div class="row2">
+          <div class="field"><label>Nome do conscrito</label><input class="input" id="rNome" maxlength="60" value="${esc(f.nome)}" placeholder="Ex.: Kleber Souza"></div>
+          <div class="field"><label>ID (passaporte)</label><input class="input" id="rId" inputmode="numeric" maxlength="10" value="${esc(f.id)}" placeholder="Ex.: 663"></div>
+        </div>
+        <div id="avisoId"></div>
+        <div class="field" style="margin-bottom:0"><label>Modo da avaliação</label>
+          <div class="tabs" id="rModo" style="display:inline-flex">
+            <button data-m="guiado" class="${f.modo==="guiado"?"active":""}">📋 Guiado (questão por questão)</button>
+            <button data-m="direto" class="${f.modo==="direto"?"active":""}">⚡ Direto (só a nota)</button>
+          </div>
+        </div>
+      </div>
+      ${f.modo==="guiado" ? `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:10px;flex-wrap:wrap">
+          <h3>Questões</h3>
+          <div style="display:flex;gap:6px"><button class="btn sm" id="todasOk">Marcar todas corretas</button><button class="btn sm" id="limpar">Limpar</button></div>
+        </div>
+        <p class="muted" style="font-size:12px;margin-bottom:6px">Cada questão vale ${fmtNota(100/cfg.questoes.length)} pontos. Atalho: clique na linha e use <span class="mono">C</span> (correta) ou <span class="mono">X</span> (incorreta).</p>
+        <div id="qList">${qHTML}</div>
+      </div>` : `
+      <div class="card">
+        <h3 style="margin-bottom:12px">Nota da prova</h3>
+        <div class="field"><label>Nota (0 a 100)</label><input class="input" id="rNota" inputmode="decimal" style="max-width:180px;font-size:20px" value="${esc(f.notaDireta)}" placeholder="Ex.: 85"></div>
+        <p class="muted" style="font-size:12px">No modo direto, a observação sobre o conscrito é obrigatória.</p>
+      </div>`}
+      <div class="card" style="margin-top:16px">
+        <div class="field" style="margin-bottom:0"><label>Observação sobre o conscrito ${f.modo==="direto"?'<span style="color:var(--bad)">*</span>':'<span class="muted" style="text-transform:none;font-weight:400">(opcional)</span>'}</label>
+        <textarea class="input" id="rObs" rows="3" maxlength="600" placeholder="Postura, comunicação, pontos fortes e o que precisa melhorar…">${esc(f.obs)}</textarea></div>
+      </div>
+    </div>
+    <div>
+      <div class="card score" id="score"></div>
+    </div>
+  </div>`;
+
+  const upd = () => recAtualizarScore();
+  $("#rNome").oninput = e => { f.nome = e.target.value; upd(); };
+  $("#rId").oninput = e => { f.id = e.target.value.replace(/\D/g,""); e.target.value = f.id; recAtualizarAvisoId(); upd(); };
+  $("#rObs").oninput = e => { f.obs = e.target.value; upd(); };
+  $("#rModo").onclick = e => { const b=e.target.closest("[data-m]"); if(!b) return; f.modo=b.dataset.m; recRenderNova(el); };
+  if(f.modo==="guiado"){
+    const marcar = (row, v) => {
+      const i = +row.dataset.q;
+      f.resp[i] = f.resp[i]===v ? undefined : v;
+      row.classList.toggle("is-ok", f.resp[i]===true); row.classList.toggle("is-bad", f.resp[i]===false);
+      row.querySelector(".qb.ok").classList.toggle("on", f.resp[i]===true);
+      row.querySelector(".qb.bad").classList.toggle("on", f.resp[i]===false);
+      upd();
+    };
+    $("#qList").onclick = e => {
+      const row = e.target.closest(".q-row"); if(!row) return;
+      document.querySelectorAll(".q-row.sel").forEach(r=>r.classList.remove("sel")); row.classList.add("sel");
+      const b = e.target.closest(".qb"); if(b) marcar(row, b.dataset.v==="1");
+    };
+    S.rec.onKey = e => {
+      if(["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName)) return;
+      const row = document.querySelector(".q-row.sel"); if(!row) return;
+      const k = e.key.toLowerCase();
+      if(k==="c"||k==="x"){ e.preventDefault(); if(f.resp[+row.dataset.q]!==(k==="c")) marcar(row, k==="c");
+        const prox = row.nextElementSibling?.classList.contains("q-sec") ? row.nextElementSibling.nextElementSibling : row.nextElementSibling;
+        if(prox?.classList.contains("q-row")){ row.classList.remove("sel"); prox.classList.add("sel"); prox.scrollIntoView({block:"nearest"}); } }
+    };
+    $("#todasOk").onclick = () => { cfg.questoes.forEach((_,i)=>f.resp[i]=true); recRenderNova(el); };
+    $("#limpar").onclick = () => { f.resp = {}; recRenderNova(el); };
+  } else {
+    $("#rNota").oninput = e => { f.notaDireta = e.target.value; upd(); };
+  }
+  recAtualizarAvisoId();
+  upd();
+}
+
+function recAtualizarScore(){
+  const box = $("#score"); if(!box) return;
+  const f = S.rec.form, cfg = recCfg(), r = recCalcular(f);
+  const faltam = f.modo==="guiado" ? r.total - r.respondidas : 0;
+  const notaOk = f.modo==="direto" ? String(f.notaDireta).trim()!=="" && !isNaN(parseFloat(String(f.notaDireta).replace(",","."))) : true;
+  const pendencias = [];
+  if(f.nome.trim().length < 2) pendencias.push("nome do conscrito");
+  if(!/^\d{1,10}$/.test(f.id)) pendencias.push("ID");
+  if(faltam) pendencias.push(`${faltam} questão(ões) sem marcar`);
+  if(!notaOk) pendencias.push("nota");
+  if(f.modo==="direto" && f.obs.trim().length < 3) pendencias.push("observação");
+  const pct = Math.max(0, Math.min(100, r.final));
+  box.innerHTML = `
+    <div class="lbl">Resultado parcial</div>
+    <div class="score-val ${r.aprovado?"ok":"bad"}">${fmtNota(r.final)}<small>/100</small></div>
+    <div class="bar"><div class="bar-fill ${r.aprovado?"ok":"bad"}" style="width:${pct}%"></div><div class="bar-min" style="left:${cfg.notaMinima}%"></div></div>
+    <div class="muted" style="font-size:12px;margin-bottom:12px">Mínimo para aprovação: <b>${cfg.notaMinima}</b></div>
+    <div class="score-badge ${r.aprovado?"ok":"bad"}">${r.aprovado?"✅ APROVADO":"❌ REPROVADO"}</div>
+    <div class="score-lines">
+      ${f.modo==="guiado"?`<div><span>Acertos</span><b>${r.acertos} / ${r.total}</b></div>`:""}
+      <div><span>Nota da prova</span><b>${fmtNota(r.base)}</b></div>
+      <div><span>Bônus comportamento</span><b>${r.bonus?"+"+r.bonus:"—"}</b></div>
+    </div>
+    <label class="check"><input type="checkbox" id="rBonus" ${f.bonus?"checked":""}> <span>+${cfg.bonus} pontos por <b>bom comportamento</b></span></label>
+    ${pendencias.length?`<div class="msg info" style="margin:12px 0 0;font-size:12px">Falta: ${pendencias.join(", ")}.</div>`:""}
+    <button class="btn primary block" id="rSalvar" style="margin-top:12px" ${pendencias.length?"disabled":""}>Finalizar e gerar relatório</button>
+    <div class="muted" style="font-size:11px;margin-top:8px;text-align:center">Aplicado por ${esc(S.perfil.nome)}</div>`;
+  $("#rBonus").onchange = e => { f.bonus = e.target.checked; recAtualizarScore(); };
+  $("#rSalvar").onclick = recSalvar;
+}
+
+function recAtualizarAvisoId(){
+  const box = $("#avisoId"); if(!box) return;
+  const id = S.rec.form.id;
+  if(!id){ box.innerHTML = ""; return; }
+  const ant = recAtivos().filter(r => String(r.candidatoId)===id);
+  if(!ant.length){ box.innerHTML = ""; return; }
+  const ult = ant[0];
+  const reprov = ant.filter(r=>!r.aprovado).length;
+  box.innerHTML = `<div class="msg ${ult.aprovado?"ok":"err"}" style="font-size:12px">
+    ⚠️ Este ID já fez a prova <b>${ant.length}x</b> (${reprov} reprovação${reprov===1?"":"ões"}).
+    Última: <a data-ver="${esc(ult.id)}">${recNum(ult.numero)}</a> em ${fmtData(ult.criadoEm)} — <b>${ult.aprovado?"APROVADO":"REPROVADO"}</b> (${fmtNota(ult.notaFinal)}), por ${esc(ult.aplicadorNome)}.</div>`;
+  box.querySelector("[data-ver]").onclick = e => { S.rec.verId = e.target.dataset.ver; render(); };
+  if(!S.rec.form.nome && ult.candidatoNome){ S.rec.form.nome = ult.candidatoNome; const n=$("#rNome"); if(n) n.value = ult.candidatoNome; recAtualizarScore(); }
+}
+
+async function recSalvar(){
+  const btn = $("#rSalvar"); btn.disabled = true; btn.textContent = "Salvando…";
+  const f = S.rec.form, cfg = recCfg(), r = recCalcular(f);
+  const erros = f.modo==="guiado" ? cfg.questoes.map((q,i)=>({n:i+1, texto:q.texto})).filter(x=>f.resp[x.n-1]===false) : [];
+  const dados = {
+    candidatoNome: f.nome.trim(), candidatoId: f.id, modo: f.modo,
+    acertos: f.modo==="guiado" ? r.acertos : null, totalQuestoes: f.modo==="guiado" ? r.total : null,
+    respostas: f.modo==="guiado" ? cfg.questoes.map((_,i)=>f.resp[i]===true) : null,
+    erros, notaBase: Math.round(r.base*10)/10, bonus: r.bonus, notaFinal: Math.round(r.final*10)/10,
+    notaMinima: cfg.notaMinima, aprovado: r.aprovado, observacao: f.obs.trim(),
+    aplicadorUid: S.user.uid, aplicadorNome: S.perfil.nome, aplicadorCargo: S.perfil.cargo,
+    criadoEm: serverTimestamp(), excluido: false
+  };
+  try{
+    const novoRef = doc(collection(db,"recrutamentos"));
+    const contRef = doc(db,"meta","contadores");
+    await runTransaction(db, async tx => {
+      const c = await tx.get(contRef);
+      const n = (c.exists() ? (c.data().recrutamento||0) : 0) + 1;
+      if(c.exists()) tx.update(contRef, { recrutamento:n }); else tx.set(contRef, { recrutamento:n });
+      tx.set(novoRef, { ...dados, numero:n });
+    });
+    await log("Recrutamento registrado", {id:null, nome:dados.candidatoNome}, `ID ${dados.candidatoId} · nota ${fmtNota(dados.notaFinal)} · ${dados.aprovado?"aprovado":"reprovado"}`);
+    S.rec.form = novoForm();
+    S.rec.verId = novoRef.id; S.rec.recemCriado = novoRef.id;
+    render();
+  }catch(e){ toast(errMsg(e), true); btn.disabled = false; btn.textContent = "Finalizar e gerar relatório"; }
+}
+
+/* ---------- Relatório ---------- */
+function recTextoDiscord(r){
+  const linhas = [
+    `**📋 AVALIAÇÃO DE RECRUTAMENTO — ${recNum(r.numero)}**`,
+    `**Nome:** ${r.candidatoNome}`,
+    `**ID:** ${r.candidatoId}`,
+    `**Nota:** ${fmtNota(r.notaBase)}${r.bonus?` + ${r.bonus} (comportamento)`:""} = **${fmtNota(r.notaFinal)}/100**`,
+    `**Resultado:** ${r.aprovado?"✅ APROVADO":"❌ REPROVADO"}`,
+  ];
+  if(r.modo==="guiado") linhas.push(`**Acertos:** ${r.acertos}/${r.totalQuestoes}${r.erros?.length?` · errou: ${r.erros.map(e=>e.n).join(", ")}`:""}`);
+  if(r.observacao) linhas.push(`**Observação:** ${r.observacao}`);
+  linhas.push(`**Aplicado por:** ${r.aplicadorNome}`, `**Data:** ${fmtData(r.criadoEm)}`);
+  return linhas.join("\n");
+}
+
+let _logoImg = null;
+function recLogo(){ return _logoImg ? Promise.resolve(_logoImg) : new Promise(res => { const i = new Image(); i.onload = () => { _logoImg = i; res(i); }; i.onerror = () => res(null); i.src = LOGO; }); }
+
+async function recDesenharCard(r){
+  try{ await document.fonts.ready; }catch(e){}
+  const W = 1100, H = 440, cv = document.createElement("canvas");
+  cv.width = W*2; cv.height = H*2; const x = cv.getContext("2d"); x.scale(2,2);
+  const g = x.createLinearGradient(0,0,W,H); g.addColorStop(0,"#0B1A33"); g.addColorStop(1,"#05070B");
+  x.fillStyle = g; x.fillRect(0,0,W,H);
+  x.fillStyle = "#0066FF"; x.fillRect(0,0,W,6);
+  const logo = await recLogo(); if(logo) x.drawImage(logo, 40, 70, 250, 250);
+  const F = (w,s) => `${w} ${s}px Rajdhani, Inter, Arial, sans-serif`;
+  x.fillStyle = "#F2F5FA"; let ts = 34; x.font = F(700,ts);
+  while(x.measureText("AVALIAÇÃO DE RESULTADOS — RECRUTAMENTO").width > W-360 && ts > 18){ ts--; x.font = F(700,ts); }
+  x.fillText("AVALIAÇÃO DE RESULTADOS — RECRUTAMENTO", 320, 64);
+  x.fillStyle = "#8C97A8"; x.font = `500 15px Inter, Arial, sans-serif`;
+  x.fillText(`GIP · Grupamento de Instrução Policial · Dept. de Polícia Brava · ${recNum(r.numero)}`, 320, 90);
+  const rows = [["Nome", r.candidatoNome], ["ID (passaporte)", r.candidatoId], ["Aplicado por", r.aplicadorNome], ["Data", fmtData(r.criadoEm)],
+    ["Modo", r.modo==="guiado" ? `Guiado · ${r.acertos}/${r.totalQuestoes} acertos` : "Direto"]];
+  let y = 125;
+  rows.forEach(([k,v]) => {
+    x.fillStyle = "rgba(255,255,255,0.04)"; x.fillRect(320, y, 470, 40);
+    x.fillStyle = "#1A2840"; x.fillRect(320, y+40, 470, 1);
+    x.fillStyle = "#8C97A8"; x.font = `600 13px Inter, Arial, sans-serif`; x.fillText(k.toUpperCase(), 336, y+25);
+    x.fillStyle = "#F2F5FA"; x.font = `600 18px Inter, Arial, sans-serif`;
+    let txt = String(v); while(x.measureText(txt).width > 300 && txt.length > 3) txt = txt.slice(0,-2);
+    if(txt !== String(v)) txt = txt.slice(0,-1)+"…";
+    x.fillText(txt, 480, y+26); y += 46;
+  });
+  const cor = r.aprovado ? "#1FB86A" : "#E5484D";
+  x.fillStyle = r.aprovado ? "rgba(31,184,106,0.12)" : "rgba(229,72,77,0.12)";
+  roundRect(x, 815, 125, 245, 224, 16); x.fill();
+  x.strokeStyle = cor; x.lineWidth = 2; roundRect(x, 815, 125, 245, 224, 16); x.stroke();
+  x.textAlign = "center";
+  x.fillStyle = "#8C97A8"; x.font = `600 13px Inter, Arial, sans-serif`; x.fillText("NOTA FINAL", 937, 158);
+  x.fillStyle = cor; x.font = F(700,84); x.fillText(fmtNota(r.notaFinal), 937, 245);
+  x.fillStyle = "#8C97A8"; x.font = `500 13px Inter, Arial, sans-serif`;
+  x.fillText(r.bonus ? `${fmtNota(r.notaBase)} + ${r.bonus} comportamento` : `mínimo ${r.notaMinima}`, 937, 272);
+  x.fillStyle = cor; roundRect(x, 845, 292, 185, 38, 19); x.fill();
+  x.fillStyle = "#fff"; x.font = F(700,22); x.fillText(r.aprovado ? "APROVADO" : "REPROVADO", 937, 319);
+  x.textAlign = "left";
+  if(r.observacao){
+    x.fillStyle = "#8C97A8"; x.font = `600 12px Inter, Arial, sans-serif`; x.fillText("OBSERVAÇÃO", 40, 372);
+    x.fillStyle = "#C0C7D1"; x.font = `400 14px Inter, Arial, sans-serif`;
+    let t = r.observacao.replace(/\s+/g," "); while(x.measureText(t).width > 1020 && t.length > 3) t = t.slice(0,-2);
+    if(t.length < r.observacao.replace(/\s+/g," ").length) t = t.slice(0,-1)+"…";
+    x.fillText(t, 40, 394);
+  }
+  x.fillStyle = "#1A2840"; x.fillRect(0, H-28, W, 28);
+  x.fillStyle = "#8C97A8"; x.font = `500 12px Inter, Arial, sans-serif`;
+  x.fillText("Sistema GIP · sistema-gip.web.app", 40, H-10);
+  return cv;
+}
+function roundRect(x, a, b, w, h, r){ x.beginPath(); x.moveTo(a+r,b); x.arcTo(a+w,b,a+w,b+h,r); x.arcTo(a+w,b+h,a,b+h,r); x.arcTo(a,b+h,a,b,r); x.arcTo(a,b,a+w,b,r); x.closePath(); }
+
+function recRenderRelatorio(c, r){
+  if(!r){ c.innerHTML = `<div class="card empty">Carregando relatório…</div>`; return; }
+  const p = S.perfil, novo = S.rec.recemCriado === r.id;
+  const podeExcluir = !r.excluido && (r.aplicadorUid===S.user.uid || PERMS_REC.excluirTodos(p.cargo));
+  const texto = recTextoDiscord(r);
+  c.innerHTML = `
+    <div class="toolbar" style="justify-content:space-between">
+      <button class="btn" id="voltar">← Voltar</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${novo?`<button class="btn primary" id="nova">+ Nova avaliação</button>`:""}
+        ${podeExcluir?`<button class="btn bad" id="excluir">Excluir registro</button>`:""}
+      </div>
+    </div>
+    ${novo?`<div class="msg ok">Avaliação ${recNum(r.numero)} registrada. Copie a imagem ou o texto e cole no Discord.</div>`:""}
+    ${r.excluido?`<div class="msg err">Registro excluído por ${esc(r.excluidoPor||"—")} em ${fmtData(r.excluidoEm)}${r.motivoExclusao?` · Motivo: ${esc(r.motivoExclusao)}`:""}.</div>`:""}
+    <div class="rel-grid">
+      <div class="card">
+        <h3 style="margin-bottom:10px">Cartão de resultado</h3>
+        <div id="cardWrap" class="card-img"><div class="empty">Gerando imagem…</div></div>
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+          <button class="btn primary" id="copiarImg">📋 Copiar imagem</button>
+          <button class="btn" id="baixarImg">⬇ Baixar PNG</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:10px">Texto para o Discord</h3>
+        <pre class="code" id="txtDiscord" style="white-space:pre-wrap">${esc(texto)}</pre>
+        <button class="btn primary" id="copiarTxt" style="margin-top:12px">📋 Copiar texto</button>
+        ${r.erros?.length?`<h3 style="margin:20px 0 8px">Questões que errou (${r.erros.length})</h3>
+          <ul class="erros">${r.erros.map(e=>`<li><b>${e.n}.</b> ${esc(e.texto)}</li>`).join("")}</ul>`:""}
+        ${r.observacao?`<h3 style="margin:20px 0 8px">Observação</h3><p style="white-space:pre-wrap">${esc(r.observacao)}</p>`:""}
+      </div>
+    </div>`;
+  $("#voltar").onclick = () => { S.rec.verId = null; S.rec.recemCriado = null; if(novo) S.rec.tab="historico"; render(); };
+  if(novo) $("#nova").onclick = () => { S.rec.verId = null; S.rec.recemCriado = null; S.rec.tab="nova"; render(); };
+  $("#copiarTxt").onclick = async () => { try{ await navigator.clipboard.writeText(texto); toast("Texto copiado. Cole no Discord com Ctrl+V."); }catch(e){ toast("Não foi possível copiar. Selecione o texto manualmente.", true); } };
+  if(podeExcluir) $("#excluir").onclick = () => recExcluir(r);
+  recDesenharCard(r).then(cv => {
+    const w = $("#cardWrap"); if(!w) return;
+    const img = document.createElement("img"); img.src = cv.toDataURL("image/png"); img.alt = "Cartão de resultado";
+    w.innerHTML = ""; w.appendChild(img);
+    const nomeArq = `${recNum(r.numero)}_${r.candidatoId}.png`;
+    $("#baixarImg").onclick = () => { const a = document.createElement("a"); a.href = img.src; a.download = nomeArq; a.click(); };
+    $("#copiarImg").onclick = () => cv.toBlob(async blob => {
+      try{ await navigator.clipboard.write([new ClipboardItem({"image/png": blob})]); toast("Imagem copiada. Cole no Discord com Ctrl+V."); }
+      catch(e){ toast("Seu navegador não deixou copiar a imagem. Use Baixar PNG.", true); }
+    }, "image/png");
+  });
+}
+
+function recExcluir(r){
+  const m = modal(`
+    <h3>Excluir registro</h3>
+    <p style="margin:8px 0 14px">Excluir <b>${recNum(r.numero)}</b> de <b>${esc(r.candidatoNome)}</b> (ID ${esc(r.candidatoId)})? O registro sai das listas e estatísticas, mas continua guardado para o Comando.</p>
+    <div class="field"><label>Motivo</label><input class="input" id="motivo" maxlength="200" placeholder="Ex.: lançado em duplicidade"></div>
+    <div class="foot"><button class="btn" id="cancel">Cancelar</button><button class="btn bad" id="conf">Excluir</button></div>`);
+  $("#cancel",m).onclick = () => m.remove();
+  $("#conf",m).onclick = async () => {
+    const motivo = $("#motivo",m).value.trim();
+    if(motivo.length < 3){ toast("Informe o motivo.", true); return; }
+    $("#conf",m).disabled = true;
+    try{
+      await updateDoc(doc(db,"recrutamentos",r.id), { excluido:true, excluidoPor:S.perfil.nome, excluidoEm:serverTimestamp(), motivoExclusao:motivo });
+      await log("Recrutamento excluído", {id:null, nome:r.candidatoNome}, `${recNum(r.numero)} · ${motivo}`);
+      toast(`${recNum(r.numero)} excluído.`); m.remove(); S.rec.verId = null; S.rec.recemCriado = null; render();
+    }catch(e){ toast(errMsg(e), true); $("#conf",m).disabled = false; }
+  };
+}
+
+/* ---------- Histórico ---------- */
+function recNoPeriodo(r){
+  if(S.rec.periodo==="tudo") return true;
+  const t = r.criadoEm?.toDate ? r.criadoEm.toDate().getTime() : Date.now();
+  return Date.now() - t <= (+S.rec.periodo) * 86400000;
+}
+function recRenderHistorico(el){
+  const p = S.perfil, b = S.rec.busca.toLowerCase();
+  const base = S.rec.mostrarExcluidos ? S.rec.lista : recAtivos();
+  const lista = base.filter(recNoPeriodo)
+    .filter(r => S.rec.filtro==="todos" || (S.rec.filtro==="aprovados") === !!r.aprovado)
+    .filter(r => !b || (r.candidatoNome||"").toLowerCase().includes(b) || String(r.candidatoId).includes(b) || (r.aplicadorNome||"").toLowerCase().includes(b) || recNum(r.numero).toLowerCase().includes(b));
+  el.innerHTML = `
+    <div class="toolbar">
+      <input class="input" id="rBusca" placeholder="Buscar por nome, ID, aplicador ou REC-…" value="${esc(S.rec.busca)}">
+      <select class="input" id="rFiltro" style="max-width:170px">
+        <option value="todos">Todos</option><option value="aprovados">Aprovados</option><option value="reprovados">Reprovados</option></select>
+      <select class="input" id="rPeriodo" style="max-width:170px">
+        <option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="tudo">Todo o período</option></select>
+      ${PERMS_REC.verExcluidos(p.cargo)?`<label class="check" style="margin:0"><input type="checkbox" id="rExc" ${S.rec.mostrarExcluidos?"checked":""}> <span>Mostrar excluídos</span></label>`:""}
+      <button class="btn" id="rCsv" style="margin-left:auto">⬇ Exportar planilha</button>
+    </div>
+    <div class="tbl-wrap">${lista.length?`<table><thead><tr><th>Nº</th><th>Data</th><th>Conscrito</th><th>ID</th><th>Modo</th><th>Nota</th><th>Resultado</th><th>Aplicado por</th><th></th></tr></thead><tbody>
+      ${lista.map(r=>`<tr ${r.excluido?'style="opacity:.5"':""}>
+        <td><span class="mono">${recNum(r.numero)}</span></td>
+        <td class="muted" style="white-space:nowrap">${fmtData(r.criadoEm)}</td>
+        <td><b>${esc(r.candidatoNome)}</b>${r.excluido?` <span class="badge desativado">excluído</span>`:""}</td>
+        <td><span class="mono">${esc(r.candidatoId)}</span></td>
+        <td class="muted">${r.modo==="guiado"?"Guiado":"Direto"}</td>
+        <td><b>${fmtNota(r.notaFinal)}</b>${r.bonus?` <span class="muted" style="font-size:11px">(+${r.bonus})</span>`:""}</td>
+        <td><span class="badge ${r.aprovado?"ativo":"recusado"}">${r.aprovado?"Aprovado":"Reprovado"}</span></td>
+        <td>${esc(r.aplicadorNome)}</td>
+        <td><div class="actions"><button class="btn sm" data-ver="${esc(r.id)}">Ver relatório</button></div></td></tr>`).join("")}
+      </tbody></table>`:`<div class="empty">Nenhuma avaliação encontrada.</div>`}</div>`;
+  $("#rFiltro").value = S.rec.filtro; $("#rPeriodo").value = S.rec.periodo;
+  const bi = $("#rBusca");
+  bi.oninput = () => { S.rec.busca = bi.value; const pos = bi.selectionStart; render(); const nb=$("#rBusca"); nb.focus(); nb.setSelectionRange(pos,pos); };
+  $("#rFiltro").onchange = e => { S.rec.filtro = e.target.value; render(); };
+  $("#rPeriodo").onchange = e => { S.rec.periodo = e.target.value; render(); };
+  if($("#rExc")) $("#rExc").onchange = e => { S.rec.mostrarExcluidos = e.target.checked; render(); };
+  el.querySelectorAll("[data-ver]").forEach(b => b.onclick = () => { S.rec.verId = b.dataset.ver; render(); });
+  $("#rCsv").onclick = () => {
+    const cab = ["Numero","Data","Conscrito","ID","Modo","Acertos","Nota prova","Bonus","Nota final","Resultado","Aplicado por","Observacao","Excluido"];
+    const lin = lista.map(r => [recNum(r.numero), fmtData(r.criadoEm), r.candidatoNome, r.candidatoId, r.modo, r.acertos??"", r.notaBase, r.bonus, r.notaFinal, r.aprovado?"Aprovado":"Reprovado", r.aplicadorNome, r.observacao||"", r.excluido?"sim":""]);
+    const csv = "\ufeff" + [cab, ...lin].map(l => l.map(v => `"${String(v??"").replace(/"/g,'""')}"`).join(";")).join("\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8"}));
+    a.download = `recrutamentos_${new Date().toISOString().slice(0,10)}.csv`; a.click();
+  };
+}
+
+/* ---------- Estatísticas ---------- */
+function recRenderEstatisticas(el){
+  const lista = recAtivos().filter(recNoPeriodo);
+  const tot = lista.length, apr = lista.filter(r=>r.aprovado).length;
+  const media = tot ? lista.reduce((s,r)=>s+(r.notaFinal||0),0)/tot : 0;
+  const porApl = {};
+  lista.forEach(r => { const k = r.aplicadorNome||"—"; porApl[k] = porApl[k] || {t:0,a:0}; porApl[k].t++; if(r.aprovado) porApl[k].a++; });
+  const apls = Object.entries(porApl).sort((a,b)=>b[1].t-a[1].t);
+  const errosCont = {}, guiados = lista.filter(r=>r.modo==="guiado");
+  guiados.forEach(r => (r.erros||[]).forEach(e => { errosCont[e.n] = errosCont[e.n] || {n:e.n, texto:e.texto, c:0}; errosCont[e.n].c++; }));
+  const topErros = Object.values(errosCont).sort((a,b)=>b.c-a.c).slice(0,6);
+  const maxE = topErros[0]?.c || 1;
+  el.innerHTML = `
+    <div class="toolbar">
+      <select class="input" id="rPeriodo" style="max-width:190px">
+        <option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="tudo">Todo o período</option></select>
+    </div>
+    <div class="grid g4" style="margin-bottom:16px">
+      <div class="card stat"><div class="lbl">Avaliações</div><div class="val">${tot}</div><div class="sub">no período</div></div>
+      <div class="card stat"><div class="lbl">Aprovados</div><div class="val" style="color:var(--ok)">${apr}</div><div class="sub">${tot?Math.round(apr*100/tot):0}% de aprovação</div></div>
+      <div class="card stat"><div class="lbl">Reprovados</div><div class="val" style="color:var(--bad)">${tot-apr}</div><div class="sub">${tot?Math.round((tot-apr)*100/tot):0}% do total</div></div>
+      <div class="card stat"><div class="lbl">Nota média</div><div class="val">${fmtNota(media)}</div><div class="sub">mínimo ${recCfg().notaMinima}</div></div>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr 1.3fr">
+      <div class="card"><h3 style="margin-bottom:10px">Por aplicador</h3>
+        ${apls.length?`<table><thead><tr><th>Aplicador</th><th>Avaliações</th><th>Aprovados</th></tr></thead><tbody>
+          ${apls.map(([n,v])=>`<tr><td>${esc(n)}</td><td>${v.t}</td><td>${v.a} <span class="muted">(${Math.round(v.a*100/v.t)}%)</span></td></tr>`).join("")}</tbody></table>`:`<div class="empty">Sem dados no período.</div>`}
+      </div>
+      <div class="card"><h3 style="margin-bottom:4px">Questões que mais derrubam</h3>
+        <p class="muted" style="font-size:12px;margin-bottom:12px">Com base em ${guiados.length} avaliação(ões) no modo guiado. Bom indicador do que reforçar no CFO.</p>
+        ${topErros.length?topErros.map(e=>`<div class="hbar"><div class="hbar-top"><span><b>${e.n}.</b> ${esc(e.texto)}</span><b>${e.c}</b></div>
+          <div class="bar"><div class="bar-fill bad" style="width:${e.c*100/maxE}%"></div></div></div>`).join(""):`<div class="empty">Nenhum erro registrado no período.</div>`}
+      </div>
+    </div>`;
+  $("#rPeriodo").value = S.rec.periodo;
+  $("#rPeriodo").onchange = e => { S.rec.periodo = e.target.value; render(); };
+}
+
+/* ---------- Editor de questões ---------- */
+function recRenderQuestoes(el){
+  const cfg = recCfg();
+  const qs = cfg.questoes.map(q=>({...q}));
+  const desenhar = () => {
+    el.innerHTML = `
+      <div class="card" style="margin-bottom:16px">
+        <h3 style="margin-bottom:12px">Configuração da prova</h3>
+        <div class="row2" style="max-width:480px">
+          <div class="field"><label>Nota mínima para aprovar</label><input class="input" id="cMin" type="number" min="0" max="100" value="${cfg.notaMinima}"></div>
+          <div class="field"><label>Bônus de comportamento</label><input class="input" id="cBon" type="number" min="0" max="20" value="${cfg.bonus}"></div>
+        </div>
+        <p class="muted" style="font-size:12px">A nota vai de 0 a 100 e cada questão vale 100 ÷ número de questões. Mudanças valem só para avaliações novas.</p>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>Questões (${qs.length})</h3><button class="btn sm" id="qAdd">+ Adicionar questão</button></div>
+        <div id="qEd">${qs.map((q,i)=>`<div class="q-ed" data-i="${i}">
+          <div class="q-n">${i+1}</div>
+          <input class="input q-sec-in" value="${esc(q.sec)}" placeholder="Seção" maxlength="60">
+          <textarea class="input q-txt-in" rows="2" maxlength="400" placeholder="Texto da questão">${esc(q.texto)}</textarea>
+          <div class="q-ed-btns"><button class="btn sm" data-up="${i}" ${i===0?"disabled":""}>↑</button><button class="btn sm" data-down="${i}" ${i===qs.length-1?"disabled":""}>↓</button><button class="btn sm bad" data-del="${i}">✕</button></div>
+        </div>`).join("")}</div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+          <button class="btn" id="qPadrao">Restaurar padrão</button>
+          <button class="btn primary" id="qSalvar">Salvar alterações</button>
+        </div>
+      </div>`;
+    const ler = () => el.querySelectorAll(".q-ed").forEach(row => { const i=+row.dataset.i; qs[i].sec = row.querySelector(".q-sec-in").value.trim(); qs[i].texto = row.querySelector(".q-txt-in").value.trim(); });
+    $("#qAdd").onclick = () => { ler(); qs.push({sec: qs[qs.length-1]?.sec || "Gerais", texto:""}); desenhar(); };
+    el.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { ler(); qs.splice(+b.dataset.del,1); desenhar(); });
+    el.querySelectorAll("[data-up]").forEach(b => b.onclick = () => { ler(); const i=+b.dataset.up; [qs[i-1],qs[i]]=[qs[i],qs[i-1]]; desenhar(); });
+    el.querySelectorAll("[data-down]").forEach(b => b.onclick = () => { ler(); const i=+b.dataset.down; [qs[i+1],qs[i]]=[qs[i],qs[i+1]]; desenhar(); });
+    $("#qPadrao").onclick = () => { qs.splice(0, qs.length, ...REC_PADRAO.questoes.map(q=>({...q}))); desenhar(); };
+    $("#qSalvar").onclick = async () => {
+      ler();
+      const validas = qs.filter(q=>q.texto.length>2).map(q=>({sec:q.sec||"Gerais", texto:q.texto}));
+      const min = +$("#cMin").value, bon = +$("#cBon").value;
+      if(validas.length < 1){ toast("Cadastre pelo menos uma questão.", true); return; }
+      if(!(min>=0 && min<=100) || !(bon>=0 && bon<=20)){ toast("Confira a nota mínima e o bônus.", true); return; }
+      try{
+        await setDoc(doc(db,"config","recrutamento"), { questoes:validas, notaMinima:min, bonus:bon, atualizadoPor:S.perfil.nome, atualizadoEm:serverTimestamp() });
+        await log("Questões do recrutamento atualizadas", null, `${validas.length} questões · mínimo ${min} · bônus ${bon}`);
+        toast("Configuração salva."); S.rec.form.resp = {};
+      }catch(e){ toast(errMsg(e), true); }
+    };
+  };
+  desenhar();
+}
+
+document.addEventListener("keydown", e => { if(S.page==="recrutamento" && S.rec.tab==="nova" && !S.rec.verId && S.rec.form.modo==="guiado" && S.rec.onKey) S.rec.onKey(e); });
 
 /* ---------- Histórico ---------- */
 function renderHistorico(c){
