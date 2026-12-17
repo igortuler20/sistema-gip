@@ -742,7 +742,7 @@ const REC_PADRAO = {
   discordLink: "https://discord.gg/svXswJA74F",
   roupas: {
     conscritoF: "mascara 0 0;mao 15 0;calca 137 0;mochila 0 0;sapato 25 0;acessorio -1 0;camisa 14 0;colete 0 0;decalque 0 0;jaqueta 0 0;chapeu -1 -1;oculos -1 -1;brinco -1 -1;relogio -1 -1;pulseira -1 -1",
-    conscritoM: "",
+    conscritoM: "mascara 0 0;mao 0 0;calca 12 0;mochila 0 0;sapato 25 0;acessorio 0 0;camisa 15 0;colete 0 0;decalque 0 0;jaqueta 0 0;chapeu -1 -1;oculos -1 -1;brinco -1 -1;relogio -1 -1;pulseira -1 -1",
     recrutaF: "mascara 0 0;mao 0 0;calca 298 0;mochila 0 0;sapato 25 0;acessorio -1 0;camisa 724 0;colete 322 0;decalque 0 0;jaqueta 1377 0;chapeu -1 -1;oculos -1 -1;brinco -1 -1;relogio -1 -1;pulseira -1 -1",
     recrutaM: "mascara 0 0;mao 0 0;calca 12 0;mochila 0 0;sapato 25 0;acessorio 0 0;camisa 15 0;colete 0 0;decalque 0 0;jaqueta 0 0;chapeu -1 -1;oculos -1 -1;brinco -1 -1;relogio -1 -1;pulseira -1 -1",
   },
@@ -794,7 +794,7 @@ function recIniciarListeners(){
     }
   }, e => console.warn("recrutamentos", e)));
   S.unsub.push(onSnapshot(doc(db,"config","recrutamento"), snap => {
-    S.rec.config = snap.exists() ? { ...REC_PADRAO, ...snap.data(), roupas:{ ...REC_PADRAO.roupas, ...(snap.data().roupas||{}) } } : null;
+    S.rec.config = snap.exists() ? { ...REC_PADRAO, ...snap.data(), roupas:{ ...REC_PADRAO.roupas, ...Object.fromEntries(Object.entries(snap.data().roupas||{}).filter(([k,v])=>v)) } } : null;
     if(S.page==="recrutamento" && S.rec.tab!=="nova") render();
   }, e => console.warn("config rec", e)));
 }
