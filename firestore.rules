@@ -128,6 +128,7 @@ service cloud.firestore {
         && request.resource.data.candidatoNome is string && request.resource.data.candidatoNome.size() > 1
         && request.resource.data.candidatoId is string && request.resource.data.candidatoId.matches('^[0-9]{1,10}$')
         && request.resource.data.modo in ['guiado', 'direto']
+        && request.resource.data.candidatoSexo in ['M', 'F']
         && request.resource.data.notaFinal is number && request.resource.data.notaFinal >= 0 && request.resource.data.notaFinal <= 100
         && (request.resource.data.modo == 'guiado' || request.resource.data.observacao.size() >= 3)
         && request.resource.data.numero == getAfter(/databases/$(database)/documents/meta/contadores).data.recrutamento;

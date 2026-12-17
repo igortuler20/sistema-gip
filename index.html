@@ -762,13 +762,14 @@ const PERMS_REC = {
   verExcluidos: c => rankOf(c) >= 5,
   editarQuestoes: c => rankOf(c) >= 6,
 };
-const novoForm = () => ({ nome:"", id:"", modo:"guiado", resp:{}, bonus:false, obs:"", notaDireta:"" });
+const novoForm = () => ({ nome:"", id:"", sexo:"", modo:"guiado", resp:{}, bonus:false, obs:"", notaDireta:"" });
 S.rec = { lista:[], config:null, tab:"nova", form:novoForm(), busca:"", filtro:"todos", periodo:"30", verId:null, mostrarExcluidos:false };
 
 const recCfg = () => S.rec.config || REC_PADRAO;
 const recNum = n => "REC-" + String(n||0).padStart(4,"0");
 const fmtNota = n => (Math.round(n*10)/10).toLocaleString("pt-BR");
 const recAtivos = () => S.rec.lista.filter(r => !r.excluido);
+const SEXO = {M:"Masculino", F:"Feminino"};
 
 function recIniciarListeners(){
   S.unsub.push(onSnapshot(query(collection(db,"recrutamentos"), orderBy("criadoEm","desc"), limit(1000)), snap => {
@@ -842,6 +843,12 @@ function recRenderNova(el){
           <div class="field"><label>Nome do conscrito</label><input class="input" id="rNome" maxlength="60" value="${esc(f.nome)}" placeholder="Ex.: Kleber Souza"></div>
           <div class="field"><label>ID (passaporte)</label><input class="input" id="rId" inputmode="numeric" maxlength="10" value="${esc(f.id)}" placeholder="Ex.: 663"></div>
         </div>
+        <div class="field"><label>Sexo</label>
+          <div class="tabs" id="rSexo" style="display:inline-flex">
+            <button data-s="M" class="${f.sexo==="M"?"active":""}">♂ Masculino</button>
+            <button data-s="F" class="${f.sexo==="F"?"active":""}">♀ Feminino</button>
+          </div>
+        </div>
         <div id="avisoId"></div>
         <div class="field" style="margin-bottom:0"><label>Modo da avaliação</label>
           <div class="tabs" id="rModo" style="display:inline-flex">
@@ -878,6 +885,8 @@ function recRenderNova(el){
   $("#rNome").oninput = e => { f.nome = e.target.value; upd(); };
   $("#rId").oninput = e => { f.id = e.target.value.replace(/\D/g,""); e.target.value = f.id; recAtualizarAvisoId(); upd(); };
   $("#rObs").oninput = e => { f.obs = e.target.value; upd(); };
+  $("#rSexo").onclick = e => { const b=e.target.closest("[data-s]"); if(!b) return; f.sexo=b.dataset.s;
+    $("#rSexo").querySelectorAll("button").forEach(x=>x.classList.toggle("active", x.dataset.s===f.sexo)); upd(); };
   $("#rModo").onclick = e => { const b=e.target.closest("[data-m]"); if(!b) return; f.modo=b.dataset.m; recRenderNova(el); };
   if(f.modo==="guiado"){
     const marcar = (row, v) => {
@@ -918,6 +927,7 @@ function recAtualizarScore(){
   const pendencias = [];
   if(f.nome.trim().length < 2) pendencias.push("nome do conscrito");
   if(!/^\d{1,10}$/.test(f.id)) pendencias.push("ID");
+  if(!f.sexo) pendencias.push("sexo");
   if(faltam) pendencias.push(`${faltam} questão(ões) sem marcar`);
   if(!notaOk) pendencias.push("nota");
   if(f.modo==="direto" && f.obs.trim().length < 3) pendencias.push("observação");
@@ -953,6 +963,7 @@ function recAtualizarAvisoId(){
     ⚠️ Este ID já fez a prova <b>${ant.length}x</b> (${reprov} reprovação${reprov===1?"":"ões"}).
     Última: <a data-ver="${esc(ult.id)}">${recNum(ult.numero)}</a> em ${fmtData(ult.criadoEm)} — <b>${ult.aprovado?"APROVADO":"REPROVADO"}</b> (${fmtNota(ult.notaFinal)}), por ${esc(ult.aplicadorNome)}.</div>`;
   box.querySelector("[data-ver]").onclick = e => { S.rec.verId = e.target.dataset.ver; render(); };
+  if(!S.rec.form.sexo && ult.candidatoSexo){ S.rec.form.sexo = ult.candidatoSexo; $("#rSexo")?.querySelectorAll("button").forEach(x=>x.classList.toggle("active", x.dataset.s===ult.candidatoSexo)); recAtualizarScore(); }
   if(!S.rec.form.nome && ult.candidatoNome){ S.rec.form.nome = ult.candidatoNome; const n=$("#rNome"); if(n) n.value = ult.candidatoNome; recAtualizarScore(); }
 }
 
@@ -961,7 +972,7 @@ async function recSalvar(){
   const f = S.rec.form, cfg = recCfg(), r = recCalcular(f);
   const erros = f.modo==="guiado" ? cfg.questoes.map((q,i)=>({n:i+1, texto:q.texto})).filter(x=>f.resp[x.n-1]===false) : [];
   const dados = {
-    candidatoNome: f.nome.trim(), candidatoId: f.id, modo: f.modo,
+    candidatoNome: f.nome.trim(), candidatoId: f.id, candidatoSexo: f.sexo, modo: f.modo,
     acertos: f.modo==="guiado" ? r.acertos : null, totalQuestoes: f.modo==="guiado" ? r.total : null,
     respostas: f.modo==="guiado" ? cfg.questoes.map((_,i)=>f.resp[i]===true) : null,
     erros, notaBase: Math.round(r.base*10)/10, bonus: r.bonus, notaFinal: Math.round(r.final*10)/10,
@@ -991,6 +1002,7 @@ function recTextoDiscord(r){
     `**📋 AVALIAÇÃO DE RECRUTAMENTO — ${recNum(r.numero)}**`,
     `**Nome:** ${r.candidatoNome}`,
     `**ID:** ${r.candidatoId}`,
+    `**Sexo:** ${SEXO[r.candidatoSexo]||"—"}`,
     `**Nota:** ${fmtNota(r.notaBase)}${r.bonus?` + ${r.bonus} (comportamento)`:""} = **${fmtNota(r.notaFinal)}/100**`,
     `**Resultado:** ${r.aprovado?"✅ APROVADO":"❌ REPROVADO"}`,
   ];
@@ -1017,7 +1029,7 @@ async function recDesenharCard(r){
   x.fillText("AVALIAÇÃO DE RESULTADOS — RECRUTAMENTO", 320, 64);
   x.fillStyle = "#8C97A8"; x.font = `500 15px Inter, Arial, sans-serif`;
   x.fillText(`GIP · Grupamento de Instrução Policial · Dept. de Polícia Brava · ${recNum(r.numero)}`, 320, 90);
-  const rows = [["Nome", r.candidatoNome], ["ID (passaporte)", r.candidatoId], ["Aplicado por", r.aplicadorNome], ["Data", fmtData(r.criadoEm)],
+  const rows = [["Nome", r.candidatoNome], ["ID · Sexo", `${r.candidatoId} · ${SEXO[r.candidatoSexo]||"—"}`], ["Aplicado por", r.aplicadorNome], ["Data", fmtData(r.criadoEm)],
     ["Modo", r.modo==="guiado" ? `Guiado · ${r.acertos}/${r.totalQuestoes} acertos` : "Direto"]];
   let y = 125;
   rows.forEach(([k,v]) => {
@@ -1146,12 +1158,13 @@ function recRenderHistorico(el){
       ${PERMS_REC.verExcluidos(p.cargo)?`<label class="check" style="margin:0"><input type="checkbox" id="rExc" ${S.rec.mostrarExcluidos?"checked":""}> <span>Mostrar excluídos</span></label>`:""}
       <button class="btn" id="rCsv" style="margin-left:auto">⬇ Exportar planilha</button>
     </div>
-    <div class="tbl-wrap">${lista.length?`<table><thead><tr><th>Nº</th><th>Data</th><th>Conscrito</th><th>ID</th><th>Modo</th><th>Nota</th><th>Resultado</th><th>Aplicado por</th><th></th></tr></thead><tbody>
+    <div class="tbl-wrap">${lista.length?`<table><thead><tr><th>Nº</th><th>Data</th><th>Conscrito</th><th>ID</th><th>Sexo</th><th>Modo</th><th>Nota</th><th>Resultado</th><th>Aplicado por</th><th></th></tr></thead><tbody>
       ${lista.map(r=>`<tr ${r.excluido?'style="opacity:.5"':""}>
         <td><span class="mono">${recNum(r.numero)}</span></td>
         <td class="muted" style="white-space:nowrap">${fmtData(r.criadoEm)}</td>
         <td><b>${esc(r.candidatoNome)}</b>${r.excluido?` <span class="badge desativado">excluído</span>`:""}</td>
         <td><span class="mono">${esc(r.candidatoId)}</span></td>
+        <td class="muted">${r.candidatoSexo||"—"}</td>
         <td class="muted">${r.modo==="guiado"?"Guiado":"Direto"}</td>
         <td><b>${fmtNota(r.notaFinal)}</b>${r.bonus?` <span class="muted" style="font-size:11px">(+${r.bonus})</span>`:""}</td>
         <td><span class="badge ${r.aprovado?"ativo":"recusado"}">${r.aprovado?"Aprovado":"Reprovado"}</span></td>
@@ -1166,8 +1179,8 @@ function recRenderHistorico(el){
   if($("#rExc")) $("#rExc").onchange = e => { S.rec.mostrarExcluidos = e.target.checked; render(); };
   el.querySelectorAll("[data-ver]").forEach(b => b.onclick = () => { S.rec.verId = b.dataset.ver; render(); });
   $("#rCsv").onclick = () => {
-    const cab = ["Numero","Data","Conscrito","ID","Modo","Acertos","Nota prova","Bonus","Nota final","Resultado","Aplicado por","Observacao","Excluido"];
-    const lin = lista.map(r => [recNum(r.numero), fmtData(r.criadoEm), r.candidatoNome, r.candidatoId, r.modo, r.acertos??"", r.notaBase, r.bonus, r.notaFinal, r.aprovado?"Aprovado":"Reprovado", r.aplicadorNome, r.observacao||"", r.excluido?"sim":""]);
+    const cab = ["Numero","Data","Conscrito","ID","Sexo","Modo","Acertos","Nota prova","Bonus","Nota final","Resultado","Aplicado por","Observacao","Excluido"];
+    const lin = lista.map(r => [recNum(r.numero), fmtData(r.criadoEm), r.candidatoNome, r.candidatoId, SEXO[r.candidatoSexo]||"", r.modo, r.acertos??"", r.notaBase, r.bonus, r.notaFinal, r.aprovado?"Aprovado":"Reprovado", r.aplicadorNome, r.observacao||"", r.excluido?"sim":""]);
     const csv = "\ufeff" + [cab, ...lin].map(l => l.map(v => `"${String(v??"").replace(/"/g,'""')}"`).join(";")).join("\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8"}));
     a.download = `recrutamentos_${new Date().toISOString().slice(0,10)}.csv`; a.click();
