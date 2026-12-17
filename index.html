@@ -205,17 +205,23 @@ function toast(msg, err=false){
   document.body.appendChild(t); setTimeout(()=>t.remove(), 3800);
 }
 const ERROS = {
-  "auth/invalid-credential":"E-mail ou senha incorretos.",
-  "auth/wrong-password":"E-mail ou senha incorretos.",
-  "auth/user-not-found":"E-mail ou senha incorretos.",
-  "auth/invalid-email":"E-mail inválido.",
-  "auth/email-already-in-use":"Este e-mail já está cadastrado.",
+  "auth/invalid-credential":"ID ou senha incorretos.",
+  "auth/wrong-password":"ID ou senha incorretos.",
+  "auth/user-not-found":"ID ou senha incorretos.",
+  "auth/invalid-email":"ID inválido.",
+  "auth/email-already-in-use":"Este ID já possui conta. Se esqueceu a senha, peça ao Comando para resetar seu acesso.",
   "auth/weak-password":"A senha precisa ter pelo menos 6 caracteres.",
   "auth/too-many-requests":"Muitas tentativas. Aguarde alguns minutos.",
   "auth/network-request-failed":"Sem conexão com o servidor.",
   "permission-denied":"Você não tem permissão para esta ação.",
 };
 const errMsg = e => ERROS[e?.code] || ("Erro: " + (e?.message || e));
+
+/* Login por ID: o Firebase exige e-mail, então cada ID vira um e-mail interno
+   "<ID>.<versão>@sistema-gip.local". A versão sobe quando o Comando reseta a senha. */
+const DOMINIO_INTERNO = "sistema-gip.local";
+const emailInterno = (id, versao) => `${id}.${versao}@${DOMINIO_INTERNO}`;
+const idDoEmail = email => String(email||"").split("@")[0].split(".")[0];
 
 /* ---------- Tela de configuração (Firebase ainda não configurado) ---------- */
 if(!firebaseConfig.apiKey || !firebaseConfig.projectId){
@@ -226,7 +232,7 @@ if(!firebaseConfig.apiKey || !firebaseConfig.projectId){
     <div class="msg info">Esta tela só aparece enquanto a configuração não for colada no arquivo.</div>
     <ol>
       <li>Acesse <b>console.firebase.google.com</b> e crie um projeto (ex.: <code>sistema-gip</code>). O Google Analytics pode ficar desligado.</li>
-      <li>Em <b>Authentication → Sign-in method</b>, ative <b>E-mail/senha</b>.</li>
+      <li>Em <b>Authentication → Sign-in method</b>, ative <b>E-mail/senha</b> (o sistema usa o ID por baixo).</li>
       <li>Em <b>Firestore Database</b>, clique em <b>Criar banco de dados</b> (modo produção, região <code>southamerica-east1</code>).</li>
       <li>Na aba <b>Regras</b> do Firestore, apague tudo, cole o conteúdo do arquivo <code>firestore.rules</code> e clique em <b>Publicar</b>.</li>
       <li>Em <b>Configurações do projeto → Seus apps</b>, adicione um app <b>Web (&lt;/&gt;)</b> e copie o bloco <code>firebaseConfig</code>.</li>
@@ -242,7 +248,7 @@ if(!firebaseConfig.apiKey || !firebaseConfig.projectId){
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const { initializeApp } = await import(FB+"firebase-app.js");
 const { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
-        signOut, sendPasswordResetEmail } = await import(FB+"firebase-auth.js");
+        signOut } = await import(FB+"firebase-auth.js");
 const { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, query, orderBy, limit,
         onSnapshot, serverTimestamp, writeBatch } = await import(FB+"firebase-firestore.js");
 
@@ -275,7 +281,7 @@ function telaLogin(aviso=""){
       <p>Grupamento de Instrução Policial · Dept. de Polícia Brava</p></div>
     ${aviso}
     <div id="m"></div>
-    <div class="field"><label>E-mail</label><input class="input" type="email" id="email" required autocomplete="email"></div>
+    <div class="field"><label>ID (passaporte)</label><input class="input" id="id" required inputmode="numeric" pattern="[0-9]+" maxlength="10" autocomplete="username" placeholder="Ex.: 663"></div>
     <div class="field"><label>Senha</label><input class="input" type="password" id="senha" required autocomplete="current-password"></div>
     <button class="btn primary block" id="b">Entrar</button>
     <div class="auth-foot"><a id="esqueci">Esqueci minha senha</a> · <a id="cad">Criar conta</a></div>
@@ -284,35 +290,33 @@ function telaLogin(aviso=""){
   $("#esqueci").onclick = telaEsqueci;
   $("#f").onsubmit = async e => {
     e.preventDefault(); const b=$("#b"); b.disabled=true; b.textContent="Entrando…";
-    try{ await signInWithEmailAndPassword(auth, $("#email").value.trim(), $("#senha").value); }
-    catch(err){ $("#m").innerHTML = `<div class="msg err">${esc(errMsg(err))}</div>`; b.disabled=false; b.textContent="Entrar"; }
+    const id = $("#id").value.trim();
+    try{
+      if(!/^\d+$/.test(id)) throw {code:"auth/invalid-credential"};
+      const versao = await versaoDoId(id);
+      await signInWithEmailAndPassword(auth, emailInterno(id, versao), $("#senha").value);
+    }catch(err){ $("#m").innerHTML = `<div class="msg err">${esc(errMsg(err))}</div>`; b.disabled=false; b.textContent="Entrar"; }
   };
+}
+
+async function versaoDoId(id){
+  try{ const s = await getDoc(doc(db,"ids",id)); return s.exists() ? (s.data().versao||0) : 0; }
+  catch(e){ return 0; }
 }
 
 function telaEsqueci(){
   root.innerHTML = `
-  <div class="auth-wrap"><form class="auth-card" id="f">
-    <div class="auth-head"><img src="${LOGO}" alt="GIP"><h1>Recuperar senha</h1>
-      <p>Enviaremos um link para redefinir sua senha.</p></div>
-    <div id="m"></div>
-    <div class="field"><label>E-mail cadastrado</label><input class="input" type="email" id="email" required></div>
-    <button class="btn primary block" id="b">Enviar link</button>
-    <div class="auth-foot"><a id="voltar">Voltar ao login</a></div>
-  </form></div>`;
+  <div class="auth-wrap"><div class="auth-card">
+    <div class="auth-head"><img src="${LOGO}" alt="GIP"><h1>Esqueci minha senha</h1></div>
+    <div class="msg info">Procure o <b>Comando</b>, o <b>Sub Comando</b> ou um <b>Supervisor</b> da GIP no Discord e peça para <b>resetar seu acesso</b>.</div>
+    <ol class="muted" style="padding-left:20px;margin-bottom:18px">
+      <li>Eles liberam seu ID no sistema.</li>
+      <li>Você clica em <b>Criar conta</b> e se cadastra de novo com o mesmo ID e uma senha nova.</li>
+      <li>Seu cadastro é aprovado com o mesmo cargo de antes.</li>
+    </ol>
+    <button class="btn block" id="voltar">Voltar ao login</button>
+  </div></div>`;
   $("#voltar").onclick = () => telaLogin();
-  $("#f").onsubmit = async e => {
-    e.preventDefault(); const b=$("#b"); b.disabled=true;
-    try{ await sendPasswordResetEmail(auth, $("#email").value.trim());
-      $("#m").innerHTML = `<div class="msg ok">Se o e-mail estiver cadastrado, o link chegará em instantes. Confira também o spam.</div>`; }
-    catch(err){ $("#m").innerHTML = `<div class="msg err">${esc(errMsg(err))}</div>`; }
-    b.disabled=false;
-  };
-}
-
-function formPerfilHTML(){
-  return `
-    <div class="field"><label>Nome no RP</label><input class="input" id="nome" required maxlength="60" placeholder="Ex.: Tommy Napier"></div>
-    <div class="field"><label>Passaporte (ID)</label><input class="input" id="passaporte" required inputmode="numeric" pattern="[0-9]+" maxlength="10" placeholder="Ex.: 663"></div>`;
 }
 
 function telaCadastro(){
@@ -321,8 +325,8 @@ function telaCadastro(){
     <div class="auth-head"><img src="${LOGO}" alt="GIP"><h1>Criar conta</h1>
       <p>Seu acesso será liberado após aprovação do Comando.</p></div>
     <div id="m"></div>
-    ${formPerfilHTML()}
-    <div class="field"><label>E-mail</label><input class="input" type="email" id="email" required autocomplete="email"></div>
+    <div class="field"><label>Nome no RP</label><input class="input" id="nome" required maxlength="60" placeholder="Ex.: Tommy Napier"></div>
+    <div class="field"><label>ID (passaporte)</label><input class="input" id="id" required inputmode="numeric" pattern="[0-9]+" maxlength="10" autocomplete="username" placeholder="Ex.: 663"></div>
     <div class="row2">
       <div class="field"><label>Senha</label><input class="input" type="password" id="senha" required minlength="6" autocomplete="new-password"></div>
       <div class="field"><label>Confirmar senha</label><input class="input" type="password" id="senha2" required minlength="6" autocomplete="new-password"></div>
@@ -334,51 +338,61 @@ function telaCadastro(){
   $("#f").onsubmit = async e => {
     e.preventDefault();
     const m=$("#m"), b=$("#b");
-    const nome=$("#nome").value.trim(), passaporte=$("#passaporte").value.trim();
+    const nome=$("#nome").value.trim(), id=$("#id").value.trim();
+    if(nome.length < 2){ m.innerHTML=`<div class="msg err">Informe seu nome no RP.</div>`; return; }
+    if(!/^\d{1,10}$/.test(id)){ m.innerHTML=`<div class="msg err">O ID deve conter apenas números.</div>`; return; }
     if($("#senha").value !== $("#senha2").value){ m.innerHTML=`<div class="msg err">As senhas não conferem.</div>`; return; }
-    if(!/^\d+$/.test(passaporte)){ m.innerHTML=`<div class="msg err">O passaporte deve conter apenas números.</div>`; return; }
     b.disabled=true; b.textContent="Criando…"; S.registrando=true;
     try{
-      const cred = await createUserWithEmailAndPassword(auth, $("#email").value.trim(), $("#senha").value);
-      await criarPerfil(cred.user, nome, passaporte);
+      const versao = await versaoDoId(id);
+      const cred = await createUserWithEmailAndPassword(auth, emailInterno(id, versao), $("#senha").value);
+      await criarPerfil(cred.user, nome, id, versao);
     }catch(err){ m.innerHTML=`<div class="msg err">${esc(errMsg(err))}</div>`; b.disabled=false; b.textContent="Criar conta"; }
     S.registrando=false;
   };
 }
 
-// Cria o perfil no Firestore. Se ainda não existir nenhum Comando, este vira o Comando.
-async function criarPerfil(user, nome, passaporte){
-  const base = { nome, passaporte, email:user.email, criadoEm:serverTimestamp() };
+// Cria o perfil e registra o ID. Se ainda não existir nenhum Comando, este vira o Comando.
+async function criarPerfil(user, nome, passaporte, versao){
+  const base = { nome, passaporte, criadoEm:serverTimestamp() };
   const setupRef = doc(db,"meta","setup");
   const userRef = doc(db,"users",user.uid);
+  const idRef = doc(db,"ids",passaporte);
   let primeiro = false;
   try{ primeiro = !(await getDoc(setupRef)).exists(); }catch(e){ primeiro = false; }
+  let feito = false;
   if(primeiro){
     try{
       const batch = writeBatch(db);
       batch.set(setupRef, { comandoUid:user.uid, criadoEm:serverTimestamp() });
       batch.set(userRef, { ...base, cargo:"Comando", status:"ativo", aprovadoPor:"Primeiro acesso", aprovadoEm:serverTimestamp() });
-      await batch.commit();
-      return;
+      await batch.commit(); feito = true;
     }catch(e){ console.warn("Primeiro acesso já realizado por outra conta", e); }
   }
-  await setDoc(userRef, { ...base, cargo:null, status:"pendente" });
+  if(!feito) await setDoc(userRef, { ...base, cargo:null, status:"pendente" });
+  // Vincula o ID a esta conta
+  try{
+    if(versao === 0) await setDoc(idRef, { versao:0, uid:user.uid });
+    else await updateDoc(idRef, { uid:user.uid });
+  }catch(e){ console.warn("vínculo do ID", e); }
 }
 
 function telaCompletar(){
+  const id = idDoEmail(S.user?.email);
+  const versao = Number(String(S.user?.email||"").split("@")[0].split(".")[1]||0);
   root.innerHTML = `
   <div class="auth-wrap"><form class="auth-card" id="f">
     <div class="auth-head"><img src="${LOGO}" alt="GIP"><h1>Finalizar cadastro</h1>
-      <p>Faltam alguns dados para concluir sua conta.</p></div>
+      <p>ID ${esc(id)} · falta informar seu nome no RP.</p></div>
     <div id="m"></div>
-    ${formPerfilHTML()}
+    <div class="field"><label>Nome no RP</label><input class="input" id="nome" required maxlength="60"></div>
     <button class="btn primary block" id="b">Concluir</button>
     <div class="auth-foot"><a id="sair">Sair</a></div>
   </form></div>`;
   $("#sair").onclick = () => signOut(auth);
   $("#f").onsubmit = async e => {
     e.preventDefault(); const b=$("#b"); b.disabled=true;
-    try{ await criarPerfil(S.user, $("#nome").value.trim(), $("#passaporte").value.trim()); }
+    try{ await criarPerfil(S.user, $("#nome").value.trim(), id, versao); }
     catch(err){ $("#m").innerHTML=`<div class="msg err">${esc(errMsg(err))}</div>`; b.disabled=false; }
   };
 }
@@ -389,6 +403,7 @@ function telaStatus(){
     pendente:  {ico:"⏳", t:"Aguardando aprovação", d:"Seu cadastro foi recebido. Assim que o Comando, Sub Comando ou um Supervisor aprovar e definir seu cargo, esta tela atualiza sozinha."},
     recusado:  {ico:"⛔", t:"Cadastro recusado", d:"Seu cadastro não foi aprovado. Procure o Comando da GIP no Discord para mais informações."},
     desativado:{ico:"🔒", t:"Acesso desativado", d:"Seu acesso ao sistema foi desativado. Procure o Comando da GIP no Discord."},
+    resetado:  {ico:"🔑", t:"Acesso resetado", d:"Seu acesso foi resetado. Clique em Sair, depois em Criar conta, e cadastre-se de novo com o mesmo ID e uma senha nova."},
   }[p.status] || {ico:"❔", t:"Situação desconhecida", d:"Procure o Comando da GIP."};
   root.innerHTML = `
   <div class="auth-wrap"><div class="auth-card">
@@ -398,8 +413,7 @@ function telaStatus(){
     <p class="center muted" style="margin:8px 0 18px">${cfg.d}</p>
     <div class="card" style="margin-bottom:16px">
       <div><span class="muted">Nome:</span> <b>${esc(p.nome)}</b></div>
-      <div><span class="muted">Passaporte:</span> <b>${esc(p.passaporte)}</b></div>
-      <div><span class="muted">E-mail:</span> ${esc(p.email)}</div>
+      <div><span class="muted">ID:</span> <b>${esc(p.passaporte)}</b></div>
     </div>
     <button class="btn block" id="sair">Sair</button>
   </div></div>`;
@@ -526,11 +540,12 @@ function renderInicio(c){
 function renderUsuarios(c){
   const p = S.perfil, meuMax = maxAtribuir(p.cargo);
   const tabs = [["pendente","Pendentes"],["ativo","Ativos"],["desativado","Desativados"],["recusado","Recusados"]];
-  const cont = st => S.usuarios.filter(u=>u.status===st).length;
+  const naAba = (u, aba) => aba==="desativado" ? (u.status==="desativado" || u.status==="resetado") : u.status===aba;
+  const cont = st => S.usuarios.filter(u=>naAba(u,st)).length;
   const b = S.busca.toLowerCase();
   const lista = S.usuarios
-    .filter(u => u.status===S.tabUsuarios)
-    .filter(u => !b || (u.nome||"").toLowerCase().includes(b) || String(u.passaporte||"").includes(b) || (u.email||"").toLowerCase().includes(b))
+    .filter(u => naAba(u, S.tabUsuarios))
+    .filter(u => !b || (u.nome||"").toLowerCase().includes(b) || String(u.passaporte||"").includes(b))
     .sort((a,z) => (rankOf(z.cargo)-rankOf(a.cargo)) || (a.nome||"").localeCompare(z.nome||""));
 
   const podeGerenciar = u => u.id!==S.user.uid && rankOf(u.cargo) <= meuMax;
@@ -538,22 +553,24 @@ function renderUsuarios(c){
     if(!podeGerenciar(u)) return u.id===S.user.uid ? `<span class="muted">Você</span>` : `<span class="muted">Sem permissão</span>`;
     const id = esc(u.id);
     if(u.status==="pendente") return `<button class="btn sm ok" data-a="aprovar" data-id="${id}">Aprovar</button><button class="btn sm bad" data-a="recusar" data-id="${id}">Recusar</button>`;
-    if(u.status==="ativo") return `<button class="btn sm" data-a="cargo" data-id="${id}">Alterar cargo</button><button class="btn sm bad" data-a="desativar" data-id="${id}">Desativar</button>`;
-    return `<button class="btn sm ok" data-a="reativar" data-id="${id}">Reativar</button>`;
+    const reset = `<button class="btn sm" data-a="resetar" data-id="${id}" title="Libera o ID para a pessoa criar a conta de novo com senha nova">Resetar senha</button>`;
+    if(u.status==="ativo") return `<button class="btn sm" data-a="cargo" data-id="${id}">Alterar cargo</button>${reset}<button class="btn sm bad" data-a="desativar" data-id="${id}">Desativar</button>`;
+    if(u.status==="resetado") return `<span class="muted">Aguardando novo cadastro</span>`;
+    if(u.status==="recusado") return `<button class="btn sm" data-a="resetar" data-id="${id}">Liberar ID</button>`;
+    return `<button class="btn sm ok" data-a="reativar" data-id="${id}">Reativar</button>${reset}`;
   };
 
   c.innerHTML = `
     <div class="toolbar">
       <div class="tabs" id="tabs">${tabs.map(([k,n])=>`<button data-t="${k}" class="${S.tabUsuarios===k?"active":""}">${n}<span class="n">${cont(k)}</span></button>`).join("")}</div>
-      <input class="input" id="busca" placeholder="Buscar por nome, passaporte ou e-mail…" value="${esc(S.busca)}">
+      <input class="input" id="busca" placeholder="Buscar por nome ou ID…" value="${esc(S.busca)}">
     </div>
     <div class="tbl-wrap">
-      ${lista.length ? `<table><thead><tr><th>Nome</th><th>Passaporte</th><th>E-mail</th><th>Cargo</th><th>${S.tabUsuarios==="pendente"?"Cadastrado em":"Última alteração"}</th><th></th></tr></thead><tbody>
+      ${lista.length ? `<table><thead><tr><th>Nome</th><th>ID</th><th>Cargo</th><th>${S.tabUsuarios==="pendente"?"Cadastrado em":"Última alteração"}</th><th></th></tr></thead><tbody>
         ${lista.map(u=>`<tr>
           <td><div style="display:flex;align-items:center;gap:10px"><div class="avatar" style="width:30px;height:30px;font-size:12px">${esc(iniciais(u.nome))}</div><b>${esc(u.nome)}</b></div></td>
           <td><span class="mono">${esc(u.passaporte)}</span></td>
-          <td class="muted">${esc(u.email)}</td>
-          <td>${u.cargo?`<span class="badge cargo">${esc(u.cargo)}</span>`:`<span class="badge ${esc(u.status)}">${esc(u.status)}</span>`}</td>
+          <td>${u.cargo?`<span class="badge cargo">${esc(u.cargo)}</span>`:`<span class="badge ${esc(u.status)}">${esc(u.status)}</span>`}${u.status==="resetado"?` <span class="badge desativado">resetado</span>`:""}${anterior(u)?` <span class="muted" style="font-size:12px">· antes: ${esc(anterior(u))}</span>`:""}</td>
           <td class="muted">${fmtData(S.tabUsuarios==="pendente"?u.criadoEm:(u.atualizadoEm||u.aprovadoEm||u.criadoEm))}</td>
           <td><div class="actions">${acoes(u)}</div></td></tr>`).join("")}
       </tbody></table>` : `<div class="empty">Nenhum usuário nesta lista.</div>`}
@@ -581,10 +598,11 @@ function acaoUsuario(acao, u){
 
   if(acao==="aprovar" || acao==="cargo" || acao==="reativar"){
     const titulo = {aprovar:"Aprovar cadastro", cargo:"Alterar cargo", reativar:"Reativar acesso"}[acao];
-    const atual = acao==="aprovar" ? "Recrutador" : (u.cargo && opcoes.includes(u.cargo) ? u.cargo : opcoes[opcoes.length-1]);
+    const ant = anterior(u);
+    const atual = acao==="aprovar" ? (ant && opcoes.includes(ant) ? ant : "Recrutador") : (u.cargo && opcoes.includes(u.cargo) ? u.cargo : opcoes[opcoes.length-1]);
     const m = modal(`
       <h3>${titulo}</h3>
-      <p class="muted" style="margin-bottom:14px">${esc(u.nome)} · Passaporte ${esc(u.passaporte)}</p>
+      <p class="muted" style="margin-bottom:14px">${esc(u.nome)} · ID ${esc(u.passaporte)}${ant?` · cargo anterior: <b>${esc(ant)}</b>`:""}</p>
       <div class="field"><label>Cargo na GIP</label>
         <select class="input" id="selCargo">${opcoes.map(cg=>`<option ${cg===atual?"selected":""}>${cg}</option>`).join("")}</select></div>
       <div class="foot"><button class="btn" id="cancel">Cancelar</button><button class="btn primary" id="conf">Confirmar</button></div>`);
@@ -608,7 +626,7 @@ function acaoUsuario(acao, u){
     const txt = acao==="recusar" ? "Recusar o cadastro de" : "Desativar o acesso de";
     const m = modal(`
       <h3>${acao==="recusar"?"Recusar cadastro":"Desativar acesso"}</h3>
-      <p style="margin:8px 0 14px">${txt} <b>${esc(u.nome)}</b> (passaporte ${esc(u.passaporte)})?</p>
+      <p style="margin:8px 0 14px">${txt} <b>${esc(u.nome)}</b> (ID ${esc(u.passaporte)})?</p>
       <div class="field"><label>Motivo (opcional)</label><input class="input" id="motivo" maxlength="200"></div>
       <div class="foot"><button class="btn" id="cancel">Cancelar</button><button class="btn bad" id="conf">${acao==="recusar"?"Recusar":"Desativar"}</button></div>`);
     $("#cancel",m).onclick = () => m.remove();
@@ -622,7 +640,44 @@ function acaoUsuario(acao, u){
         m.remove();
       }catch(e){ toast(errMsg(e), true); $("#conf",m).disabled = false; }
     };
+    return;
   }
+
+  if(acao==="resetar"){
+    const m = modal(`
+      <h3>Resetar senha</h3>
+      <p style="margin:8px 0 10px">Liberar o ID <b>${esc(u.passaporte)}</b> de <b>${esc(u.nome)}</b> para um novo cadastro?</p>
+      <ol class="muted" style="padding-left:20px;margin-bottom:10px;font-size:13px">
+        <li>O acesso atual é encerrado na hora.</li>
+        <li>A pessoa clica em <b>Criar conta</b> e se cadastra com o mesmo ID e uma senha nova.</li>
+        <li>O novo cadastro aparece em Pendentes, já com o cargo anterior sugerido.</li>
+      </ol>
+      <div class="foot"><button class="btn" id="cancel">Cancelar</button><button class="btn primary" id="conf">Resetar</button></div>`);
+    $("#cancel",m).onclick = () => m.remove();
+    $("#conf",m).onclick = async () => {
+      $("#conf",m).disabled = true;
+      try{
+        const idRef = doc(db,"ids",String(u.passaporte));
+        const idSnap = await getDoc(idRef);
+        const versao = idSnap.exists() ? (idSnap.data().versao||0) : 0;
+        const batch = writeBatch(db);
+        batch.update(ref, { status:"resetado", ...carimbo });
+        batch.set(idRef, { versao: versao+1, uid:null });
+        await batch.commit();
+        await log("Senha resetada", u, `ID ${u.passaporte} liberado para novo cadastro`);
+        toast(`ID ${u.passaporte} liberado. Avise ${u.nome} para criar a conta de novo.`);
+        m.remove();
+      }catch(e){ toast(errMsg(e), true); $("#conf",m).disabled = false; }
+    };
+  }
+}
+
+// Cargo que a pessoa tinha antes de um reset (mesmo ID, conta anterior)
+function anterior(u){
+  if(u.status!=="pendente") return null;
+  const old = S.usuarios.filter(x => x.id!==u.id && String(x.passaporte)===String(u.passaporte) && x.status==="resetado" && x.cargo)
+    .sort((a,z)=>((z.atualizadoEm?.seconds||0)-(a.atualizadoEm?.seconds||0)))[0];
+  return old ? old.cargo : null;
 }
 
 /* ---------- Histórico ---------- */

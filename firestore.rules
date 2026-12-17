@@ -28,7 +28,9 @@ service cloud.firestore {
       return meuRank() == 7 ? 7 : (meuRank() == 6 ? 5 : (meuRank() == 5 ? 3 : 0));
     }
     function cargoValido(c) { return c == null || rank(c) > 0; }
-    function statusValido(s) { return s in ['pendente', 'ativo', 'recusado', 'desativado']; }
+    function statusValido(s) { return s in ['pendente', 'ativo', 'recusado', 'desativado', 'resetado']; }
+    // Login por ID: o e-mail interno da conta é <ID>.<versão>@sistema-gip.local
+    function emailDoId(pid, v) { return pid + '.' + string(v) + '@sistema-gip.local'; }
 
     // ---------- Primeiro acesso (cria o primeiro Comando) ----------
     match /meta/setup {
@@ -49,6 +51,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['nome','passaporte','email','cargo','status','criadoEm','aprovadoPor','aprovadoEm'])
         && request.resource.data.nome is string && request.resource.data.nome.size() > 1 && request.resource.data.nome.size() <= 60
         && request.resource.data.passaporte is string && request.resource.data.passaporte.matches('^[0-9]{1,10}$')
+        && request.auth.token.email.matches('^' + request.resource.data.passaporte + '[.][0-9]+@sistema-gip[.]local$')
         && (
           (request.resource.data.status == 'pendente' && request.resource.data.cargo == null)
           ||
@@ -70,6 +73,34 @@ service cloud.firestore {
              .hasOnly(['cargo','status','aprovadoPor','aprovadoEm','atualizadoPor','atualizadoEm']);
 
       allow delete: if false;   // contas nunca são apagadas, apenas desativadas
+    }
+
+    // ---------- IDs (passaporte → versão da conta) ----------
+    match /ids/{pid} {
+      allow read: if true;
+      // Primeiro cadastro do ID
+      allow create: if logado()
+        && request.resource.data.keys().hasOnly(['versao','uid'])
+        && request.resource.data.versao == 0 && request.resource.data.uid == request.auth.uid
+        && request.auth.token.email == emailDoId(pid, 0);
+      // Reset feito pelo Comando/Sub Comando/Supervisor em ID que ainda não tinha registro
+      allow create: if ativo() && maxAtribuir() > 0
+        && request.resource.data.keys().hasOnly(['versao','uid'])
+        && request.resource.data.versao == 1 && request.resource.data.uid == null;
+      allow update: if request.resource.data.keys().hasOnly(['versao','uid']) && (
+        // Novo cadastro depois de um reset: a nova conta assume o ID
+        (logado() && resource.data.uid == null
+          && request.resource.data.versao == resource.data.versao
+          && request.resource.data.uid == request.auth.uid
+          && request.auth.token.email == emailDoId(pid, resource.data.versao))
+        ||
+        // Reset: só junto com a conta antiga sendo marcada como resetada (as regras de usuários checam o cargo)
+        (ativo() && maxAtribuir() > 0
+          && request.resource.data.versao == resource.data.versao + 1
+          && request.resource.data.uid == null
+          && (resource.data.uid == null || getAfter(userPath(resource.data.uid)).data.status == 'resetado'))
+      );
+      allow delete: if false;
     }
 
     // ---------- Histórico de ações (somente leitura para Comando e Sub Comando) ----------
