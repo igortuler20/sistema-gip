@@ -142,6 +142,15 @@ tr:hover td{background:rgba(255,255,255,.015)}
 @keyframes s{to{transform:rotate(360deg)}}
 
 
+.badge.un-gip{background:rgba(0,102,255,.08);color:#8FB8FF;border:1px solid rgba(0,102,255,.25)}
+.badge.un-exc{background:rgba(229,165,36,.14);color:#FFD27A;border:1px solid rgba(229,165,36,.45)}
+.ef-grupo{margin-bottom:22px}
+.ef-head{display:flex;align-items:baseline;gap:10px;margin-bottom:10px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.ef-head h3{font-size:18px;text-transform:uppercase;color:var(--blue2)}
+.ef-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.ef-card{display:flex;gap:12px;align-items:flex-start;padding:14px}
+.ef-card.exc{border-color:rgba(229,165,36,.4)}
+.ef-nome{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Recrutamento */
 .locked{opacity:.35;pointer-events:none;filter:grayscale(.4)}
 .cod-card.destaque{border-color:var(--warn);box-shadow:0 0 0 3px rgba(229,165,36,.15)}
@@ -226,6 +235,11 @@ const RANK = {"Comando":7,"Sub Comando":6,"Supervisor":5,"Instrutor Chefe":4,"In
 // Maior cargo que cada nível pode atribuir/gerenciar (0 = não gerencia usuários)
 const MAX_ATRIBUIR = {7:7, 6:5, 5:3};
 const rankOf = c => RANK[c] || 0;
+// Unidades: GIP é a casa; CORE, COT e outras guarnições entram como exceção autorizada
+const UNIDADES = ["GIP","CORE","COT"];
+const MAX_RANK_EXCECAO = 3; // exceções podem ser no máximo Instrutor
+const unidadeDe = u => (u && u.unidade) || "GIP";
+const ehExcecao = u => unidadeDe(u) !== "GIP";
 const maxAtribuir = c => MAX_ATRIBUIR[rankOf(c)] || 0;
 
 // Permissões dos módulos (usadas também pelos próximos módulos)
@@ -377,6 +391,10 @@ function telaCadastro(){
     <div class="field"><label>Nome no RP</label><input class="input" id="nome" required maxlength="60" placeholder="Ex.: Tommy Napier"></div>
     <div class="field"><label>ID (passaporte)</label><input class="input" id="id" required inputmode="numeric" pattern="[0-9]+" maxlength="10" autocomplete="username" placeholder="Ex.: 663"></div>
     <div class="row2">
+      <div class="field"><label>Unidade</label><select class="input" id="unidade"><option>GIP</option><option>CORE</option><option>COT</option><option value="__outra">Outra guarnição…</option></select></div>
+      <div class="field hidden" id="outraWrap"><label>Qual guarnição?</label><input class="input" id="outra" maxlength="30" placeholder="Ex.: GTM"></div>
+    </div>
+    <div class="row2">
       <div class="field"><label>Senha</label><input class="input" type="password" id="senha" required minlength="6" autocomplete="new-password"></div>
       <div class="field"><label>Confirmar senha</label><input class="input" type="password" id="senha2" required minlength="6" autocomplete="new-password"></div>
     </div>
@@ -384,10 +402,13 @@ function telaCadastro(){
     <div class="auth-foot">Já tem conta? <a id="voltar">Entrar</a></div>
   </form></div>`;
   $("#voltar").onclick = () => telaLogin();
+  $("#unidade").onchange = e => $("#outraWrap").classList.toggle("hidden", e.target.value!=="__outra");
   $("#f").onsubmit = async e => {
     e.preventDefault();
     const m=$("#m"), b=$("#b");
     const nome=$("#nome").value.trim(), id=$("#id").value.trim();
+    const unidade = $("#unidade").value==="__outra" ? $("#outra").value.trim().toUpperCase() : $("#unidade").value;
+    if(unidade.length < 2){ m.innerHTML=`<div class="msg err">Informe a sua guarnição.</div>`; return; }
     if(nome.length < 2){ m.innerHTML=`<div class="msg err">Informe seu nome no RP.</div>`; return; }
     if(!/^\d{1,10}$/.test(id)){ m.innerHTML=`<div class="msg err">O ID deve conter apenas números.</div>`; return; }
     if($("#senha").value !== $("#senha2").value){ m.innerHTML=`<div class="msg err">As senhas não conferem.</div>`; return; }
@@ -395,15 +416,15 @@ function telaCadastro(){
     try{
       const versao = await versaoDoId(id);
       const cred = await createUserWithEmailAndPassword(auth, emailInterno(id, versao), $("#senha").value);
-      await criarPerfil(cred.user, nome, id, versao);
+      await criarPerfil(cred.user, nome, id, versao, unidade);
     }catch(err){ m.innerHTML=`<div class="msg err">${esc(errMsg(err))}</div>`; b.disabled=false; b.textContent="Criar conta"; }
     S.registrando=false;
   };
 }
 
 // Cria o perfil e registra o ID. Se ainda não existir nenhum Comando, este vira o Comando.
-async function criarPerfil(user, nome, passaporte, versao){
-  const base = { nome, passaporte, criadoEm:serverTimestamp() };
+async function criarPerfil(user, nome, passaporte, versao, unidade="GIP"){
+  const base = { nome, passaporte, unidade, criadoEm:serverTimestamp() };
   const setupRef = doc(db,"meta","setup");
   const userRef = doc(db,"users",user.uid);
   const idRef = doc(db,"ids",passaporte);
@@ -474,6 +495,7 @@ function telaStatus(){
    ===================================================================== */
 const PAGES = [
   {id:"inicio", ico:"🏠", nome:"Início", grupo:"Painel", pode:()=>true},
+  {id:"efetivo", ico:"🪖", nome:"Quadro de Efetivo", grupo:"Painel", pode:()=>true},
   {id:"recrutamento", ico:"📝", nome:"Recrutamento", grupo:"Módulos", pode:c=>PERMS.recrutamento(c),
     desc:"Aplicação da prova de recrutamento (guiada ou direta), nota, bônus de comportamento e relatório para o Discord.",
     itens:["Modo guiado: 20 questões × 5 pontos, Correta/Incorreta","Modo direto: nota + observação obrigatória","+5 pontos por bom comportamento · aprovação com 70","Cartão de resultado (imagem) e texto para o Discord","Histórico por passaporte e aviso de reprovação anterior"]},
@@ -508,7 +530,7 @@ function montarPainel(){
       <nav class="nav" id="nav">${navHTML}</nav>
       <div class="side-user">
         <div class="avatar">${esc(iniciais(p.nome))}</div>
-        <div class="who"><b>${esc(p.nome)}</b><span class="badge cargo">${esc(p.cargo)}</span></div>
+        <div class="who"><b>${esc(p.nome)}</b><span class="badge cargo">${esc(p.cargo)}</span>${ehExcecao(p)?` <span class="badge un-exc">${esc(unidadeDe(p))}</span>`:""}</div>
         <button class="btn sm" id="sair" title="Sair">⏻</button>
       </div>
     </aside>
@@ -529,15 +551,13 @@ function montarPainel(){
   const tick = () => { const r=$("#relogio"); if(r) r.textContent = new Date().toLocaleString("pt-BR",{dateStyle:"full",timeStyle:"short"}); };
   tick(); S.unsub.push((id => () => clearInterval(id))(setInterval(tick, 30000)));
 
-  // Lista de usuários em tempo real para quem gerencia
-  if(PERMS.usuarios(p.cargo)){
-    S.unsub.push(onSnapshot(collection(db,"users"), snap => {
-      S.usuarios = snap.docs.map(d => ({id:d.id, ...d.data()}));
-      const pend = S.usuarios.filter(u=>u.status==="pendente").length;
-      const pill = $("#pillPend"); if(pill){ pill.textContent = pend; pill.classList.toggle("hidden", !pend); }
-      if(S.page==="usuarios" || S.page==="inicio") render();
-    }, e => console.warn(e)));
-  }
+  // Lista de usuários em tempo real (Quadro de Efetivo para todos; gestão para quem gerencia)
+  S.unsub.push(onSnapshot(collection(db,"users"), snap => {
+    S.usuarios = snap.docs.map(d => ({id:d.id, ...d.data()}));
+    const pend = S.usuarios.filter(u=>u.status==="pendente").length;
+    const pill = $("#pillPend"); if(pill){ pill.textContent = pend; pill.classList.toggle("hidden", !pend); }
+    if(["usuarios","inicio","efetivo"].includes(S.page)) render();
+  }, e => console.warn(e)));
   if(PERMS.recrutamento(p.cargo)) recIniciarListeners();
   render();
 }
@@ -551,6 +571,7 @@ function render(){
   const c = $("#content"); if(!c) return;
   if(S.page==="inicio") return renderInicio(c);
   if(S.page==="usuarios") return renderUsuarios(c);
+  if(S.page==="efetivo") return renderEfetivo(c);
   if(S.page==="historico") return renderHistorico(c);
   if(S.page==="recrutamento") return renderRecrutamento(c);
   c.innerHTML = `<div class="card placeholder"><div class="ico">${pg.ico}</div><h3>${pg.nome}</h3>
@@ -589,6 +610,69 @@ function renderInicio(c){
   c.querySelectorAll("[data-go]").forEach(el => el.onclick = () => ir(el.dataset.go));
 }
 
+
+/* ---------- Quadro de Efetivo ---------- */
+function badgeUnidade(u){
+  if(!ehExcecao(u)) return `<span class="badge un-gip">GIP</span>`;
+  const a = u.autorizacao;
+  const tip = a ? `Exceção autorizada por ${a.por||"—"}${a.obs?" · "+a.obs:""}` : "Exceção autorizada";
+  return `<span class="badge un-exc" title="${esc(tip)}">⚑ Exceção · ${esc(unidadeDe(u))}</span>`;
+}
+S.efetivo = { filtro:"todas", busca:"" };
+function renderEfetivo(c){
+  const ativos = S.usuarios.filter(u => u.status==="ativo" && u.cargo);
+  const outras = [...new Set(ativos.map(unidadeDe).filter(x => !UNIDADES.includes(x)))].sort();
+  const filtros = [["todas","Todas"], ...UNIDADES.map(x=>[x,x]), ...(outras.length?[["outras","Outras"]]:[])];
+  const f = S.efetivo.filtro, b = S.efetivo.busca.toLowerCase();
+  const lista = ativos
+    .filter(u => f==="todas" || (f==="outras" ? !UNIDADES.includes(unidadeDe(u)) : unidadeDe(u)===f))
+    .filter(u => !b || (u.nome||"").toLowerCase().includes(b) || String(u.passaporte).includes(b));
+  const exc = ativos.filter(ehExcecao);
+  const cont = x => ativos.filter(u=>unidadeDe(u)===x).length;
+  const desde = u => { const t = u.aprovadoEm || u.criadoEm; return t?.toDate ? t.toDate().toLocaleDateString("pt-BR") : "—"; };
+  const grupos = CARGOS.map(cg => ({ cg, membros: lista.filter(u=>u.cargo===cg).sort((a,z)=>(ehExcecao(a)-ehExcecao(z)) || (a.nome||"").localeCompare(z.nome||"")) })).filter(g=>g.membros.length);
+  c.innerHTML = `
+    <div class="grid g4" style="margin-bottom:16px">
+      <div class="card stat"><div class="lbl">Efetivo ativo</div><div class="val">${ativos.length}</div><div class="sub">instrutores e recrutadores</div></div>
+      <div class="card stat"><div class="lbl">GIP</div><div class="val">${cont("GIP")}</div><div class="sub">membros da casa</div></div>
+      <div class="card stat"><div class="lbl">CORE · COT</div><div class="val">${cont("CORE")} · ${cont("COT")}</div><div class="sub">exceções autorizadas</div></div>
+      <div class="card stat"><div class="lbl">Outras guarnições</div><div class="val">${exc.length - cont("CORE") - cont("COT")}</div><div class="sub">${outras.length?esc(outras.join(", ")):"nenhuma"}</div></div>
+    </div>
+    <div class="toolbar">
+      <div class="tabs" id="efTabs">${filtros.map(([k,n])=>`<button data-f="${k}" class="${f===k?"active":""}">${esc(n)}</button>`).join("")}</div>
+      <input class="input" id="efBusca" placeholder="Buscar por nome ou ID…" value="${esc(S.efetivo.busca)}">
+      <button class="btn primary" id="efCopiar" style="margin-left:auto">📋 Copiar quadro para o Discord</button>
+    </div>
+    ${grupos.length ? grupos.map(g => `
+      <div class="ef-grupo">
+        <div class="ef-head"><h3>${esc(g.cg)}</h3><span class="muted">${g.membros.length}</span></div>
+        <div class="ef-grid">${g.membros.map(u => `
+          <div class="card ef-card ${ehExcecao(u)?"exc":""}">
+            <div class="avatar">${esc(iniciais(u.nome))}</div>
+            <div style="min-width:0">
+              <b class="ef-nome">${esc(u.nome)}</b>
+              <div class="muted" style="font-size:12px">ID ${esc(u.passaporte)} · desde ${desde(u)}</div>
+              <div style="margin-top:6px">${badgeUnidade(u)}</div>
+              ${ehExcecao(u) && u.autorizacao ? `<div class="muted" style="font-size:11px;margin-top:4px">Autorizado por ${esc(u.autorizacao.por||"—")}${u.autorizacao.obs?` · ${esc(u.autorizacao.obs)}`:""}</div>` : ""}
+            </div>
+          </div>`).join("")}</div>
+      </div>`).join("") : `<div class="card empty">Ninguém encontrado.</div>`}`;
+  $("#efTabs").onclick = e => { const t=e.target.closest("[data-f]"); if(!t) return; S.efetivo.filtro=t.dataset.f; render(); };
+  const bi = $("#efBusca");
+  bi.oninput = () => { S.efetivo.busca = bi.value; const pos = bi.selectionStart; render(); const nb=$("#efBusca"); nb.focus(); nb.setSelectionRange(pos,pos); };
+  $("#efCopiar").onclick = async () => {
+    const linhas = [`**🪖 QUADRO DE EFETIVO — GIP · Dept. de Polícia Brava**`, `_Atualizado em ${new Date().toLocaleDateString("pt-BR")}_`, ""];
+    grupos.forEach(g => {
+      linhas.push(`**${g.cg}** (${g.membros.length})`);
+      g.membros.forEach(u => linhas.push(`• ${u.nome} — ID ${u.passaporte}${ehExcecao(u) ? ` · ⚑ exceção autorizada (${unidadeDe(u)})` : ""}`));
+      linhas.push("");
+    });
+    linhas.push(`Total: ${lista.length}${exc.length?` · exceções autorizadas: ${lista.filter(ehExcecao).length}`:""}`);
+    try{ await navigator.clipboard.writeText(linhas.join("\n")); toast("Quadro copiado. Cole no Discord com Ctrl+V."); }
+    catch(e){ toast("Não foi possível copiar.", true); }
+  };
+}
+
 /* ---------- Usuários ---------- */
 function renderUsuarios(c){
   const p = S.perfil, meuMax = maxAtribuir(p.cargo);
@@ -607,7 +691,7 @@ function renderUsuarios(c){
     const id = esc(u.id);
     if(u.status==="pendente") return `<button class="btn sm ok" data-a="aprovar" data-id="${id}">Aprovar</button><button class="btn sm bad" data-a="recusar" data-id="${id}">Recusar</button>`;
     const reset = `<button class="btn sm" data-a="resetar" data-id="${id}" title="Libera o ID para a pessoa criar a conta de novo com senha nova">Resetar senha</button>`;
-    if(u.status==="ativo") return `<button class="btn sm" data-a="cargo" data-id="${id}">Alterar cargo</button>${reset}<button class="btn sm bad" data-a="desativar" data-id="${id}">Desativar</button>`;
+    if(u.status==="ativo") return `<button class="btn sm" data-a="cargo" data-id="${id}">Cargo / unidade</button>${reset}<button class="btn sm bad" data-a="desativar" data-id="${id}">Desativar</button>`;
     if(u.status==="resetado") return `<span class="muted">Aguardando novo cadastro</span>`;
     if(u.status==="recusado") return `<button class="btn sm" data-a="resetar" data-id="${id}">Liberar ID</button>`;
     return `<button class="btn sm ok" data-a="reativar" data-id="${id}">Reativar</button>${reset}`;
@@ -619,10 +703,11 @@ function renderUsuarios(c){
       <input class="input" id="busca" placeholder="Buscar por nome ou ID…" value="${esc(S.busca)}">
     </div>
     <div class="tbl-wrap">
-      ${lista.length ? `<table><thead><tr><th>Nome</th><th>ID</th><th>Cargo</th><th>${S.tabUsuarios==="pendente"?"Cadastrado em":"Última alteração"}</th><th></th></tr></thead><tbody>
+      ${lista.length ? `<table><thead><tr><th>Nome</th><th>ID</th><th>Unidade</th><th>Cargo</th><th>${S.tabUsuarios==="pendente"?"Cadastrado em":"Última alteração"}</th><th></th></tr></thead><tbody>
         ${lista.map(u=>`<tr>
           <td><div style="display:flex;align-items:center;gap:10px"><div class="avatar" style="width:30px;height:30px;font-size:12px">${esc(iniciais(u.nome))}</div><b>${esc(u.nome)}</b></div></td>
           <td><span class="mono">${esc(u.passaporte)}</span></td>
+          <td>${badgeUnidade(u)}</td>
           <td>${u.cargo?`<span class="badge cargo">${esc(u.cargo)}</span>`:`<span class="badge ${esc(u.status)}">${esc(u.status)}</span>`}${u.status==="resetado"?` <span class="badge desativado">resetado</span>`:""}${anterior(u)?` <span class="muted" style="font-size:12px">· antes: ${esc(anterior(u))}</span>`:""}</td>
           <td class="muted">${fmtData(S.tabUsuarios==="pendente"?u.criadoEm:(u.atualizadoEm||u.aprovadoEm||u.criadoEm))}</td>
           <td><div class="actions">${acoes(u)}</div></td></tr>`).join("")}
@@ -653,20 +738,46 @@ function acaoUsuario(acao, u){
     const titulo = {aprovar:"Aprovar cadastro", cargo:"Alterar cargo", reativar:"Reativar acesso"}[acao];
     const ant = anterior(u);
     const atual = acao==="aprovar" ? (ant && opcoes.includes(ant) ? ant : "Recrutador") : (u.cargo && opcoes.includes(u.cargo) ? u.cargo : opcoes[opcoes.length-1]);
+    const unAtual = unidadeDe(u), unOutra = !UNIDADES.includes(unAtual);
     const m = modal(`
       <h3>${titulo}</h3>
       <p class="muted" style="margin-bottom:14px">${esc(u.nome)} · ID ${esc(u.passaporte)}${ant?` · cargo anterior: <b>${esc(ant)}</b>`:""}</p>
-      <div class="field"><label>Cargo na GIP</label>
-        <select class="input" id="selCargo">${opcoes.map(cg=>`<option ${cg===atual?"selected":""}>${cg}</option>`).join("")}</select></div>
+      <div class="row2">
+        <div class="field"><label>Unidade</label>
+          <select class="input" id="selUn">${UNIDADES.map(x=>`<option ${x===unAtual?"selected":""}>${x}</option>`).join("")}<option value="__outra" ${unOutra?"selected":""}>Outra guarnição…</option></select></div>
+        <div class="field ${unOutra?"":"hidden"}" id="unOutraWrap"><label>Qual guarnição?</label><input class="input" id="unOutra" maxlength="30" value="${unOutra?esc(unAtual):""}"></div>
+      </div>
+      <div class="field"><label>Cargo</label>
+        <select class="input" id="selCargo"></select></div>
+      <div id="excBox" class="hidden">
+        <div class="msg info" style="font-size:12px">⚑ <b>Exceção autorizada:</b> membro de outra guarnição com permissão para atuar na GIP. Cargo máximo: Instrutor. O selo mostra a guarnição e quem autorizou.</div>
+        <div class="field"><label>Observação da autorização (opcional)</label><input class="input" id="excObs" maxlength="160" value="${esc(u.autorizacao?.obs||"")}" placeholder="Ex.: liberado para aplicar REC nos fins de semana"></div>
+      </div>
       <div class="foot"><button class="btn" id="cancel">Cancelar</button><button class="btn primary" id="conf">Confirmar</button></div>`);
+    const lerUn = () => $("#selUn",m).value==="__outra" ? $("#unOutra",m).value.trim().toUpperCase() : $("#selUn",m).value;
+    const desenharCargos = () => {
+      const exc = lerUn() !== "GIP";
+      const ops = opcoes.filter(cg => !exc || rankOf(cg) <= MAX_RANK_EXCECAO);
+      const sel = $("#selCargo",m), prev = sel.value || atual;
+      sel.innerHTML = ops.map(cg=>`<option ${cg===prev?"selected":""}>${cg}</option>`).join("");
+      if(!ops.includes(prev)) sel.value = ops[0];
+      $("#excBox",m).classList.toggle("hidden", !exc);
+    };
+    $("#selUn",m).onchange = () => { $("#unOutraWrap",m).classList.toggle("hidden", $("#selUn",m).value!=="__outra"); desenharCargos(); };
+    $("#unOutra",m).oninput = desenharCargos;
+    desenharCargos();
     $("#cancel",m).onclick = () => m.remove();
     $("#conf",m).onclick = async () => {
-      const cargo = $("#selCargo",m).value; $("#conf",m).disabled = true;
+      const cargo = $("#selCargo",m).value, unidade = lerUn();
+      if(unidade.length < 2){ toast("Informe a guarnição.", true); return; }
+      $("#conf",m).disabled = true;
       try{
-        const dados = { cargo, status:"ativo", ...carimbo };
+        const exc = unidade !== "GIP";
+        const dados = { cargo, unidade, status:"ativo", ...carimbo,
+          autorizacao: exc ? { por:S.perfil.nome, em:serverTimestamp(), obs:$("#excObs",m).value.trim() } : null };
         if(acao==="aprovar"){ dados.aprovadoPor = S.perfil.nome; dados.aprovadoEm = serverTimestamp(); }
         await updateDoc(ref, dados);
-        const det = acao==="cargo" ? `${u.cargo||"—"} → ${cargo}` : `Cargo: ${cargo}`;
+        const det = (acao==="cargo" ? `${u.cargo||"—"} → ${cargo}` : `Cargo: ${cargo}`) + ` · ${unidade}${exc?" (exceção autorizada)":""}`;
         await log({aprovar:"Cadastro aprovado", cargo:"Cargo alterado", reativar:"Acesso reativado"}[acao], u, det);
         toast(`${u.nome}: ${acao==="cargo" ? "cargo alterado para "+cargo : "acesso liberado como "+cargo}.`);
         m.remove();
@@ -1040,7 +1151,7 @@ async function recSalvar(checklist){
     respostas: f.modo==="guiado" ? cfg.questoes.map((_,i)=>f.resp[i]===true) : null,
     erros, notaBase: Math.round(r.base*10)/10, bonus: r.bonus, notaFinal: Math.round(r.final*10)/10,
     notaMinima: cfg.notaMinima, aprovado: r.aprovado, observacao: f.obs.trim(),
-    aplicadorUid: S.user.uid, aplicadorNome: S.perfil.nome, aplicadorCargo: S.perfil.cargo,
+    aplicadorUid: S.user.uid, aplicadorNome: S.perfil.nome, aplicadorCargo: S.perfil.cargo, aplicadorUnidade: unidadeDe(S.perfil),
     checklist, criadoEm: serverTimestamp(), excluido: false
   };
   try{
@@ -1071,7 +1182,7 @@ function recTextoDiscord(r){
   ];
   if(r.modo==="guiado") linhas.push(`**Acertos:** ${r.acertos}/${r.totalQuestoes}${r.erros?.length?` · errou: ${r.erros.map(e=>e.n).join(", ")}`:""}`);
   if(r.observacao) linhas.push(`**Observação:** ${r.observacao}`);
-  linhas.push(`**Aplicado por:** ${r.aplicadorNome}`, `**Data:** ${fmtData(r.criadoEm)}`);
+  linhas.push(`**Aplicado por:** ${r.aplicadorNome}${r.aplicadorUnidade && r.aplicadorUnidade!=="GIP" ? ` (${r.aplicadorUnidade} · exceção autorizada)` : ""}`, `**Data:** ${fmtData(r.criadoEm)}`);
   return linhas.join("\n");
 }
 
@@ -1092,7 +1203,7 @@ async function recDesenharCard(r){
   x.fillText("AVALIAÇÃO DE RESULTADOS — RECRUTAMENTO", 320, 64);
   x.fillStyle = "#8C97A8"; x.font = `500 15px Inter, Arial, sans-serif`;
   x.fillText(`GIP · Grupamento de Instrução Policial · Dept. de Polícia Brava · ${recNum(r.numero)}`, 320, 90);
-  const rows = [["Nome", r.candidatoNome], ["ID · Sexo", `${r.candidatoId} · ${SEXO[r.candidatoSexo]||"—"}`], ["Aplicado por", r.aplicadorNome], ["Data", fmtData(r.criadoEm)],
+  const rows = [["Nome", r.candidatoNome], ["ID · Sexo", `${r.candidatoId} · ${SEXO[r.candidatoSexo]||"—"}`], ["Aplicado por", r.aplicadorNome + (r.aplicadorUnidade && r.aplicadorUnidade!=="GIP" ? ` · ${r.aplicadorUnidade}` : "")], ["Data", fmtData(r.criadoEm)],
     ["Modo", r.modo==="guiado" ? `Guiado · ${r.acertos}/${r.totalQuestoes} acertos` : "Direto"]];
   let y = 125;
   rows.forEach(([k,v]) => {
@@ -1235,7 +1346,7 @@ function recRenderHistorico(el){
         <td class="muted">${r.modo==="guiado"?"Guiado":"Direto"}</td>
         <td><b>${fmtNota(r.notaFinal)}</b>${r.bonus?` <span class="muted" style="font-size:11px">(+${r.bonus})</span>`:""}</td>
         <td><span class="badge ${r.aprovado?"ativo":"recusado"}">${r.aprovado?"Aprovado":"Reprovado"}</span></td>
-        <td>${esc(r.aplicadorNome)}</td>
+        <td>${esc(r.aplicadorNome)}${r.aplicadorUnidade && r.aplicadorUnidade!=="GIP"?` <span class="badge un-exc">${esc(r.aplicadorUnidade)}</span>`:""}</td>
         <td><div class="actions"><button class="btn sm" data-ver="${esc(r.id)}">Ver relatório</button></div></td></tr>`).join("")}
       </tbody></table>`:`<div class="empty">Nenhuma avaliação encontrada.</div>`}</div>`;
   $("#rFiltro").value = S.rec.filtro; $("#rPeriodo").value = S.rec.periodo;

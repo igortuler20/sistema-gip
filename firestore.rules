@@ -48,7 +48,8 @@ service cloud.firestore {
       // Cadastro comum: entra como pendente, sem cargo
       // Primeiro acesso: vira Comando, desde que o meta/setup seja criado na mesma operação
       allow create: if logado() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['nome','passaporte','email','cargo','status','criadoEm','aprovadoPor','aprovadoEm'])
+        && request.resource.data.keys().hasOnly(['nome','passaporte','email','unidade','cargo','status','criadoEm','aprovadoPor','aprovadoEm'])
+        && (!('unidade' in request.resource.data) || (request.resource.data.unidade is string && request.resource.data.unidade.size() >= 2 && request.resource.data.unidade.size() <= 30))
         && request.resource.data.nome is string && request.resource.data.nome.size() > 1 && request.resource.data.nome.size() <= 60
         && request.resource.data.passaporte is string && request.resource.data.passaporte.matches('^[0-9]{1,10}$')
         && request.auth.token.email.matches('^' + request.resource.data.passaporte + '[.][0-9]+@sistema-gip[.]local$')
@@ -69,8 +70,11 @@ service cloud.firestore {
         && cargoValido(request.resource.data.cargo)
         && statusValido(request.resource.data.status)
         && (request.resource.data.status != 'ativo' || request.resource.data.cargo != null)
+        // Exceções (CORE, COT, outras guarnições): no máximo Instrutor
+        && (request.resource.data.get('unidade', 'GIP') == 'GIP' || rank(request.resource.data.cargo) <= 3)
+        && (request.resource.data.get('unidade', 'GIP') is string && request.resource.data.get('unidade', 'GIP').size() <= 30)
         && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['cargo','status','aprovadoPor','aprovadoEm','atualizadoPor','atualizadoEm']);
+             .hasOnly(['cargo','status','unidade','autorizacao','aprovadoPor','aprovadoEm','atualizadoPor','atualizadoEm']);
 
       allow delete: if false;   // contas nunca são apagadas, apenas desativadas
     }
