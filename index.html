@@ -152,6 +152,34 @@ tr:hover td{background:rgba(255,255,255,.015)}
 .ef-card.exc{border-color:rgba(229,165,36,.4)}
 .ef-nome{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .badge.un-mil{background:rgba(31,184,106,.12);color:#7FF0B4;border:1px solid rgba(31,184,106,.35)}
+.tabs .n.alert{background:var(--bad,#e03030);color:#fff}
+.ac-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0}.ac-stats div{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:6px;text-align:center}.ac-stats b{display:block;font:700 20px Rajdhani}.ac-stats small{font-size:10px;color:var(--muted,#8fa0bd)}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}.tbl th{text-align:left;font:600 12px Rajdhani;letter-spacing:.1em;text-transform:uppercase;color:var(--muted,#8fa0bd);padding:10px 12px;border-bottom:1px solid var(--line)}.tbl td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}.tbl td.actions{white-space:nowrap;text-align:right}
+.badge.ok{background:rgba(31,184,106,.15);color:#7FF0B4}.badge.bad{background:rgba(224,48,48,.15);color:#ff9d9d}.badge.warn{background:rgba(224,162,30,.15);color:#ffd27a}.badge.info{background:rgba(0,102,255,.15);color:#8fbaff}.badge.muted{background:rgba(143,160,189,.12);color:#9fb0cc}
+.exam{position:fixed;inset:0;z-index:80;background:radial-gradient(ellipse at 50% -20%,#10224a,#050a16 70%);display:flex;flex-direction:column;overflow:auto}
+.exam-bar{display:flex;align-items:center;gap:12px;padding:10px 18px;border-bottom:1px solid var(--line);background:rgba(6,14,28,.9);position:sticky;top:0;z-index:2}.exam-bar img{height:40px}
+.exam-tit{flex:1;min-width:0}.exam-tit b{display:block;font:700 20px Rajdhani;letter-spacing:.04em}.exam-tit small{color:var(--muted,#8fa0bd);font-size:12px}
+.exam-timer{font:700 34px Rajdhani;letter-spacing:.06em;padding:2px 16px;border-radius:10px;background:#0a1a38;border:1px solid #1d3a74;min-width:120px;text-align:center}.exam-timer.low{color:#ff8a8a;border-color:#e03030;animation:pz 1s ease-in-out infinite}
+@keyframes pz{50%{opacity:.6}}
+.exam-prog{height:4px;background:#12264a}.exam-prog b{display:block;height:100%;background:linear-gradient(90deg,#1252C5,#0066FF);transition:width .3s}
+.exam-wrap{display:grid;grid-template-columns:200px 1fr;gap:18px;max-width:1100px;width:100%;margin:22px auto;padding:0 16px}
+@media(max-width:760px){.exam-wrap{grid-template-columns:1fr}}
+.exam-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;align-content:start}.exam-nav button{padding:8px 0;border-radius:8px;border:1px solid #1d3a74;background:#0a1322;color:#c9d6ee;font:600 15px Rajdhani;cursor:pointer}
+.exam-nav button.done{background:#0f2a5c;border-color:#2f6fd6;color:#fff}.exam-nav button.cur{outline:2px solid #0066FF;outline-offset:1px}
+.exam-q{padding:22px}.exam-num{font:600 13px Rajdhani;letter-spacing:.18em;color:#4d9bff;text-transform:uppercase}
+.exam-enun{font:600 22px/1.35 Inter,sans-serif;text-transform:none;letter-spacing:0;margin:8px 0 16px}
+.exam-op{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin:8px 0;padding:13px 14px;border-radius:10px;border:1px solid #1d3a74;background:#0a1322;color:#e6edf8;font:15px Inter,sans-serif;cursor:pointer;transition:.15s}
+.exam-op:hover{border-color:#2f6fd6}.exam-op span{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#12264a;font:700 15px Rajdhani}
+.exam-op.sel{background:#0f2a5c;border-color:#0066FF}.exam-op.sel span{background:#0066FF;color:#fff}
+.exam-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px}
+.exam-end{margin:auto;text-align:center;display:grid;gap:14px;place-items:center}
+.res-head{display:flex;gap:18px;align-items:center;padding:14px;border-radius:12px;border:1px solid var(--line)}.res-head.ok{background:rgba(31,184,106,.08);border-color:rgba(31,184,106,.4)}.res-head.bad{background:rgba(224,48,48,.07);border-color:rgba(224,48,48,.35)}
+.res-head h3{font-size:26px}.res-ring{--p:0;width:92px;height:92px;flex:none;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--ring,#0066FF) calc(var(--p)*1%),#16315f 0)}
+.res-head.ok .res-ring{--ring:#1fb86a}.res-head.bad .res-ring{--ring:#e03030}.res-ring b{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;background:#0a1322;font:700 24px Rajdhani}
+.res-temas{display:grid;gap:10px}.res-tema{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#0a1322}.res-tema-h{display:flex;justify-content:space-between;font-size:14px}.res-tema-h span{color:#ff9d9d;font-size:12px}
+.meter{height:8px;background:#16315f;border-radius:5px;overflow:hidden;margin:6px 0}.meter b{display:block;height:100%;background:var(--c,#0066FF)}
+.exam-mini{display:flex;flex-wrap:wrap;gap:5px}.exam-mini span{width:30px;height:30px;display:grid;place-items:center;border-radius:6px;font:700 14px Rajdhani}.exam-mini .ok{background:rgba(31,184,106,.2);color:#7FF0B4}.exam-mini .bad{background:rgba(224,48,48,.2);color:#ff9d9d}
+.bnc-list{max-height:52vh;overflow:auto;display:grid;gap:8px;padding-right:4px}.bnc-q{display:flex;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#0a1322;font-size:13px}.bnc-n{font:700 18px Rajdhani;color:#4d9bff;width:34px;flex:none}.bnc-q ol{margin:6px 0 0 18px}.bnc-q li.cert{color:#7FF0B4;font-weight:600}
 .ac-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
 .ac-card{display:flex;flex-direction:column;gap:6px}
 .ac-card.oculto{opacity:.6;border-style:dashed}
@@ -327,7 +355,7 @@ const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const { initializeApp } = await import(FB+"firebase-app.js");
 const { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
         signOut } = await import(FB+"firebase-auth.js");
-const { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, addDoc, deleteDoc, collection, query, where, orderBy, limit,
+const { getFirestore, Timestamp, doc, getDoc, getDocs, setDoc, updateDoc, addDoc, deleteDoc, collection, query, where, orderBy, limit,
         onSnapshot, serverTimestamp, writeBatch, runTransaction } = await import(FB+"firebase-firestore.js");
 
 const app = initializeApp(firebaseConfig);
@@ -411,7 +439,7 @@ function telaCadastro(){
         <button type="button" data-t="militar" style="flex:1">🎖️ Policial (aluno)</button>
       </div>
       <div class="muted" id="tipoInfo" style="font-size:12px;margin-top:6px">Instrutores, recrutadores e exceções autorizadas (CORE, COT…).</div></div>
-    <div class="field hidden" id="patWrap"><label>Sua patente</label><select class="input" id="patente"></select></div>
+    <div class="field hidden" id="patWrap"><label>Seu cargo na militar</label><select class="input" id="patente"></select></div>
     <div class="row2" id="unWrap">
       <div class="field"><label>Unidade</label><select class="input" id="unidade"><option>GIP</option><option>CORE</option><option>COT</option><option value="__outra">Outra guarnição…</option></select></div>
       <div class="field hidden" id="outraWrap"><label>Qual guarnição?</label><input class="input" id="outra" maxlength="30" placeholder="Ex.: GTM"></div>
@@ -426,19 +454,19 @@ function telaCadastro(){
   $("#voltar").onclick = () => telaLogin();
   $("#unidade").onchange = e => $("#outraWrap").classList.toggle("hidden", e.target.value!=="__outra");
   let tipoConta = "equipe";
-  const encherPatentes = () => { $("#patente").innerHTML = S.acad.patentes.map(pt=>`<option>${esc(pt)}</option>`).join(""); };
-  encherPatentes(); acadCarregarPatentes().then(encherPatentes);
+  const encherPatentes = () => { $("#patente").innerHTML = S.acad.cargos.map(pt=>`<option>${esc(pt)}</option>`).join(""); };
+  encherPatentes(); acadCarregarCargos().then(encherPatentes);
   $("#tipoConta").onclick = e => { const b=e.target.closest("[data-t]"); if(!b) return; tipoConta = b.dataset.t;
     $("#tipoConta").querySelectorAll("button").forEach(x=>x.classList.toggle("active", x.dataset.t===tipoConta));
     $("#patWrap").classList.toggle("hidden", tipoConta!=="militar"); $("#unWrap").classList.toggle("hidden", tipoConta==="militar");
-    $("#tipoInfo").textContent = tipoConta==="militar" ? "Acesso só à Academia: materiais de estudo e provas liberados para a sua patente." : "Instrutores, recrutadores e exceções autorizadas (CORE, COT…)."; };
+    $("#tipoInfo").textContent = tipoConta==="militar" ? "Acesso só à Academia: conteúdos de estudo e solicitação de provas dos cursos." : "Instrutores, recrutadores e exceções autorizadas (CORE, COT…)."; };
   $("#f").onsubmit = async e => {
     e.preventDefault();
     const m=$("#m"), b=$("#b");
     const nome=$("#nome").value.trim(), id=$("#id").value.trim();
     const unidade = tipoConta==="militar" ? null : ($("#unidade").value==="__outra" ? $("#outra").value.trim().toUpperCase() : $("#unidade").value);
     const patente = tipoConta==="militar" ? $("#patente").value : null;
-    if(tipoConta==="militar" && !patente){ m.innerHTML=`<div class="msg err">Escolha a sua patente.</div>`; return; }
+    if(tipoConta==="militar" && !patente){ m.innerHTML=`<div class="msg err">Escolha o seu cargo.</div>`; return; }
     if(unidade !== null && unidade.length < 2){ m.innerHTML=`<div class="msg err">Informe a sua guarnição.</div>`; return; }
     if(nome.length < 2){ m.innerHTML=`<div class="msg err">Informe seu nome no RP.</div>`; return; }
     if(!/^\d{1,10}$/.test(id)){ m.innerHTML=`<div class="msg err">O ID deve conter apenas números.</div>`; return; }
@@ -532,7 +560,7 @@ const PAGES = [
   {id:"recrutamento", ico:"📝", nome:"Recrutamento", grupo:"Módulos", pode:c=>PERMS.recrutamento(c),
     desc:"Aplicação da prova de recrutamento (guiada ou direta), nota, bônus de comportamento e relatório para o Discord.",
     itens:["Modo guiado: 20 questões × 5 pontos, Correta/Incorreta","Modo direto: nota + observação obrigatória","+5 pontos por bom comportamento · aprovação com 70","Cartão de resultado (imagem) e texto para o Discord","Histórico por passaporte e aviso de reprovação anterior"]},
-  {id:"academia", ico:"🎓", nome:"Academia", grupo:"Módulos", pode:c=>rankOf(c)>=1 || c==="Militar",
+  {id:"academia", ico:"🎓", nome:"Academia", grupo:"Módulos", pode:()=>true,
     desc:"Conteúdos didáticos e provas em HTML, liberados por patente para os militares estudarem."},
   {id:"upamentos", ico:"⭐", nome:"Upamentos", grupo:"Módulos", pode:c=>PERMS.upamento_registrar(c), soon:true,
     desc:"Conferência de requisitos e registro de promoções de patente.",
@@ -552,7 +580,7 @@ function montarPainel(){
   for(const pg of paginas){
     if(pg.grupo!==grupo){ grupo=pg.grupo; navHTML += `<div class="nav-title">${grupo}</div>`; }
     navHTML += `<a data-page="${pg.id}"><span class="ico">${pg.ico}</span>${pg.nome}
-      ${pg.id==="usuarios" ? `<span class="pill hidden" id="pillPend">0</span>` : ""}
+      ${pg.id==="usuarios" ? `<span class="pill hidden" id="pillPend">0</span>` : ""}${pg.id==="academia" ? `<span class="pill hidden" id="pillAcad">0</span>` : ""}
       ${pg.soon ? `<span class="soon">em breve</span>` : ""}</a>`;
   }
   root.innerHTML = `
@@ -562,7 +590,7 @@ function montarPainel(){
       <nav class="nav" id="nav">${navHTML}</nav>
       <div class="side-user">
         <div class="avatar">${esc(iniciais(p.nome))}</div>
-        <div class="who"><b>${esc(p.nome)}</b><span class="badge cargo">${esc(ehMilitar(p) ? (p.patente||"Militar") : p.cargo)}</span>${ehExcecao(p)?` <span class="badge un-exc">${esc(unidadeDe(p))}</span>`:""}</div>
+        <div class="who"><b>${esc(p.nome)}</b><span class="badge cargo">${esc(cargoExibido(p))}</span>${ehExcecao(p)?` <span class="badge un-exc">${esc(unidadeDe(p))}</span>`:""}</div>
         <button class="btn sm" id="sair" title="Sair">⏻</button>
       </div>
     </aside>
@@ -646,49 +674,73 @@ function renderInicio(c){
 
 
 /* =====================================================================
-   MÓDULO: ACADEMIA (conteúdos didáticos e provas em HTML)
+   MÓDULO: ACADEMIA
+   Conteúdos de estudo · solicitação e aplicação de provas · certificado
    ===================================================================== */
-const PATENTES_PADRAO = ["Recruta","Soldado","Cabo","3º Sargento","2º Sargento","1º Sargento","Subtenente","Aspirante a Oficial","2º Tenente","1º Tenente","Capitão","Major","Tenente-Coronel","Coronel"];
-const ACAD_TIPOS = { conteudo:{nome:"Conteúdo didático", ico:"📘"}, prova:{nome:"Prova", ico:"📝"} };
-const PARTE_MAX = 450000;          // caracteres por parte (fica abaixo de 1 MiB por documento)
+const CARGOS_MIL_PADRAO = ["Recruta","Soldado","Cabo","3º Sargento","2º Sargento","1º Sargento","Subtenente","Aspirante","2º Tenente","1º Tenente","Capitão","Major","Tenente-Coronel","Coronel","Corregedor","SSP","Ministro da Defesa"];
+const PARTE_MAX = 450000;          // caracteres por parte de HTML (abaixo de 1 MiB por documento)
 const ARQ_MAX = 6 * 1024 * 1024;   // 6 MB por página HTML
+const BANCO_LOTE = 60;             // questões por documento do banco
 const PERMS_ACAD = {
-  gerir:    c => rankOf(c) >= 4,   // Instrutor Chefe para cima
-  patentes: c => rankOf(c) >= 6,   // Comando e Sub Comando
+  gerir:    c => rankOf(c) >= 4,   // Instrutor Chefe para cima: conteúdos, provas e banco de questões
+  aplicar:  c => rankOf(c) >= 3,   // Instrutor para cima: aprova solicitações de prova
+  cargos:   c => rankOf(c) >= 6,   // Comando e Sub Comando: cargos da militar
 };
-const ehMilitar = p => p && p.cargo === "Militar";
-S.acad = { lista:[], patentes:[...PATENTES_PADRAO], tab:"conteudo", busca:"", carregado:false, unsubs:[] };
+const ehMilitar = p => !!p && (p.tipo === "militar" || p.cargo === "Militar");
+const cargoExibido = u => u ? (u.cargo === "Militar" ? (u.patente || "Militar") : (u.cargo || "")) : "";
+const ST_SOL = {
+  pendente:{t:"Aguardando aprovação", c:"warn"}, aprovada:{t:"Agendada", c:"info"}, recusada:{t:"Recusada", c:"bad"},
+  cancelada:{t:"Cancelada", c:"muted"}, em_andamento:{t:"Em andamento", c:"info"}, enviada:{t:"Enviada", c:"info"},
+  corrigida:{t:"Corrigida", c:"ok"}, expirada:{t:"Horário perdido", c:"muted"}
+};
+S.acad = { lista:[], cargos:[...CARGOS_MIL_PADRAO], tab:"conteudo", busca:"", carregado:false,
+  provas:[], provasOk:false, minhas:[], solic:[], solTab:"pendente" };
 
-// Lista de patentes (pública: também usada na tela de cadastro)
-async function acadCarregarPatentes(){
+const tsMs = t => !t ? 0 : (t.toMillis ? t.toMillis() : (t.seconds ? t.seconds*1000 : +new Date(t)));
+const fmtHora = t => { const d = new Date(tsMs(t)); return d.toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}); };
+const prazoMs = s => tsMs(s.iniciadoEm) + (s.duracaoMin||30)*60000;
+const janelaFimMs = s => tsMs(s.horario) + (s.janelaMin||20)*60000;
+// Situação real (considera o relógio): agendada que passou da janela vira "horário perdido"
+function stSol(s){
+  if(s.status==="aprovada" && Date.now() > janelaFimMs(s)) return "expirada";
+  return s.status;
+}
+const notaPct = s => s.nQuestoes ? Math.round((s.acertosQtd||0)*100/s.nQuestoes) : 0;
+const embaralhar = a => { a = [...a]; for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
+
+async function acadCarregarCargos(){
   try{
     const s = await getDoc(doc(db,"config","academia"));
-    if(s.exists() && Array.isArray(s.data().patentes) && s.data().patentes.length) S.acad.patentes = s.data().patentes;
-  }catch(e){ console.warn("patentes", e); }
-  return S.acad.patentes;
+    const d = s.exists() ? s.data() : {};
+    const l = d.cargos || d.patentes;
+    if(Array.isArray(l) && l.length) S.acad.cargos = l;
+  }catch(e){ console.warn("cargos militares", e); }
+  return S.acad.cargos;
 }
 
 function acadIniciarListeners(){
-  const p = S.perfil;
+  const p = S.perfil, mil = ehMilitar(p), prof = !mil && PERMS_ACAD.aplicar(p.cargo);
+  const rer = () => { if(S.page==="academia" && !S.acad._editando) render(); };
   S.unsub.push(onSnapshot(doc(db,"config","academia"), snap => {
-    if(snap.exists() && Array.isArray(snap.data().patentes) && snap.data().patentes.length) S.acad.patentes = snap.data().patentes;
-    if(S.page==="academia" && S.acad.tab==="patentes") return; // não atrapalha a edição
-    if(S.page==="academia") render();
+    const d = snap.exists() ? snap.data() : {}; const l = d.cargos || d.patentes;
+    if(Array.isArray(l) && l.length) S.acad.cargos = l;
+    if(S.acad.tab !== "cargos") rer();
   }, e => console.warn("config academia", e)));
+
+  // Conteúdos de estudo
   const juntar = () => {
     const mapa = new Map();
     S.acad._parciais.forEach(lst => lst.forEach(c => mapa.set(c.id, c)));
-    S.acad.lista = [...mapa.values()].sort((a,z) => (a.ordem??999)-(z.ordem??999) || (z.criadoEm?.seconds||0)-(a.criadoEm?.seconds||0));
-    S.acad.carregado = true;
-    if(S.page==="academia" && S.acad.tab!=="patentes") render();
+    S.acad.lista = [...mapa.values()].filter(c => c.tipo !== "prova")
+      .sort((a,z) => (a.ordem??999)-(z.ordem??999) || tsMs(z.criadoEm)-tsMs(a.criadoEm));
+    S.acad.carregado = true; rer();
   };
-  if(ehMilitar(p)){
-    // Militar: só o que está liberado para todos ou para a patente dele
+  if(mil){
     S.acad._parciais = [[],[]];
-    [["todos",0],[p.patente,1]].forEach(([v,i]) => {
+    [["todos",0],[p.cargo,1]].forEach(([v,i]) => {
       S.unsub.push(onSnapshot(query(collection(db,"cursos"), where("visivelPara","array-contains",v)), snap => {
         S.acad._parciais[i] = snap.docs.map(d => ({id:d.id, ...d.data()})); juntar();
-      }, e => { console.warn("cursos", e); S.acad.carregado = true; if(S.page==="academia") render(); }));
+      }, e => { console.warn("cursos", e); S.acad.carregado = true; rer(); }));
     });
   } else {
     S.acad._parciais = [[]];
@@ -696,82 +748,117 @@ function acadIniciarListeners(){
       S.acad._parciais[0] = snap.docs.map(d => ({id:d.id, ...d.data()})); juntar();
     }, e => console.warn("cursos", e)));
   }
+
+  // Provas disponíveis
+  S.unsub.push(onSnapshot(collection(db,"provas"), snap => {
+    S.acad.provas = snap.docs.map(d => ({id:d.id, ...d.data()})).sort((a,z) => (a.titulo||"").localeCompare(z.titulo||""));
+    S.acad.provasOk = true; rer();
+  }, e => { console.warn("provas", e); S.acad.provasOk = true; }));
+
+  // Minhas solicitações
+  S.unsub.push(onSnapshot(query(collection(db,"solicitacoes"), where("uid","==",auth.currentUser.uid)), snap => {
+    S.acad.minhas = snap.docs.map(d => ({id:d.id, ...d.data()})).sort((a,z) => tsMs(z.criadoEm)-tsMs(a.criadoEm));
+    rer();
+  }, e => console.warn("minhas solicitações", e)));
+
+  // Todas as solicitações (Instrutor para cima)
+  if(prof){
+    S.unsub.push(onSnapshot(query(collection(db,"solicitacoes"), orderBy("criadoEm","desc"), limit(300)), snap => {
+      S.acad.solic = snap.docs.map(d => ({id:d.id, ...d.data()}));
+      const pend = S.acad.solic.filter(s => s.status==="pendente").length;
+      const pill = $("#pillAcad"); if(pill){ pill.textContent = pend; pill.classList.toggle("hidden", !pend); }
+      rer();
+    }, e => console.warn("solicitações", e)));
+  }
+  // Atualiza contagens regressivas da tela de provas
+  const t = setInterval(() => { if(S.page==="academia" && ["provas","solicitacoes"].includes(S.acad.tab) && !document.querySelector(".modal-bg,.viewer,.exam")) render(); }, 30000);
+  S.unsub.push(() => clearInterval(t));
 }
 
-const fmtTam = b => b > 1048576 ? (b/1048576).toFixed(1).replace(".",",")+" MB" : Math.max(1,Math.round(b/1024))+" KB";
-const visTexto = c => !c.publicado ? "Oculto" : (c.paraTodas ? "Todas as patentes" : (c.patentes||[]).join(", ") || "Ninguém");
-
+/* ---------- Tela principal ---------- */
 function renderAcademia(c){
-  const p = S.perfil, gerir = PERMS_ACAD.gerir(p.cargo), mil = ehMilitar(p);
-  const tabs = [["conteudo","📘 Conteúdos didáticos"],["prova","📝 Provas"]];
-  if(PERMS_ACAD.patentes(p.cargo)) tabs.push(["patentes","🎖️ Patentes da militar"]);
+  const p = S.perfil, mil = ehMilitar(p), gerir = !mil && PERMS_ACAD.gerir(p.cargo), prof = !mil && PERMS_ACAD.aplicar(p.cargo);
+  const pend = S.acad.solic.filter(s => s.status==="pendente").length;
+  const tabs = [["conteudo","📘 Conteúdos de estudo", S.acad.lista.filter(x => gerir || x.publicado).length],
+                ["provas","📝 Provas", S.acad.provas.filter(x => x.ativa || gerir).length]];
+  if(prof) tabs.push(["solicitacoes","📥 Solicitações", pend, pend?"alert":""]);
+  if(gerir) tabs.push(["gerir","⚙️ Provas e questões"]);
+  if(!mil && PERMS_ACAD.cargos(p.cargo)) tabs.push(["cargos","🎖️ Cargos da militar"]);
   if(!tabs.find(t=>t[0]===S.acad.tab)) S.acad.tab = "conteudo";
-  const cont = t => S.acad.lista.filter(x => x.tipo===t && (gerir || x.publicado)).length;
   c.innerHTML = `
     ${mil ? `<div class="card hero" style="margin-bottom:16px"><img src="${LOGO}" alt="GIP"><div>
-      <h3>Academia GIP</h3><div class="muted">Bem-vindo, ${esc(p.nome)} · <span class="badge cargo">${esc(p.patente||"Militar")}</span><br>Aqui ficam os materiais de estudo e as provas liberadas para a sua patente.</div></div></div>` : ""}
+      <h3>Academia GIP</h3><div class="muted">Bem-vindo, ${esc(p.nome)} · <span class="badge cargo">${esc(cargoExibido(p))}</span><br>Estude os conteúdos liberados e solicite a prova do curso no horário que preferir.</div></div></div>` : ""}
     <div class="toolbar">
-      <div class="tabs" id="acTabs">${tabs.map(([k,n])=>`<button data-t="${k}" class="${S.acad.tab===k?"active":""}">${n}${k!=="patentes"?`<span class="n">${cont(k)}</span>`:""}</button>`).join("")}</div>
-      ${S.acad.tab!=="patentes" ? `<input class="input" id="acBusca" placeholder="Buscar…" value="${esc(S.acad.busca)}">` : ""}
-      ${gerir && S.acad.tab!=="patentes" ? `<button class="btn primary" id="acNovo" style="margin-left:auto">+ Novo ${S.acad.tab==="prova"?"prova":"conteúdo"}</button>` : ""}
+      <div class="tabs" id="acTabs">${tabs.map(([k,n,q,cl])=>`<button data-t="${k}" class="${S.acad.tab===k?"active":""}">${n}${q!==undefined?`<span class="n ${cl||""}">${q}</span>`:""}</button>`).join("")}</div>
+      ${S.acad.tab==="conteudo" ? `<input class="input" id="acBusca" placeholder="Buscar…" value="${esc(S.acad.busca)}">` : ""}
+      ${gerir && S.acad.tab==="conteudo" ? `<button class="btn primary" id="acNovo" style="margin-left:auto">+ Novo conteúdo</button>` : ""}
+      ${gerir && S.acad.tab==="gerir" ? `<button class="btn primary" id="acNovaProva" style="margin-left:auto">+ Nova prova</button>` : ""}
     </div>
     <div id="acBody"></div>`;
   $("#acTabs").onclick = e => { const t=e.target.closest("[data-t]"); if(!t) return; S.acad.tab=t.dataset.t; render(); };
   if($("#acNovo")) $("#acNovo").onclick = () => acadEditar(null);
+  if($("#acNovaProva")) $("#acNovaProva").onclick = () => provaEditar(null);
   const bi = $("#acBusca");
   if(bi) bi.oninput = () => { S.acad.busca = bi.value; const pos = bi.selectionStart; render(); const nb=$("#acBusca"); nb.focus(); nb.setSelectionRange(pos,pos); };
   const body = $("#acBody");
-  if(S.acad.tab==="patentes") return acadRenderPatentes(body);
+  ({conteudo:acadRenderConteudos, provas:acadRenderProvas, solicitacoes:acadRenderSolicitacoes, gerir:acadRenderGerir, cargos:acadRenderCargos})[S.acad.tab](body);
+}
 
+const visTexto = c => !c.publicado ? "Oculto" : (c.paraTodas ? "Todos os cargos" : (c.patentes||[]).join(", ") || "Ninguém");
+
+function acadRenderConteudos(body){
+  const p = S.perfil, gerir = !ehMilitar(p) && PERMS_ACAD.gerir(p.cargo);
   const b = S.acad.busca.toLowerCase();
-  const lista = S.acad.lista.filter(x => x.tipo===S.acad.tab && (gerir || x.publicado))
+  const lista = S.acad.lista.filter(x => gerir || x.publicado)
     .filter(x => !b || (x.titulo||"").toLowerCase().includes(b) || (x.descricao||"").toLowerCase().includes(b));
   if(!S.acad.carregado){ body.innerHTML = `<div class="card empty">Carregando…</div>`; return; }
   if(!lista.length){
-    body.innerHTML = `<div class="card placeholder"><div class="ico">${ACAD_TIPOS[S.acad.tab].ico}</div>
-      <h3>Nenhum${S.acad.tab==="prova"?"a prova":" conteúdo"} ${b?"encontrado":"disponível"}</h3>
-      <p class="muted">${gerir ? `Clique em <b>+ Novo</b> para enviar uma página HTML.` : `Quando a GIP liberar material para a sua patente, ele aparece aqui.`}</p></div>`;
+    body.innerHTML = `<div class="card placeholder"><div class="ico">📘</div><h3>Nenhum conteúdo ${b?"encontrado":"disponível"}</h3>
+      <p class="muted">${gerir ? `Clique em <b>+ Novo conteúdo</b> para enviar uma página HTML ou cadastrar um link.` : `Quando a GIP liberar material para o seu cargo, ele aparece aqui.`}</p></div>`;
     return;
   }
   body.innerHTML = `<div class="ac-grid">${lista.map(x => `
     <div class="card ac-card ${x.publicado?"":"oculto"}">
-      <div class="ac-top"><span class="ac-ico">${ACAD_TIPOS[x.tipo]?.ico||"📄"}</span>
+      <div class="ac-top"><span class="ac-ico">${x.url?"🔗":"📘"}</span>
         <div style="min-width:0"><h3 class="ac-tit">${esc(x.titulo)}</h3>
-        <div class="muted" style="font-size:12px">${esc(ACAD_TIPOS[x.tipo]?.nome||"")} · ${fmtTam(x.tamanho||0)}</div></div></div>
+        <div class="muted" style="font-size:12px">${x.url ? "Link externo" : "Página HTML · "+fmtTam(x.tamanho||0)}</div></div></div>
       ${x.descricao ? `<p class="ac-desc">${esc(x.descricao)}</p>` : ""}
       ${gerir ? `<div class="muted" style="font-size:12px;margin-top:auto">👁️ ${esc(visTexto(x))}</div>
-        <div class="muted" style="font-size:11px">Enviado por ${esc(x.atualizadoPor||x.criadoPor||"—")} · ${fmtData(x.atualizadoEm||x.criadoEm)}</div>` : ""}
+        <div class="muted" style="font-size:11px">Por ${esc(x.atualizadoPor||x.criadoPor||"—")} · ${fmtData(x.atualizadoEm||x.criadoEm)}</div>` : ""}
       <div class="actions" style="justify-content:flex-start;margin-top:10px">
-        <button class="btn sm primary" data-abrir="${esc(x.id)}">${x.tipo==="prova"?"Fazer prova":"Abrir"}</button>
+        <button class="btn sm primary" data-abrir="${esc(x.id)}">${x.url?"Abrir ↗":"Estudar"}</button>
         ${gerir ? `<button class="btn sm" data-editar="${esc(x.id)}">Editar</button><button class="btn sm bad" data-excluir="${esc(x.id)}">Excluir</button>` : ""}
       </div>
     </div>`).join("")}</div>`;
-  body.querySelectorAll("[data-abrir]").forEach(bt => bt.onclick = () => acadAbrir(S.acad.lista.find(x=>x.id===bt.dataset.abrir)));
-  body.querySelectorAll("[data-editar]").forEach(bt => bt.onclick = () => acadEditar(S.acad.lista.find(x=>x.id===bt.dataset.editar)));
-  body.querySelectorAll("[data-excluir]").forEach(bt => bt.onclick = () => acadExcluir(S.acad.lista.find(x=>x.id===bt.dataset.excluir)));
+  const ach = id => S.acad.lista.find(x=>x.id===id);
+  body.querySelectorAll("[data-abrir]").forEach(bt => bt.onclick = () => acadAbrir(ach(bt.dataset.abrir)));
+  body.querySelectorAll("[data-editar]").forEach(bt => bt.onclick = () => acadEditar(ach(bt.dataset.editar)));
+  body.querySelectorAll("[data-excluir]").forEach(bt => bt.onclick = () => acadExcluir(ach(bt.dataset.excluir)));
 }
+const fmtTam = b => b > 1048576 ? (b/1048576).toFixed(1).replace(".",",")+" MB" : Math.max(1,Math.round(b/1024))+" KB";
 
-/* ---------- Visualizador (isolado do sistema) ---------- */
+/* ---------- Visualizador de conteúdo (isolado do sistema) ---------- */
 async function acadAbrir(x){
   if(!x) return;
+  if(x.url){ window.open(x.url, "_blank", "noopener"); return; }
   const ov = document.createElement("div"); ov.className = "viewer";
   ov.innerHTML = `<div class="viewer-bar">
       <button class="btn sm" id="vFechar">← Voltar</button>
-      <b class="viewer-tit">${ACAD_TIPOS[x.tipo]?.ico||""} ${esc(x.titulo)}</b>
+      <b class="viewer-tit">📘 ${esc(x.titulo)}</b>
       <button class="btn sm" id="vAba" disabled>Abrir em nova aba ↗</button>
     </div>
     <div class="viewer-body"><div class="loader"><div class="spin"></div>Carregando…</div></div>`;
   document.body.appendChild(ov); document.body.style.overflow = "hidden";
-  const fechar = () => { ov.remove(); document.body.style.overflow = ""; if(ov._url) URL.revokeObjectURL(ov._url); document.removeEventListener("keydown", esc_); };
-  const esc_ = e => { if(e.key==="Escape") fechar(); };
-  document.addEventListener("keydown", esc_);
+  const fechar = () => { ov.remove(); document.body.style.overflow = ""; if(ov._url) URL.revokeObjectURL(ov._url); document.removeEventListener("keydown", tecla); };
+  const tecla = e => { if(e.key==="Escape") fechar(); };
+  document.addEventListener("keydown", tecla);
   $("#vFechar",ov).onclick = fechar;
   try{
     const snap = await getDocs(query(collection(db,"cursos",x.id,"partes"), orderBy("i")));
     const html = snap.docs.map(d => d.data().html || "").join("");
     if(!html) throw new Error("Página vazia.");
     const fr = document.createElement("iframe");
-    // sandbox sem allow-same-origin: a página roda isolada e não acessa a conta nem os dados do sistema
+    // sem allow-same-origin: a página roda isolada e não acessa a conta nem os dados do sistema
     fr.setAttribute("sandbox", "allow-scripts allow-forms allow-popups allow-modals allow-downloads");
     fr.srcdoc = html; fr.title = x.titulo;
     const body = $(".viewer-body",ov); body.innerHTML = ""; body.appendChild(fr);
@@ -781,33 +868,38 @@ async function acadAbrir(x){
   }catch(e){ $(".viewer-body",ov).innerHTML = `<div class="msg err" style="margin:20px">${esc(errMsg(e))}</div>`; }
 }
 
-/* ---------- Cadastro / edição ---------- */
+/* ---------- Cadastro / edição de conteúdo ---------- */
+function seletorCargos(sel, todas){
+  return `<label class="check" style="margin-top:4px"><input type="checkbox" id="eTodas" ${todas?"checked":""}> <span>Todos os cargos</span></label>
+    <div id="ePats" class="ac-pats ${todas?"hidden":""}">${S.acad.cargos.map(pt=>`<label class="check" style="margin:0"><input type="checkbox" data-pt="${esc(pt)}" ${sel.has(pt)?"checked":""}> <span>${esc(pt)}</span></label>`).join("")}</div>`;
+}
 function acadEditar(x){
-  const novo = !x, pts = S.acad.patentes;
+  const novo = !x;
   const st = { arquivo:null, html:null };
-  const sel = new Set(x?.patentes || []);
+  let fonte = x?.url ? "link" : "html";
   const m = modal(`
-    <h3>${novo ? "Novo material" : "Editar material"}</h3>
-    <p class="muted" style="margin-bottom:14px">Envie uma página HTML (até 6 MB). Ela abre dentro do sistema, isolada.</p>
-    <div class="field"><label>Tipo</label>
-      <div class="tabs" id="eTipo" style="display:inline-flex">
-        ${Object.entries(ACAD_TIPOS).map(([k,v])=>`<button data-k="${k}" class="${(x?.tipo||S.acad.tab||"conteudo")===k?"active":""}">${v.ico} ${v.nome}</button>`).join("")}
+    <h3>${novo ? "Novo conteúdo de estudo" : "Editar conteúdo"}</h3>
+    <p class="muted" style="margin-bottom:14px">Envie uma página HTML (até 6 MB), que abre dentro do sistema, ou cadastre um link.</p>
+    <div class="field"><label>Formato</label>
+      <div class="tabs" id="eFonte" style="display:inline-flex">
+        <button data-k="html" class="${fonte==="html"?"active":""}">📄 Página HTML</button><button data-k="link" class="${fonte==="link"?"active":""}">🔗 Link</button>
       </div></div>
-    <div class="field"><label>Título</label><input class="input" id="eTit" maxlength="90" value="${esc(x?.titulo||"")}" placeholder="Ex.: Curso CFO — Módulo 1"></div>
+    <div class="field"><label>Título</label><input class="input" id="eTit" maxlength="90" value="${esc(x?.titulo||"")}" placeholder="Ex.: Curso CFO"></div>
     <div class="field"><label>Descrição (opcional)</label><textarea class="input" id="eDesc" rows="2" maxlength="300">${esc(x?.descricao||"")}</textarea></div>
-    <div class="field"><label>Arquivo HTML ${novo?"":'<span class="muted" style="text-transform:none;font-weight:400">(deixe vazio para manter o atual)</span>'}</label>
+    <div class="field ${fonte==="html"?"":"hidden"}" id="eHtmlBox"><label>Arquivo HTML ${novo||x?.url?"":'<span class="muted" style="text-transform:none;font-weight:400">(deixe vazio para manter o atual)</span>'}</label>
       <input class="input" type="file" id="eArq" accept=".html,.htm,text/html">
-      <div class="muted" id="eArqInfo" style="font-size:12px;margin-top:4px">${novo?"":`Atual: ${fmtTam(x.tamanho||0)}`}</div></div>
+      <div class="muted" id="eArqInfo" style="font-size:12px;margin-top:4px">${!novo && !x.url ? `Atual: ${fmtTam(x.tamanho||0)}` : ""}</div></div>
+    <div class="field ${fonte==="link"?"":"hidden"}" id="eUrlBox"><label>Endereço (https://…)</label><input class="input" id="eUrl" maxlength="400" value="${esc(x?.url||"")}" placeholder="https://"></div>
     <div class="field"><label>Quem pode ver</label>
       <label class="check" style="margin-top:4px"><input type="checkbox" id="ePub" ${(x?x.publicado:true)?"checked":""}> <span><b>Publicado</b> (desmarque para deixar oculto dos militares)</span></label>
-      <label class="check"><input type="checkbox" id="eTodas" ${(x?x.paraTodas:true)?"checked":""}> <span>Todas as patentes</span></label>
-      <div id="ePats" class="ac-pats ${(x?x.paraTodas:true)?"hidden":""}">${pts.map(pt=>`<label class="check" style="margin:0"><input type="checkbox" data-pt="${esc(pt)}" ${sel.has(pt)?"checked":""}> <span>${esc(pt)}</span></label>`).join("")}</div>
+      ${seletorCargos(new Set(x?.patentes||[]), x?x.paraTodas:true)}
       <p class="muted" style="font-size:11px;margin-top:6px">A equipe da GIP vê tudo, inclusive o que está oculto.</p></div>
     <div id="eMsg"></div>
-    <div class="foot"><button class="btn" id="cancel">Cancelar</button><button class="btn primary" id="conf">${novo?"Enviar":"Salvar"}</button></div>`);
+    <div class="foot"><button class="btn" id="cancel">Cancelar</button><button class="btn primary" id="conf">${novo?"Salvar":"Salvar alterações"}</button></div>`);
   m.querySelector(".modal").style.maxWidth = "620px";
-  let tipo = x?.tipo || S.acad.tab || "conteudo"; if(!ACAD_TIPOS[tipo]) tipo = "conteudo";
-  $("#eTipo",m).onclick = e => { const b=e.target.closest("[data-k]"); if(!b) return; tipo=b.dataset.k; $("#eTipo",m).querySelectorAll("button").forEach(z=>z.classList.toggle("active", z.dataset.k===tipo)); };
+  $("#eFonte",m).onclick = e => { const b=e.target.closest("[data-k]"); if(!b) return; fonte=b.dataset.k;
+    $("#eFonte",m).querySelectorAll("button").forEach(z=>z.classList.toggle("active", z.dataset.k===fonte));
+    $("#eHtmlBox",m).classList.toggle("hidden", fonte!=="html"); $("#eUrlBox",m).classList.toggle("hidden", fonte!=="link"); };
   $("#eTodas",m).onchange = e => $("#ePats",m).classList.toggle("hidden", e.target.checked);
   $("#eArq",m).onchange = async e => {
     const f = e.target.files[0]; st.arquivo = null; st.html = null;
@@ -819,43 +911,46 @@ function acadEditar(x){
   };
   $("#cancel",m).onclick = () => m.remove();
   $("#conf",m).onclick = async () => {
-    const titulo = $("#eTit",m).value.trim(), descricao = $("#eDesc",m).value.trim();
+    const titulo = $("#eTit",m).value.trim(), descricao = $("#eDesc",m).value.trim(), url = $("#eUrl",m).value.trim();
     const publicado = $("#ePub",m).checked, paraTodas = $("#eTodas",m).checked;
     const patentes = [...m.querySelectorAll("[data-pt]:checked")].map(z=>z.dataset.pt);
     const erro = t => { $("#eMsg",m).innerHTML = `<div class="msg err">${esc(t)}</div>`; };
     if(titulo.length < 2) return erro("Informe o título.");
-    if(novo && !st.html) return erro("Escolha o arquivo HTML.");
-    if(!paraTodas && !patentes.length) return erro("Marque pelo menos uma patente, ou escolha Todas as patentes.");
+    if(fonte==="link" && !/^https:\/\/\S+$/i.test(url)) return erro("Informe um endereço que comece com https://");
+    if(fonte==="html" && (novo || x.url) && !st.html) return erro("Escolha o arquivo HTML.");
+    if(!paraTodas && !patentes.length) return erro("Marque pelo menos um cargo, ou escolha Todos os cargos.");
     const visivelPara = !publicado ? [] : (paraTodas ? ["todos"] : patentes);
-    const bt = $("#conf",m); bt.disabled = true; bt.textContent = "Enviando…";
+    const bt = $("#conf",m); bt.disabled = true; bt.textContent = "Salvando…";
     try{
       const ref = novo ? doc(collection(db,"cursos")) : doc(db,"cursos",x.id);
-      const dados = { titulo, descricao, tipo, publicado, paraTodas, patentes: paraTodas?[]:patentes, visivelPara,
-        atualizadoPor:S.perfil.nome, atualizadoEm:serverTimestamp() };
+      const dados = { titulo, descricao, tipo:"conteudo", publicado, paraTodas, patentes: paraTodas?[]:patentes, visivelPara,
+        url: fonte==="link" ? url : null, atualizadoPor:S.perfil.nome, atualizadoEm:serverTimestamp() };
       if(novo){ dados.criadoPor = S.perfil.nome; dados.criadoEm = serverTimestamp(); dados.ordem = 999; }
-      if(st.html){
+      const antigas = novo ? 0 : (x.nPartes||0);
+      let nPartes = antigas;
+      if(fonte==="html" && st.html){
         const partes = []; for(let i=0;i<st.html.length;i+=PARTE_MAX) partes.push(st.html.slice(i,i+PARTE_MAX));
-        dados.tamanho = st.arquivo.size; dados.nPartes = partes.length;
-        // apaga partes antigas que sobrarem e grava as novas
-        const antigas = novo ? 0 : (x.nPartes||0);
         for(let i=0;i<partes.length;i++){
           bt.textContent = `Enviando ${i+1}/${partes.length}…`;
           await setDoc(doc(db,"cursos",ref.id,"partes",String(i)), { i, html:partes[i] });
         }
-        for(let i=partes.length;i<antigas;i++){ try{ await deleteDoc(doc(db,"cursos",ref.id,"partes",String(i))); }catch(e){} }
+        nPartes = partes.length; dados.tamanho = st.arquivo.size;
       }
+      if(fonte==="link"){ nPartes = 0; dados.tamanho = 0; }
+      dados.nPartes = nPartes;
+      for(let i=nPartes;i<antigas;i++){ try{ await deleteDoc(doc(db,"cursos",ref.id,"partes",String(i))); }catch(e){} }
       if(novo) await setDoc(ref, dados); else await updateDoc(ref, dados);
-      await log(novo ? "Material publicado na Academia" : "Material da Academia editado", null, `${ACAD_TIPOS[tipo].nome}: ${titulo} · ${visTexto({publicado,paraTodas,patentes})}`);
-      toast(novo ? "Material enviado." : "Alterações salvas."); m.remove();
-    }catch(e){ erro(errMsg(e)); bt.disabled = false; bt.textContent = novo?"Enviar":"Salvar"; }
+      await log(novo ? "Conteúdo publicado na Academia" : "Conteúdo da Academia editado", null, `${titulo} · ${visTexto({publicado,paraTodas,patentes})}`);
+      toast(novo ? "Conteúdo salvo." : "Alterações salvas."); m.remove();
+    }catch(e){ erro(errMsg(e)); bt.disabled = false; bt.textContent = "Salvar"; }
   };
 }
 
 function acadExcluir(x){
   if(!x) return;
   const m = modal(`
-    <h3>Excluir material</h3>
-    <p style="margin:8px 0 14px">Excluir <b>${esc(x.titulo)}</b> da Academia? A página HTML é apagada e não dá para desfazer. Se quiser só esconder dos militares, use <b>Editar → desmarcar Publicado</b>.</p>
+    <h3>Excluir conteúdo</h3>
+    <p style="margin:8px 0 14px">Excluir <b>${esc(x.titulo)}</b> da Academia? Não dá para desfazer. Se quiser só esconder dos militares, use <b>Editar → desmarcar Publicado</b>.</p>
     <div class="foot"><button class="btn" id="cancel">Cancelar</button><button class="btn bad" id="conf">Excluir definitivamente</button></div>`);
   $("#cancel",m).onclick = () => m.remove();
   $("#conf",m).onclick = async () => {
@@ -863,48 +958,637 @@ function acadExcluir(x){
     try{
       for(let i=0;i<(x.nPartes||0);i++){ try{ await deleteDoc(doc(db,"cursos",x.id,"partes",String(i))); }catch(e){} }
       await deleteDoc(doc(db,"cursos",x.id));
-      await log("Material excluído da Academia", null, x.titulo);
-      toast("Material excluído."); m.remove();
+      await log("Conteúdo excluído da Academia", null, x.titulo);
+      toast("Conteúdo excluído."); m.remove();
     }catch(e){ toast(errMsg(e), true); $("#conf",m).disabled = false; }
   };
 }
 
-/* ---------- Patentes da militar ---------- */
-function acadRenderPatentes(el){
-  const pts = [...S.acad.patentes];
-  const usados = p => S.usuarios.filter(u => u.cargo==="Militar" && u.patente===p && u.status==="ativo").length;
+/* =====================================================================
+   PROVAS — visão do aluno (militar ou equipe)
+   ===================================================================== */
+function badgeSol(s){
+  const k = stSol(s), st = ST_SOL[k] || {t:k,c:"muted"};
+  if(k==="corrigida") return `<span class="badge ${s.aprovado?"ok":"bad"}">${s.aprovado?"Aprovado":"Reprovado"} · ${notaPct(s)}%</span>`;
+  return `<span class="badge ${st.c}">${st.t}</span>`;
+}
+function acadRenderProvas(body){
+  const p = S.perfil, gerir = !ehMilitar(p) && PERMS_ACAD.gerir(p.cargo);
+  const provas = S.acad.provas.filter(x => x.ativa || gerir);
+  const ativaDe = id => S.acad.minhas.find(s => s.provaId===id && ["pendente","aprovada","em_andamento","enviada"].includes(stSol(s)));
+  const aprovadoEm = id => S.acad.minhas.find(s => s.provaId===id && s.status==="corrigida" && s.aprovado);
+  body.innerHTML = `
+    ${!S.acad.provasOk ? `<div class="card empty">Carregando…</div>` : !provas.length ? `<div class="card placeholder"><div class="ico">📝</div><h3>Nenhuma prova disponível</h3><p class="muted">${gerir?"Cadastre uma em <b>Provas e questões</b>.":"Quando a GIP abrir uma prova, ela aparece aqui."}</p></div>` :
+    `<div class="ac-grid">${provas.map(x => { const a = ativaDe(x.id), ok = aprovadoEm(x.id); return `
+      <div class="card ac-card ${x.ativa?"":"oculto"}">
+        <div class="ac-top"><span class="ac-ico">📝</span><div style="min-width:0"><h3 class="ac-tit">${esc(x.titulo)}</h3>
+          <div class="muted" style="font-size:12px">${x.nQuestoes||20} questões · ${x.duracaoMin||30} min · aprovação com ${x.notaMinima||65}%</div></div></div>
+        ${x.descricao ? `<p class="ac-desc">${esc(x.descricao)}</p>` : ""}
+        <div class="muted" style="font-size:12px;margin-top:auto">Sorteio de ${x.nQuestoes||20} entre ${x.totalQuestoes||0} questões, em ordem aleatória.${x.ativa?"":" · <b>Fechada</b>"}</div>
+        <div class="actions" style="justify-content:flex-start;margin-top:10px">
+          ${ok ? `<button class="btn sm ok" data-cert="${esc(ok.id)}">🏅 Certificado</button>` : ""}
+          ${a ? `<span class="muted" style="font-size:12px">Você já tem uma solicitação: ${badgeSol(a)}</span>` :
+            `<button class="btn sm primary" data-sol="${esc(x.id)}" ${x.ativa && (x.totalQuestoes||0) >= (x.nQuestoes||20) ? "" : "disabled"}>Solicitar prova</button>`}
+        </div>
+      </div>`; }).join("")}</div>`}
+    <h3 style="margin:22px 0 10px">Minhas solicitações</h3>
+    ${!S.acad.minhas.length ? `<div class="card empty">Você ainda não solicitou nenhuma prova.</div>` :
+    `<div class="card" style="padding:0;overflow:auto"><table class="tbl"><thead><tr><th>Prova</th><th>Horário</th><th>Situação</th><th></th></tr></thead><tbody>
+      ${S.acad.minhas.map(s => { const k = stSol(s); return `<tr>
+        <td><b>${esc(s.provaTitulo||"")}</b><div class="muted" style="font-size:11px">Pedido em ${fmtData(s.criadoEm)}</div></td>
+        <td>${fmtHora(s.horario)}${k==="aprovada" ? `<div class="muted" style="font-size:11px">${solContagem(s)}</div>` : ""}</td>
+        <td>${badgeSol(s)}${s.status==="recusada"&&s.motivo?`<div class="muted" style="font-size:11px">${esc(s.motivo)}</div>`:""}</td>
+        <td class="actions">${solAcoesAluno(s)}</td></tr>`; }).join("")}
+    </tbody></table></div>`}`;
+  body.querySelectorAll("[data-sol]").forEach(b => b.onclick = () => solSolicitar(S.acad.provas.find(x=>x.id===b.dataset.sol)));
+  ligarAcoesAluno(body);
+}
+function solContagem(s){
+  const ini = tsMs(s.horario), fim = janelaFimMs(s), agora = Date.now();
+  if(agora < ini){ const min = Math.ceil((ini-agora)/60000); return min > 90 ? `Começa em ${Math.round(min/60)} h` : `Começa em ${min} min`; }
+  return `Liberada · inicie até ${new Date(fim).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}`;
+}
+function solAcoesAluno(s){
+  const k = stSol(s), agora = Date.now(), b = [];
+  if(k==="aprovada" && agora >= tsMs(s.horario) - 60000) b.push(`<button class="btn sm primary" data-ini="${esc(s.id)}">▶ Iniciar prova</button>`);
+  if(k==="em_andamento" && agora < prazoMs(s)) b.push(`<button class="btn sm primary" data-cont="${esc(s.id)}">Continuar prova</button>`);
+  if(k==="enviada" || (k==="em_andamento" && agora >= prazoMs(s))) b.push(`<button class="btn sm primary" data-res="${esc(s.id)}">Ver resultado</button>`);
+  if(k==="corrigida") b.push(`<button class="btn sm" data-res="${esc(s.id)}">Resultado</button>`);
+  if(k==="corrigida" && s.aprovado) b.push(`<button class="btn sm ok" data-cert="${esc(s.id)}">🏅 Certificado</button>`);
+  if(["pendente","aprovada"].includes(k) && !(k==="aprovada" && agora >= tsMs(s.horario))) b.push(`<button class="btn sm" data-canc="${esc(s.id)}">Cancelar</button>`);
+  return b.join("");
+}
+function ligarAcoesAluno(el){
+  const ach = id => S.acad.minhas.find(x=>x.id===id) || S.acad.solic.find(x=>x.id===id);
+  el.querySelectorAll("[data-ini]").forEach(b => b.onclick = () => provaIniciar(ach(b.dataset.ini)));
+  el.querySelectorAll("[data-cont]").forEach(b => b.onclick = () => provaAbrir(ach(b.dataset.cont)));
+  el.querySelectorAll("[data-res]").forEach(b => b.onclick = () => provaResultado(ach(b.dataset.res)));
+  el.querySelectorAll("[data-cert]").forEach(b => b.onclick = () => certificado(ach(b.dataset.cert)));
+  el.querySelectorAll("[data-canc]").forEach(b => b.onclick = () => solCancelar(ach(b.dataset.canc)));
+}
+
+const pad2 = n => String(n).padStart(2,"0");
+const dtLocal = d => `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+function solSolicitar(pv){
+  if(!pv) return;
+  const min = new Date(Date.now() + 10*60000); min.setSeconds(0,0);
+  const sug = new Date(Date.now() + 60*60000); sug.setMinutes(sug.getMinutes() < 30 ? 30 : 60, 0, 0);
+  const m = modal(`
+    <h3>Solicitar prova</h3>
+    <p class="muted" style="margin-bottom:14px"><b>${esc(pv.titulo)}</b> · ${pv.nQuestoes||20} questões sorteadas · ${pv.duracaoMin||30} min de prova · aprovação com ${pv.notaMinima||65}%</p>
+    <div class="field"><label>Dia e horário desejados</label><input class="input" type="datetime-local" id="sHora" min="${dtLocal(min)}" value="${dtLocal(sug)}"></div>
+    <div class="field"><label>Observação (opcional)</label><input class="input" id="sObs" maxlength="160" placeholder="Ex.: posso a partir das 20h"></div>
+    <div class="msg info" style="font-size:12px">Um Instrutor precisa aprovar. No horário marcado você terá <b>${pv.janelaMin||20} minutos para iniciar</b>; depois de iniciada, a prova dura <b>${pv.duracaoMin||30} minutos</b> e é enviada sozinha quando o tempo acabar.</div>
+    <div id="sMsg"></div>
+    <div class="foot"><button class="btn" id="cancel">Cancelar</button><button class="btn primary" id="conf">Enviar solicitação</button></div>`);
+  $("#cancel",m).onclick = () => m.remove();
+  $("#conf",m).onclick = async () => {
+    const v = $("#sHora",m).value, d = v ? new Date(v) : null;
+    if(!d || isNaN(d) || d.getTime() < Date.now() + 5*60000){ $("#sMsg",m).innerHTML = `<div class="msg err">Escolha um horário com pelo menos 10 minutos de antecedência.</div>`; return; }
+    $("#conf",m).disabled = true;
+    try{
+      const p = S.perfil;
+      await addDoc(collection(db,"solicitacoes"), { uid:auth.currentUser.uid, nome:p.nome, passaporte:p.passaporte, cargo:cargoExibido(p),
+        provaId:pv.id, provaTitulo:pv.titulo, horario:Timestamp.fromDate(d), obs:$("#sObs",m).value.trim(), status:"pendente", criadoEm:serverTimestamp() });
+      toast("Solicitação enviada. Aguarde a aprovação de um Instrutor."); m.remove();
+    }catch(e){ $("#sMsg",m).innerHTML = `<div class="msg err">${esc(errMsg(e))}</div>`; $("#conf",m).disabled = false; }
+  };
+}
+async function solCancelar(s){
+  if(!s || !confirm("Cancelar esta solicitação de prova?")) return;
+  try{ await updateDoc(doc(db,"solicitacoes",s.id), { status:"cancelada", canceladoEm:serverTimestamp() }); toast("Solicitação cancelada."); }
+  catch(e){ toast(errMsg(e), true); }
+}
+
+/* ---------- Aplicação da prova ---------- */
+async function provaIniciar(s){
+  if(!s) return;
+  const m = modal(`
+    <h3>Iniciar prova</h3>
+    <p style="margin:8px 0 12px"><b>${esc(s.provaTitulo)}</b></p>
+    <ul style="margin:0 0 14px 18px;line-height:1.8">
+      <li>${s.nQuestoes} questões de múltipla escolha, sorteadas para você.</li>
+      <li>Você terá <b>${s.duracaoMin} minutos</b> a partir de agora. O cronômetro não para.</li>
+      <li>As respostas são salvas a cada clique; se a página fechar, é só voltar em <b>Continuar prova</b>.</li>
+      <li>Quando o tempo acabar, a prova é enviada automaticamente.</li>
+      <li>Aprovação com <b>${s.notaMinima}%</b> de acertos.</li>
+    </ul>
+    <div class="foot"><button class="btn" id="cancel">Agora não</button><button class="btn primary" id="conf">Começar agora</button></div>`);
+  $("#cancel",m).onclick = () => m.remove();
+  $("#conf",m).onclick = async () => {
+    $("#conf",m).disabled = true;
+    try{
+      await updateDoc(doc(db,"solicitacoes",s.id), { status:"em_andamento", iniciadoEm:serverTimestamp(), respostas:Array(s.nQuestoes).fill(-1) });
+      m.remove();
+      const snap = await getDoc(doc(db,"solicitacoes",s.id));
+      provaAbrir({id:s.id, ...snap.data()});
+    }catch(e){ toast(errMsg(e), true); $("#conf",m).disabled = false; }
+  };
+}
+
+async function provaAbrir(s){
+  if(!s) return;
+  let cad;
+  try{ cad = (await getDoc(doc(db,"solicitacoes",s.id,"privado","caderno"))).data(); }
+  catch(e){ toast(errMsg(e), true); return; }
+  if(!cad || !Array.isArray(cad.questoes)){ toast("Não foi possível carregar a prova.", true); return; }
+  const Q = cad.questoes, n = Q.length;
+  const resp = Array.isArray(s.respostas) && s.respostas.length===n ? [...s.respostas] : Array(n).fill(-1);
+  const fim = prazoMs(s);
+  let atual = Math.max(0, resp.findIndex(r => r < 0)); if(atual < 0) atual = 0;
+  let salvando = null, enviado = false;
+  const ov = document.createElement("div"); ov.className = "exam";
+  document.body.appendChild(ov); document.body.style.overflow = "hidden";
+  const salvar = () => { clearTimeout(salvando); salvando = setTimeout(() => {
+    updateDoc(doc(db,"solicitacoes",s.id), { respostas:resp }).catch(e => { if(!enviado) toast("Falha ao salvar a resposta: "+errMsg(e), true); });
+  }, 400); };
+  const desenhar = () => {
+    const q = Q[atual], resp_ = resp.filter(r=>r>=0).length;
+    ov.innerHTML = `
+      <div class="exam-bar">
+        <img src="${LOGO}" alt=""><div class="exam-tit"><b>${esc(s.provaTitulo)}</b><small>${esc(S.perfil.nome)} · ID ${esc(S.perfil.passaporte)}</small></div>
+        <div class="exam-timer" id="exTimer">--:--</div>
+      </div>
+      <div class="exam-prog"><b style="width:${resp_*100/n}%"></b></div>
+      <div class="exam-wrap">
+        <div class="exam-nav">${Q.map((_,i)=>`<button data-q="${i}" class="${i===atual?"cur":""} ${resp[i]>=0?"done":""}">${i+1}</button>`).join("")}</div>
+        <div class="exam-q card">
+          <div class="exam-num">Questão ${atual+1} de ${n}</div>
+          <h2 class="exam-enun">${esc(q.q)}</h2>
+          <div class="exam-ops">${q.op.map((o,j)=>`<button class="exam-op ${resp[atual]===j?"sel":""}" data-op="${j}"><span>${"ABCDE"[j]}</span>${esc(o)}</button>`).join("")}</div>
+          <div class="exam-foot">
+            <button class="btn" id="exAnt" ${atual===0?"disabled":""}>← Anterior</button>
+            <span class="muted" style="font-size:12px">${resp_} de ${n} respondidas</span>
+            ${atual<n-1 ? `<button class="btn primary" id="exProx">Próxima →</button>` : `<button class="btn ok" id="exEnviar">Enviar prova</button>`}
+          </div>
+        </div>
+      </div>`;
+    ov.querySelector(".exam-nav").onclick = e => { const b=e.target.closest("[data-q]"); if(!b) return; atual=+b.dataset.q; desenhar(); };
+    ov.querySelectorAll("[data-op]").forEach(b => b.onclick = () => { resp[atual] = +b.dataset.op; salvar(); if(atual<n-1){ atual++; } desenhar(); });
+    if($("#exAnt",ov)) $("#exAnt",ov).onclick = () => { atual--; desenhar(); };
+    if($("#exProx",ov)) $("#exProx",ov).onclick = () => { atual++; desenhar(); };
+    if($("#exEnviar",ov)) $("#exEnviar",ov).onclick = () => {
+      const falt = resp.filter(r=>r<0).length;
+      if(confirm(falt ? `Ainda faltam ${falt} questão(ões) sem resposta. Enviar mesmo assim?` : "Enviar a prova agora? Não será possível alterar as respostas.")) enviar();
+    };
+    tick();
+  };
+  const tick = () => {
+    const rest = Math.max(0, fim - Date.now()), el = $("#exTimer",ov);
+    if(el){ el.textContent = `${pad2(Math.floor(rest/60000))}:${pad2(Math.floor(rest/1000)%60)}`; el.classList.toggle("low", rest < 5*60000); }
+    if(rest <= 0 && !enviado) enviar(true);
+  };
+  const relogio = setInterval(tick, 1000);
+  const enviar = async (auto=false) => {
+    if(enviado) return; enviado = true; clearInterval(relogio); clearTimeout(salvando);
+    ov.innerHTML = `<div class="exam-end"><div class="spin"></div><h3>${auto?"Tempo esgotado. ":""}Enviando e corrigindo a prova…</h3></div>`;
+    try{
+      if(Date.now() < fim + 45000) await updateDoc(doc(db,"solicitacoes",s.id), { status:"enviada", respostas:resp, enviadoEm:serverTimestamp() });
+    }catch(e){ console.warn("envio", e); }
+    ov.remove(); document.body.style.overflow = "";
+    const snap = await getDoc(doc(db,"solicitacoes",s.id));
+    provaResultado({id:s.id, ...snap.data()});
+  };
+  desenhar();
+}
+
+// Correção: o gabarito só fica legível depois do envio (ou do fim do tempo); as regras do banco conferem cada acerto
+async function provaCorrigir(s){
+  const g = (await getDoc(doc(db,"solicitacoes",s.id,"privado","gabarito"))).data();
+  const resp = s.respostas || [];
+  const acertos = g.c.map((c,i) => resp[i] === c);
+  const acertosQtd = acertos.filter(Boolean).length;
+  const aprovado = acertosQtd*100 >= s.notaMinima * s.nQuestoes;
+  const temasErro = {};
+  g.c.forEach((c,i) => { if(!acertos[i]){ const t = (g.temas||[])[i] || "Geral"; temasErro[t] = (temasErro[t]||0) + 1; } });
+  const temasTotal = {}; (g.temas||[]).forEach(t => temasTotal[t] = (temasTotal[t]||0) + 1);
+  await updateDoc(doc(db,"solicitacoes",s.id), { status:"corrigida", acertos, acertosQtd, aprovado, temasErro, temasTotal, corrigidoEm:serverTimestamp() });
+  return { ...s, status:"corrigida", acertos, acertosQtd, aprovado, temasErro, temasTotal };
+}
+
+// Orientação de estudo por assunto
+const DICAS_TEMA = {
+  "Comunicação e rádio":"Revise o Módulo 01: modulação breve, QSY 900.1, normas do rádio (5 a 8 s) e quando usar o /pd.",
+  "Códigos Q e numéricos":"Treine a tabela de códigos Q e os códigos numéricos de 0 a 6; monte frases de modulação completas.",
+  "Unidades e canais":"Revise as unidades GRAER, GTM, SPEED e C.O.R.E, seus canais e a prioridade de modulação de cada uma.",
+  "Patrulha e regulamento":"Releia as instruções de patrulha e as proibições do Regulamento da Polícia.",
+  "Tripulação da viatura":"Revise as funções de P1, P2, P3 e P4 e por que o P4 não é usado no início do Código 0.",
+  "Acompanhamento":"Revise quem modula, as viaturas primária, secundária e terciária, fuga limpa, bloqueios e direção defensiva.",
+  "Abordagem":"Revise o posicionamento com 2, 3 e 4 oficiais, a abordagem de rotina passo a passo e os níveis de risco.",
+  "Legalidade e revista":"Revise os fundamentos da revista, o teste residual, a revista por gênero e a Lei de Miranda.",
+  "Uso da força":"Revise adequação, necessidade e proporcionalidade estrita e os níveis do uso progressivo da força.",
+  "Giroflex e perímetro":"Revise os 3 estágios do giroflex, a abertura do perímetro e a regra dos 2 minutos.",
+  "Código 5, prisão e ações":"Revise o deslocamento e a abordagem em Código 5, o kit residual, a prisão com Miranda e as regras das ações."
+};
+async function provaResultado(s){
+  if(!s) return;
+  if(s.status !== "corrigida"){
+    try{ s = await provaCorrigir(s); }
+    catch(e){ toast("Não foi possível corrigir agora: "+errMsg(e), true); return; }
+  }
+  const pct = notaPct(s), temas = Object.entries(s.temasErro||{}).sort((a,b)=>b[1]-a[1]);
+  const m = modal(`
+    <div class="res-head ${s.aprovado?"ok":"bad"}">
+      <div class="res-ring" style="--p:${pct}"><b>${pct}%</b></div>
+      <div><h3>${s.aprovado?"Aprovado!":"Não foi desta vez"}</h3>
+      <p class="muted">${esc(s.provaTitulo)} · ${s.acertosQtd} de ${s.nQuestoes} acertos · mínimo ${s.notaMinima}%</p></div>
+    </div>
+    ${temas.length ? `<h4 style="margin:16px 0 8px">Onde ter mais atenção</h4>
+      <div class="res-temas">${temas.map(([t,q]) => { const tot = (s.temasTotal||{})[t] || q; return `
+        <div class="res-tema"><div class="res-tema-h"><b>${esc(t)}</b><span>${q} erro${q>1?"s":""} de ${tot}</span></div>
+        <div class="meter" style="--c:${q/tot>.5?"#e03030":"#e0a21e"}"><b style="width:${Math.round((tot-q)*100/tot)}%"></b></div>
+        <p class="muted" style="font-size:12px">${esc(DICAS_TEMA[t] || "Revise este assunto no material de estudo.")}</p></div>`; }).join("")}</div>`
+    : `<div class="msg ok" style="margin-top:14px">Gabaritou! Nenhum assunto precisa de reforço.</div>`}
+    ${!s.aprovado ? `<div class="msg info" style="font-size:12px;margin-top:12px">Estude os pontos acima nos Conteúdos de estudo e solicite uma nova prova quando estiver pronto.</div>` : ""}
+    <div class="foot"><button class="btn" id="cancel">Fechar</button>${s.aprovado?`<button class="btn ok" id="conf">🏅 Emitir certificado</button>`:""}</div>`);
+  m.querySelector(".modal").style.maxWidth = "620px";
+  $("#cancel",m).onclick = () => m.remove();
+  if($("#conf",m)) $("#conf",m).onclick = () => { m.remove(); certificado(s); };
+}
+
+/* ---------- Certificado ---------- */
+function codigoCert(s){ const h = (s.id||"").toUpperCase().replace(/[^A-Z0-9]/g,""); return `GIP-${h.slice(0,4)}-${h.slice(4,8)}-${h.slice(8,12)}`; }
+async function certificado(s){
+  if(!s || !s.aprovado) return;
+  const W = 2000, H = 1414, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const g = cv.getContext("2d");
+  const logo = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = LOGO; });
+  try{ await document.fonts.load("700 60px Rajdhani"); await document.fonts.load("400 30px Inter"); }catch(e){}
+  const F = (w,sz,f="Rajdhani") => `${w} ${sz}px ${f}, Arial, sans-serif`;
+  // Fundo
+  const bg = g.createRadialGradient(W/2, 0, 100, W/2, H/2, W*.75);
+  bg.addColorStop(0, "#132b5c"); bg.addColorStop(.55, "#0a1630"); bg.addColorStop(1, "#050a16");
+  g.fillStyle = bg; g.fillRect(0,0,W,H);
+  // Guilhoché de fundo
+  g.save(); g.globalAlpha = .07; g.strokeStyle = "#7fb2ff"; g.lineWidth = 1.2;
+  for(let k=0;k<46;k++){ g.beginPath(); for(let a=0;a<=Math.PI*2+.01;a+=.02){ const r = 360 + 70*Math.sin(6*a + k*.14) + k*7; const x = W/2 + r*Math.cos(a), y = H/2 + 40 + r*.62*Math.sin(a); a?g.lineTo(x,y):g.moveTo(x,y); } g.stroke(); }
+  g.restore();
+  // Marca d'água
+  if(logo){ g.save(); g.globalAlpha = .05; g.drawImage(logo, W/2-430, H/2-390, 860, 860); g.restore(); }
+  // Molduras
+  const gold = g.createLinearGradient(0,0,W,H); gold.addColorStop(0,"#f6dc8f"); gold.addColorStop(.5,"#b8892f"); gold.addColorStop(1,"#f1d27a");
+  g.strokeStyle = gold; g.lineWidth = 10; g.strokeRect(46,46,W-92,H-92);
+  g.strokeStyle = "rgba(127,178,255,.55)"; g.lineWidth = 2; g.strokeRect(70,70,W-140,H-140);
+  g.strokeStyle = gold; g.lineWidth = 2; g.strokeRect(82,82,W-164,H-164);
+  // Cantos
+  const canto = (x,y,sx,sy) => { g.save(); g.translate(x,y); g.scale(sx,sy); g.strokeStyle = gold; g.lineWidth = 4;
+    g.beginPath(); g.moveTo(0,120); g.lineTo(0,0); g.lineTo(120,0); g.stroke();
+    g.beginPath(); g.moveTo(18,90); g.lineTo(18,18); g.lineTo(90,18); g.stroke();
+    g.fillStyle = gold; g.beginPath(); g.arc(18,18,9,0,Math.PI*2); g.fill(); g.restore(); };
+  canto(100,100,1,1); canto(W-100,100,-1,1); canto(100,H-100,1,-1); canto(W-100,H-100,-1,-1);
+  g.textAlign = "center"; g.textBaseline = "alphabetic";
+  // Cabeçalho
+  if(logo) g.drawImage(logo, W/2-115, 120, 230, 230);
+  g.fillStyle = "#c0c7d1"; g.font = F(600,30); g.fillText("GRUPAMENTO DE INSTRUÇÃO POLICIAL  ·  DEPARTAMENTO DE POLÍCIA BRAVA", W/2, 400);
+  const tg = g.createLinearGradient(0,430,0,540); tg.addColorStop(0,"#fff6d6"); tg.addColorStop(1,"#d9ac4b");
+  g.fillStyle = tg; g.font = F(700,118); g.fillText("CERTIFICADO", W/2, 528);
+  g.fillStyle = "#7fb2ff"; g.font = F(600,34); g.fillText("D E   A P R O V A Ç Ã O", W/2, 584);
+  // Corpo
+  g.fillStyle = "#dbe3f0"; g.font = F(400,32,"Inter"); g.fillText("Certificamos que", W/2, 672);
+  let tam = 96; g.font = F(700,tam); while(g.measureText(s.nome.toUpperCase()).width > W-420 && tam > 50){ tam -= 4; g.font = F(700,tam); }
+  g.fillStyle = "#ffffff"; g.fillText(s.nome.toUpperCase(), W/2, 772);
+  g.strokeStyle = gold; g.lineWidth = 2; g.beginPath(); g.moveTo(W/2-520,800); g.lineTo(W/2+520,800); g.stroke();
+  g.fillStyle = "#c0c7d1"; g.font = F(500,30,"Inter"); g.fillText(`${s.cargo ? s.cargo+"  ·  " : ""}Passaporte ${s.passaporte}`, W/2, 848);
+  g.fillStyle = "#dbe3f0"; g.font = F(400,32,"Inter");
+  g.fillText("foi aprovado(a) na avaliação final do", W/2, 918);
+  g.fillStyle = "#ffffff"; g.font = F(700,58); g.fillText((s.provaTitulo||"").toUpperCase(), W/2, 990);
+  g.fillStyle = "#dbe3f0"; g.font = F(400,30,"Inter");
+  const dtA = new Date(tsMs(s.corrigidoEm) || tsMs(s.enviadoEm) || Date.now());
+  g.fillText(`com aproveitamento de ${notaPct(s)}% (${s.acertosQtd} de ${s.nQuestoes} questões)`, W/2, 1046);
+  g.fillText(`em ${dtA.toLocaleDateString("pt-BR",{day:"2-digit",month:"long",year:"numeric"})}.`, W/2, 1088);
+  // Selo
+  const sx = W-300, sy = H-330;
+  g.save(); g.translate(sx,sy);
+  for(let i=0;i<24;i++){ g.rotate(Math.PI/12); g.fillStyle = gold; g.beginPath(); g.moveTo(0,-132); g.lineTo(18,-112); g.lineTo(-18,-112); g.fill(); }
+  const sg = g.createRadialGradient(0,-20,10,0,0,118); sg.addColorStop(0,"#f6dc8f"); sg.addColorStop(1,"#a8771f");
+  g.fillStyle = sg; g.beginPath(); g.arc(0,0,116,0,Math.PI*2); g.fill();
+  g.strokeStyle = "#fff3c4"; g.lineWidth = 3; g.beginPath(); g.arc(0,0,98,0,Math.PI*2); g.stroke();
+  g.fillStyle = "#3a2a08"; g.font = F(700,28); g.fillText("APROVADO", 0, -6); g.font = F(700,52); g.fillText(`${notaPct(s)}%`, 0, 48);
+  g.restore();
+  // Assinaturas
+  const ass = (x, nome, cargo) => { g.strokeStyle = "rgba(192,199,209,.7)"; g.lineWidth = 2; g.beginPath(); g.moveTo(x-230,1172); g.lineTo(x+230,1172); g.stroke();
+    g.fillStyle = "#ffffff"; g.font = F(700,34); g.fillText(nome, x, 1212); g.fillStyle = "#9fb3d6"; g.font = F(500,24,"Inter"); g.fillText(cargo, x, 1244); };
+  ass(560, (s.aprovadoPor||"Instrutor GIP").toUpperCase(), "Instrutor responsável");
+  ass(1180, "COMANDO GIP", "Grupamento de Instrução Policial");
+  // Rodapé
+  g.fillStyle = "#6f86ad"; g.font = F(500,22,"Inter");
+  g.fillText(`Código de verificação: ${codigoCert(s)}   ·   Emitido pelo Sistema GIP   ·   Brava RP`, W/2, H-104);
+  // Exibe
+  const url = cv.toDataURL("image/png");
+  const m = modal(`
+    <h3>🏅 Certificado</h3>
+    <p class="muted" style="margin-bottom:12px">${esc(s.provaTitulo)} · ${esc(s.nome)}</p>
+    <img src="${url}" alt="Certificado" style="width:100%;border-radius:8px;border:1px solid var(--line)">
+    <div class="foot"><button class="btn" id="cancel">Fechar</button><button class="btn" id="cPrint">🖨️ Imprimir / PDF</button><button class="btn primary" id="cDown">⬇ Baixar imagem</button></div>`);
+  m.querySelector(".modal").style.maxWidth = "960px";
+  $("#cancel",m).onclick = () => m.remove();
+  $("#cDown",m).onclick = () => { const a = document.createElement("a"); a.href = url; a.download = `Certificado ${s.provaTitulo} - ${s.nome}.png`.replace(/[^\w\s.-]/g,""); a.click(); };
+  $("#cPrint",m).onclick = () => {
+    const w = window.open("", "_blank"); if(!w){ toast("Permita pop-ups para imprimir.", true); return; }
+    w.document.write(`<!DOCTYPE html><title>Certificado</title><style>@page{size:A4 landscape;margin:0}html,body{margin:0;background:#050a16}img{width:100vw;height:100vh;object-fit:contain;display:block}</style><img src="${url}" onload="setTimeout(()=>print(),300)">`);
+    w.document.close();
+  };
+}
+
+/* =====================================================================
+   SOLICITAÇÕES — Instrutor para cima
+   ===================================================================== */
+function acadRenderSolicitacoes(body){
+  const grupos = {
+    pendente:  ["Pendentes", s => s.status==="pendente"],
+    agendada:  ["Agendadas", s => ["aprovada","em_andamento","enviada"].includes(stSol(s))],
+    resultado: ["Resultados", s => s.status==="corrigida"],
+    outras:    ["Outras", s => ["recusada","cancelada","expirada"].includes(stSol(s))]
+  };
+  const sub = S.acad.solTab in grupos ? S.acad.solTab : "pendente";
+  const lista = S.acad.solic.filter(grupos[sub][1]).sort((a,z) => sub==="pendente" ? tsMs(a.horario)-tsMs(z.horario) : tsMs(z.horario)-tsMs(a.horario));
+  body.innerHTML = `
+    <div class="tabs" id="solTabs" style="margin-bottom:12px">${Object.entries(grupos).map(([k,[n,f]])=>`<button data-k="${k}" class="${sub===k?"active":""}">${n}<span class="n">${S.acad.solic.filter(f).length}</span></button>`).join("")}</div>
+    ${!lista.length ? `<div class="card empty">Nada por aqui.</div>` : `<div class="card" style="padding:0;overflow:auto"><table class="tbl"><thead><tr>
+      <th>Oficial</th><th>Prova</th><th>Horário</th><th>Situação</th><th></th></tr></thead><tbody>
+      ${lista.map(s => `<tr>
+        <td><b>${esc(s.nome)}</b><div class="muted" style="font-size:11px">${esc(s.cargo||"")} · ID ${esc(s.passaporte)}</div></td>
+        <td>${esc(s.provaTitulo)}${s.obs?`<div class="muted" style="font-size:11px">“${esc(s.obs)}”</div>`:""}</td>
+        <td>${fmtHora(s.horario)}${s.aprovadoPor?`<div class="muted" style="font-size:11px">Aprovada por ${esc(s.aprovadoPor)}</div>`:""}</td>
+        <td>${badgeSol(s)}${s.status==="corrigida"?`<div class="muted" style="font-size:11px">${s.acertosQtd}/${s.nQuestoes} acertos</div>`:""}</td>
+        <td class="actions">${s.status==="pendente" ? `<button class="btn sm ok" data-apr="${esc(s.id)}">Aprovar</button><button class="btn sm bad" data-rec="${esc(s.id)}">Recusar</button>` : ""}
+          ${s.status==="corrigida" ? `<button class="btn sm" data-det="${esc(s.id)}">Detalhes</button>` : ""}</td></tr>`).join("")}
+    </tbody></table></div>`}`;
+  $("#solTabs").onclick = e => { const b=e.target.closest("[data-k]"); if(!b) return; S.acad.solTab=b.dataset.k; render(); };
+  const ach = id => S.acad.solic.find(x=>x.id===id);
+  body.querySelectorAll("[data-apr]").forEach(b => b.onclick = () => solAprovar(ach(b.dataset.apr)));
+  body.querySelectorAll("[data-rec]").forEach(b => b.onclick = () => solRecusar(ach(b.dataset.rec)));
+  body.querySelectorAll("[data-det]").forEach(b => b.onclick = () => solDetalhes(ach(b.dataset.det)));
+}
+
+async function carregarBanco(provaId){
+  const snap = await getDocs(collection(db,"provas",provaId,"banco"));
+  return snap.docs.sort((a,b) => (+a.id)-(+b.id)).flatMap(d => d.data().questoes || []);
+}
+function solAprovar(s){
+  if(!s) return;
+  const pv = S.acad.provas.find(x => x.id===s.provaId);
+  if(!pv){ toast("A prova desta solicitação não existe mais.", true); return; }
+  const h = new Date(tsMs(s.horario));
+  const m = modal(`
+    <h3>Aprovar prova</h3>
+    <p class="muted" style="margin-bottom:14px"><b>${esc(s.nome)}</b> (ID ${esc(s.passaporte)}) · ${esc(s.provaTitulo)}</p>
+    <div class="field"><label>Horário da prova</label><input class="input" type="datetime-local" id="aHora" value="${dtLocal(h)}"></div>
+    <div class="row2">
+      <div class="field"><label>Tolerância para iniciar (min)</label><input class="input" type="number" id="aJan" min="5" max="180" value="${pv.janelaMin||20}"></div>
+      <div class="field"><label>Duração da prova (min)</label><input class="input" type="number" id="aDur" min="5" max="180" value="${pv.duracaoMin||30}"></div>
+    </div>
+    <div class="msg info" style="font-size:12px">Ao aprovar, o sistema sorteia ${pv.nQuestoes} questões entre as ${pv.totalQuestoes||0} do banco, embaralha a ordem das questões e das alternativas e guarda a prova fechada até o horário.</div>
+    <div id="aMsg"></div>
+    <div class="foot"><button class="btn" id="cancel">Cancelar</button><button class="btn ok" id="conf">Aprovar e agendar</button></div>`);
+  $("#cancel",m).onclick = () => m.remove();
+  $("#conf",m).onclick = async () => {
+    const d = new Date($("#aHora",m).value), jan = parseInt($("#aJan",m).value,10), dur = parseInt($("#aDur",m).value,10);
+    const err = t => { $("#aMsg",m).innerHTML = `<div class="msg err">${esc(t)}</div>`; };
+    if(isNaN(d)) return err("Informe o horário.");
+    if(!(jan>=5 && jan<=180) || !(dur>=5 && dur<=180)) return err("Tolerância e duração devem ficar entre 5 e 180 minutos.");
+    if(d.getTime() + jan*60000 < Date.now()) return err("Esse horário já passou. Escolha um novo.");
+    const bt = $("#conf",m); bt.disabled = true; bt.textContent = "Sorteando questões…";
+    try{
+      const banco = await carregarBanco(pv.id);
+      const n = pv.nQuestoes || 20;
+      if(banco.length < n) throw new Error(`O banco tem só ${banco.length} questões; a prova pede ${n}.`);
+      const sorteio = embaralhar(banco).slice(0, n).map(q => {
+        const ordem = embaralhar(q.op.map((_,i)=>i));
+        return { q:q.q, op:ordem.map(i => q.op[i]), c:ordem.indexOf(q.c), tema:q.tema||"Geral" };
+      });
+      const b = writeBatch(db);
+      b.set(doc(db,"solicitacoes",s.id,"privado","caderno"), { questoes: sorteio.map(x => ({q:x.q, op:x.op})) });
+      b.set(doc(db,"solicitacoes",s.id,"privado","gabarito"), { c: sorteio.map(x=>x.c), temas: sorteio.map(x=>x.tema) });
+      b.update(doc(db,"solicitacoes",s.id), { status:"aprovada", horario:Timestamp.fromDate(d), janelaMin:jan, duracaoMin:dur,
+        notaMinima:pv.notaMinima||65, nQuestoes:n, aprovadoPor:S.perfil.nome, aprovadoPorUid:auth.currentUser.uid, aprovadoEm:serverTimestamp() });
+      await b.commit();
+      await log("Prova aprovada", null, `${s.nome} (${s.passaporte}) · ${s.provaTitulo} · ${fmtHora(d)}`);
+      toast(`Prova de ${s.nome} agendada para ${fmtHora(d)}.`); m.remove();
+    }catch(e){ err(errMsg(e)); bt.disabled = false; bt.textContent = "Aprovar e agendar"; }
+  };
+}
+function solRecusar(s){
+  if(!s) return;
+  const m = modal(`
+    <h3>Recusar solicitação</h3>
+    <p class="muted" style="margin-bottom:14px">${esc(s.nome)} · ${esc(s.provaTitulo)} · ${fmtHora(s.horario)}</p>
+    <div class="field"><label>Motivo (o oficial verá)</label><input class="input" id="rMot" maxlength="160" placeholder="Ex.: sem instrutor nesse horário, escolha outro"></div>
+    <div class="foot"><button class="btn" id="cancel">Cancelar</button><button class="btn bad" id="conf">Recusar</button></div>`);
+  $("#cancel",m).onclick = () => m.remove();
+  $("#conf",m).onclick = async () => {
+    const motivo = $("#rMot",m).value.trim();
+    if(motivo.length < 3){ toast("Informe o motivo.", true); return; }
+    $("#conf",m).disabled = true;
+    try{
+      await updateDoc(doc(db,"solicitacoes",s.id), { status:"recusada", motivo, aprovadoPor:S.perfil.nome, aprovadoPorUid:auth.currentUser.uid, aprovadoEm:serverTimestamp() });
+      await log("Prova recusada", null, `${s.nome} (${s.passaporte}) · ${s.provaTitulo} · ${motivo}`);
+      toast("Solicitação recusada."); m.remove();
+    }catch(e){ toast(errMsg(e), true); $("#conf",m).disabled = false; }
+  };
+}
+function solDetalhes(s){
+  const temas = Object.entries(s.temasErro||{}).sort((a,b)=>b[1]-a[1]);
+  const m = modal(`
+    <h3>${esc(s.nome)} · ${esc(s.provaTitulo)}</h3>
+    <p class="muted" style="margin-bottom:12px">ID ${esc(s.passaporte)} · ${esc(s.cargo||"")} · prova em ${fmtHora(s.iniciadoEm||s.horario)}</p>
+    <div class="res-head ${s.aprovado?"ok":"bad"}" style="margin-bottom:12px"><div class="res-ring" style="--p:${notaPct(s)}"><b>${notaPct(s)}%</b></div>
+      <div><h3>${s.aprovado?"Aprovado":"Reprovado"}</h3><p class="muted">${s.acertosQtd} de ${s.nQuestoes} acertos · mínimo ${s.notaMinima}%</p></div></div>
+    <div class="exam-mini">${(s.acertos||[]).map((a,i)=>`<span class="${a?"ok":"bad"}">${i+1}</span>`).join("")}</div>
+    ${temas.length ? `<h4 style="margin:14px 0 6px">Assuntos com erro</h4>${temas.map(([t,q])=>`<div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0;border-bottom:1px solid var(--line)"><span>${esc(t)}</span><b>${q}</b></div>`).join("")}` : ""}
+    <div class="foot"><button class="btn" id="cancel">Fechar</button>${s.aprovado?`<button class="btn ok" id="conf">🏅 Ver certificado</button>`:""}</div>`);
+  $("#cancel",m).onclick = () => m.remove();
+  if($("#conf",m)) $("#conf",m).onclick = () => { m.remove(); certificado(s); };
+}
+
+/* =====================================================================
+   GESTÃO DE PROVAS E BANCO DE QUESTÕES — Instrutor Chefe para cima
+   ===================================================================== */
+function acadRenderGerir(body){
+  const ps = S.acad.provas;
+  body.innerHTML = !ps.length ? `<div class="card placeholder"><div class="ico">⚙️</div><h3>Nenhuma prova cadastrada</h3><p class="muted">Clique em <b>+ Nova prova</b>.</p></div>` :
+    `<div class="ac-grid">${ps.map(x => `
+      <div class="card ac-card ${x.ativa?"":"oculto"}">
+        <div class="ac-top"><span class="ac-ico">📝</span><div style="min-width:0"><h3 class="ac-tit">${esc(x.titulo)}</h3>
+          <div class="muted" style="font-size:12px">${x.ativa?"Aberta para solicitações":"Fechada"}</div></div></div>
+        <div class="ac-stats">
+          <div><b>${x.totalQuestoes||0}</b><small>no banco</small></div><div><b>${x.nQuestoes}</b><small>sorteadas</small></div>
+          <div><b>${x.duracaoMin}′</b><small>duração</small></div><div><b>${x.notaMinima}%</b><small>aprovação</small></div>
+        </div>
+        ${(x.totalQuestoes||0) < x.nQuestoes ? `<div class="msg err" style="font-size:12px">O banco precisa de pelo menos ${x.nQuestoes} questões.</div>` : ""}
+        <div class="actions" style="justify-content:flex-start;margin-top:10px">
+          <button class="btn sm primary" data-banco="${esc(x.id)}">Banco de questões</button>
+          <button class="btn sm" data-cfg="${esc(x.id)}">Configurar</button>
+        </div>
+      </div>`).join("")}</div>`;
+  body.querySelectorAll("[data-cfg]").forEach(b => b.onclick = () => provaEditar(S.acad.provas.find(x=>x.id===b.dataset.cfg)));
+  body.querySelectorAll("[data-banco]").forEach(b => b.onclick = () => bancoAbrir(S.acad.provas.find(x=>x.id===b.dataset.banco)));
+}
+function provaEditar(x){
+  const novo = !x;
+  const m = modal(`
+    <h3>${novo?"Nova prova":"Configurar prova"}</h3>
+    <div class="field"><label>Título</label><input class="input" id="pTit" maxlength="80" value="${esc(x?.titulo||"")}" placeholder="Ex.: Prova do Curso CFO"></div>
+    <div class="field"><label>Descrição (opcional)</label><textarea class="input" id="pDesc" rows="2" maxlength="300">${esc(x?.descricao||"")}</textarea></div>
+    <div class="row2">
+      <div class="field"><label>Questões sorteadas</label><input class="input" type="number" id="pN" min="5" max="30" value="${x?.nQuestoes||20}"></div>
+      <div class="field"><label>Aprovação (% de acertos)</label><input class="input" type="number" id="pNota" min="1" max="100" value="${x?.notaMinima||65}"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Duração da prova (min)</label><input class="input" type="number" id="pDur" min="5" max="180" value="${x?.duracaoMin||30}"></div>
+      <div class="field"><label>Tolerância para iniciar (min)</label><input class="input" type="number" id="pJan" min="5" max="180" value="${x?.janelaMin||20}"></div>
+    </div>
+    <label class="check"><input type="checkbox" id="pAtiva" ${(x?x.ativa:true)?"checked":""}> <span><b>Aberta</b> para solicitações</span></label>
+    <div id="pMsg"></div>
+    <div class="foot"><button class="btn" id="cancel">Cancelar</button><button class="btn primary" id="conf">Salvar</button></div>`);
+  $("#cancel",m).onclick = () => m.remove();
+  $("#conf",m).onclick = async () => {
+    const num = id => parseInt($(id,m).value,10);
+    const d = { titulo:$("#pTit",m).value.trim(), descricao:$("#pDesc",m).value.trim(), nQuestoes:num("#pN"), notaMinima:num("#pNota"),
+      duracaoMin:num("#pDur"), janelaMin:num("#pJan"), ativa:$("#pAtiva",m).checked, atualizadoPor:S.perfil.nome, atualizadoEm:serverTimestamp() };
+    const err = t => { $("#pMsg",m).innerHTML = `<div class="msg err">${esc(t)}</div>`; };
+    if(d.titulo.length < 3) return err("Informe o título.");
+    if(!(d.nQuestoes>=5 && d.nQuestoes<=30)) return err("Questões sorteadas: de 5 a 30.");
+    if(!(d.notaMinima>=1 && d.notaMinima<=100)) return err("Aprovação: de 1 a 100%.");
+    if(!(d.duracaoMin>=5 && d.duracaoMin<=180) || !(d.janelaMin>=5 && d.janelaMin<=180)) return err("Duração e tolerância: de 5 a 180 minutos.");
+    $("#conf",m).disabled = true;
+    try{
+      if(novo){ d.totalQuestoes = 0; d.criadoPor = S.perfil.nome; d.criadoEm = serverTimestamp(); await addDoc(collection(db,"provas"), d); }
+      else await updateDoc(doc(db,"provas",x.id), d);
+      await log(novo?"Prova criada":"Prova configurada", null, `${d.titulo} · ${d.nQuestoes} questões · ${d.duracaoMin} min · ${d.notaMinima}%`);
+      toast("Prova salva."); m.remove();
+    }catch(e){ err(errMsg(e)); $("#conf",m).disabled = false; }
+  };
+}
+
+async function bancoSalvar(pv, questoes){
+  const antigos = (await getDocs(collection(db,"provas",pv.id,"banco"))).docs.map(d=>d.id);
+  const lotes = []; for(let i=0;i<questoes.length;i+=BANCO_LOTE) lotes.push(questoes.slice(i,i+BANCO_LOTE));
+  const b = writeBatch(db);
+  lotes.forEach((l,i) => b.set(doc(db,"provas",pv.id,"banco",String(i)), { questoes:l }));
+  antigos.filter(id => +id >= lotes.length).forEach(id => b.delete(doc(db,"provas",pv.id,"banco",id)));
+  const temas = [...new Set(questoes.map(q=>q.tema||"Geral"))];
+  b.update(doc(db,"provas",pv.id), { totalQuestoes:questoes.length, temas, atualizadoPor:S.perfil.nome, atualizadoEm:serverTimestamp() });
+  await b.commit();
+}
+function validarQuestao(q){
+  return q && typeof q.q==="string" && q.q.trim().length>3 && Array.isArray(q.op) && q.op.length>=2 && q.op.length<=5
+    && q.op.every(o=>typeof o==="string" && o.trim()) && Number.isInteger(q.c) && q.c>=0 && q.c<q.op.length;
+}
+async function bancoAbrir(pv){
+  if(!pv) return;
+  let banco;
+  try{ banco = await carregarBanco(pv.id); }catch(e){ toast(errMsg(e), true); return; }
+  let filtro = "", tema = "";
+  const m = modal(`<div id="bnc"></div>`);
+  m.querySelector(".modal").style.maxWidth = "900px";
+  S.acad._editando = true;
+  const fechar = () => { S.acad._editando = false; m.remove(); render(); };
+  const desenhar = () => {
+    const temas = [...new Set(banco.map(q=>q.tema||"Geral"))];
+    const lst = banco.map((q,i)=>[q,i]).filter(([q]) => (!tema || (q.tema||"Geral")===tema) && (!filtro || q.q.toLowerCase().includes(filtro)));
+    $("#bnc",m).innerHTML = `
+      <h3>Banco de questões · ${esc(pv.titulo)}</h3>
+      <p class="muted" style="margin-bottom:10px">${banco.length} questões · ${temas.length} assuntos · a cada prova saem ${pv.nQuestoes} sorteadas, em ordem aleatória e com as alternativas embaralhadas.</p>
+      <div class="toolbar" style="margin-bottom:10px">
+        <input class="input" id="bBusca" placeholder="Buscar no enunciado…" value="${esc(filtro)}" style="flex:1">
+        <select class="input" id="bTema" style="max-width:220px"><option value="">Todos os assuntos</option>${temas.map(t=>`<option ${t===tema?"selected":""}>${esc(t)}</option>`).join("")}</select>
+        <button class="btn sm primary" id="bNova">+ Questão</button>
+        <button class="btn sm" id="bImp">Importar JSON</button>
+        <button class="btn sm" id="bExp">Exportar</button>
+      </div>
+      <div class="bnc-list">${lst.slice(0,300).map(([q,i])=>`
+        <div class="bnc-q"><div class="bnc-n">${i+1}</div><div style="flex:1;min-width:0">
+          <div class="muted" style="font-size:11px">${esc(q.tema||"Geral")}</div><b>${esc(q.q)}</b>
+          <ol type="A">${q.op.map((o,j)=>`<li class="${j===q.c?"cert":""}">${esc(o)}</li>`).join("")}</ol></div>
+          <div style="display:flex;flex-direction:column;gap:6px"><button class="btn sm" data-ed="${i}">Editar</button><button class="btn sm bad" data-del="${i}">Excluir</button></div></div>`).join("") || `<div class="card empty">Nenhuma questão.</div>`}</div>
+      <input type="file" id="bArq" accept=".json,application/json" class="hidden">
+      <div class="foot"><button class="btn" id="cancel">Fechar</button></div>`;
+    const bb = $("#bBusca",m); bb.oninput = () => { filtro = bb.value.toLowerCase(); const pos=bb.selectionStart; desenhar(); const nb=$("#bBusca",m); nb.focus(); nb.setSelectionRange(pos,pos); };
+    $("#bTema",m).onchange = e => { tema = e.target.value; desenhar(); };
+    $("#cancel",m).onclick = fechar;
+    $("#bNova",m).onclick = () => questaoEditar(null, tema, async q => { banco.push(q); await bancoSalvar(pv, banco); toast("Questão adicionada."); desenhar(); });
+    m.querySelectorAll("[data-ed]").forEach(b => b.onclick = () => { const i=+b.dataset.ed; questaoEditar(banco[i], "", async q => { banco[i] = q; await bancoSalvar(pv, banco); toast("Questão salva."); desenhar(); }); });
+    m.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => { const i=+b.dataset.del;
+      if(!confirm("Excluir esta questão do banco?")) return;
+      banco.splice(i,1); try{ await bancoSalvar(pv, banco); toast("Questão excluída."); }catch(e){ toast(errMsg(e), true); } desenhar(); });
+    $("#bExp",m).onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(banco,null,2)],{type:"application/json"})); a.download = `banco-${pv.titulo}.json`.replace(/[^\w.-]+/g,"-"); a.click(); };
+    $("#bImp",m).onclick = () => $("#bArq",m).click();
+    $("#bArq",m).onchange = async e => {
+      const f = e.target.files[0]; if(!f) return;
+      let lista; try{ lista = JSON.parse(await f.text()); if(lista.questoes) lista = lista.questoes; }catch(er){ toast("Arquivo JSON inválido.", true); return; }
+      if(!Array.isArray(lista)){ toast("O JSON deve ser uma lista de questões.", true); return; }
+      const ok = lista.filter(validarQuestao).map(q => ({q:q.q.trim(), op:q.op.map(o=>o.trim()), c:q.c, tema:(q.tema||"Geral").trim()}));
+      const subst = confirm(`${ok.length} questões válidas (${lista.length-ok.length} ignoradas).\n\nOK = substituir todo o banco\nCancelar = adicionar ao banco atual`);
+      banco = subst ? ok : banco.concat(ok);
+      try{ await bancoSalvar(pv, banco); await log("Banco de questões importado", null, `${pv.titulo} · ${ok.length} questões${subst?" (substituiu)":""}`); toast(`Banco atualizado: ${banco.length} questões.`); }
+      catch(er){ toast(errMsg(er), true); }
+      desenhar();
+    };
+  };
+  desenhar();
+}
+function questaoEditar(q, temaSug, salvar){
+  const op = q ? [...q.op] : ["","","",""];
+  while(op.length < 4) op.push("");
+  const m = modal(`
+    <h3>${q?"Editar questão":"Nova questão"}</h3>
+    <div class="field"><label>Assunto</label><input class="input" id="qTema" maxlength="60" value="${esc(q?.tema||temaSug||"")}" placeholder="Ex.: Acompanhamento"></div>
+    <div class="field"><label>Enunciado</label><textarea class="input" id="qQ" rows="3" maxlength="400">${esc(q?.q||"")}</textarea></div>
+    <div class="field"><label>Alternativas (marque a correta)</label>
+      ${op.map((o,j)=>`<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><input type="radio" name="qc" value="${j}" ${q&&q.c===j?"checked":""}><input class="input" data-o="${j}" maxlength="200" value="${esc(o)}" placeholder="Alternativa ${"ABCD"[j]}"></div>`).join("")}</div>
+    <div id="qMsg"></div>
+    <div class="foot"><button class="btn" id="cancel">Cancelar</button><button class="btn primary" id="conf">Salvar</button></div>`);
+  $("#cancel",m).onclick = () => m.remove();
+  $("#conf",m).onclick = async () => {
+    const ops = [...m.querySelectorAll("[data-o]")].map(i=>i.value.trim());
+    const marc = m.querySelector("[name=qc]:checked");
+    const nq = { q:$("#qQ",m).value.trim(), tema:$("#qTema",m).value.trim()||"Geral", op:[], c:-1 };
+    ops.forEach((o,j) => { if(o){ if(marc && +marc.value===j) nq.c = nq.op.length; nq.op.push(o); } });
+    if(!validarQuestao(nq)){ $("#qMsg",m).innerHTML = `<div class="msg err">Preencha o enunciado, pelo menos 2 alternativas e marque a correta.</div>`; return; }
+    $("#conf",m).disabled = true;
+    try{ await salvar(nq); m.remove(); }catch(e){ $("#qMsg",m).innerHTML = `<div class="msg err">${esc(errMsg(e))}</div>`; $("#conf",m).disabled = false; }
+  };
+}
+
+/* ---------- Cargos da militar ---------- */
+function acadRenderCargos(el){
+  const pts = [...S.acad.cargos];
+  const usados = p => S.usuarios.filter(u => ehMilitar(u) && cargoExibido(u)===p && u.status==="ativo").length;
   const desenhar = () => {
     el.innerHTML = `
       <div class="card" style="max-width:720px">
-        <h3 style="margin-bottom:4px">Patentes da militar</h3>
-        <p class="muted" style="font-size:12px;margin-bottom:12px">Da menor para a maior. Elas aparecem no cadastro dos militares e definem quem vê cada conteúdo ou prova da Academia.</p>
+        <h3 style="margin-bottom:4px">Cargos da militar</h3>
+        <p class="muted" style="font-size:12px;margin-bottom:12px">Do menor para o maior. São cargos de consulta: quem tem um deles só acessa a Academia (conteúdos de estudo e solicitação de provas). Aparecem no cadastro, na aprovação de contas e definem quem vê cada conteúdo.</p>
         <div id="ptList">${pts.map((pt,i)=>`<div class="pt-row" data-i="${i}">
           <div class="q-n">${i+1}</div>
           <input class="input pt-in" value="${esc(pt)}" maxlength="40">
-          <span class="muted" style="font-size:11px;white-space:nowrap">${usados(pt)} militar(es)</span>
+          <span class="muted" style="font-size:11px;white-space:nowrap">${usados(pt)} ativo(s)</span>
           <div class="q-ed-btns"><button class="btn sm" data-up="${i}" ${i===0?"disabled":""}>↑</button><button class="btn sm" data-down="${i}" ${i===pts.length-1?"disabled":""}>↓</button><button class="btn sm bad" data-del="${i}">✕</button></div>
         </div>`).join("")}</div>
         <div style="display:flex;gap:8px;justify-content:space-between;margin-top:14px;flex-wrap:wrap">
-          <button class="btn sm" id="ptAdd">+ Adicionar patente</button>
-          <div style="display:flex;gap:8px"><button class="btn" id="ptPadrao">Restaurar padrão</button><button class="btn primary" id="ptSalvar">Salvar patentes</button></div>
+          <button class="btn sm" id="ptAdd">+ Adicionar cargo</button>
+          <div style="display:flex;gap:8px"><button class="btn" id="ptPadrao">Restaurar padrão</button><button class="btn primary" id="ptSalvar">Salvar cargos</button></div>
         </div>
-        <p class="muted" style="font-size:11px;margin-top:10px">Renomear uma patente não altera quem já está cadastrado com o nome antigo: ajuste essas pessoas em Usuários.</p>
+        <p class="muted" style="font-size:11px;margin-top:10px">Renomear um cargo não altera quem já está com o nome antigo: ajuste essas pessoas em Usuários.</p>
       </div>`;
     const ler = () => el.querySelectorAll(".pt-row").forEach(r => { pts[+r.dataset.i] = r.querySelector(".pt-in").value.trim(); });
     $("#ptAdd").onclick = () => { ler(); pts.push(""); desenhar(); el.querySelector(".pt-row:last-child .pt-in")?.focus(); };
     el.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { ler(); pts.splice(+b.dataset.del,1); desenhar(); });
     el.querySelectorAll("[data-up]").forEach(b => b.onclick = () => { ler(); const i=+b.dataset.up; [pts[i-1],pts[i]]=[pts[i],pts[i-1]]; desenhar(); });
     el.querySelectorAll("[data-down]").forEach(b => b.onclick = () => { ler(); const i=+b.dataset.down; [pts[i+1],pts[i]]=[pts[i],pts[i+1]]; desenhar(); });
-    $("#ptPadrao").onclick = () => { pts.splice(0, pts.length, ...PATENTES_PADRAO); desenhar(); };
+    $("#ptPadrao").onclick = () => { pts.splice(0, pts.length, ...CARGOS_MIL_PADRAO); desenhar(); };
     $("#ptSalvar").onclick = async () => {
       ler();
       const limpas = [...new Set(pts.map(p=>p.trim()).filter(Boolean))];
-      if(!limpas.length){ toast("Cadastre pelo menos uma patente.", true); return; }
+      if(!limpas.length){ toast("Cadastre pelo menos um cargo.", true); return; }
+      const conflito = limpas.find(p => rankOf(p) > 0);
+      if(conflito){ toast(`"${conflito}" é um cargo da GIP; use outro nome.`, true); return; }
       try{
-        await setDoc(doc(db,"config","academia"), { patentes:limpas, atualizadoPor:S.perfil.nome, atualizadoEm:serverTimestamp() });
-        S.acad.patentes = limpas;
-        await log("Patentes da militar atualizadas", null, limpas.join(", "));
-        toast("Patentes salvas.");
+        await setDoc(doc(db,"config","academia"), { cargos:limpas, atualizadoPor:S.perfil.nome, atualizadoEm:serverTimestamp() });
+        S.acad.cargos = limpas;
+        await log("Cargos da militar atualizados", null, limpas.join(", "));
+        toast("Cargos salvos.");
       }catch(e){ toast(errMsg(e), true); }
     };
   };
@@ -913,7 +1597,7 @@ function acadRenderPatentes(el){
 
 /* ---------- Quadro de Efetivo ---------- */
 function badgeUnidade(u){
-  if(u.cargo==="Militar" || u.tipo==="militar") return `<span class="badge un-mil">🎖️ Militar</span>`;
+  if(ehMilitar(u)) return `<span class="badge un-mil">🎖️ Militar</span>`;
   if(!ehExcecao(u)) return `<span class="badge un-gip">GIP</span>`;
   const a = u.autorizacao;
   const tip = a ? `Exceção autorizada por ${a.por||"—"}${a.obs?" · "+a.obs:""}` : "Exceção autorizada";
@@ -921,7 +1605,7 @@ function badgeUnidade(u){
 }
 S.efetivo = { filtro:"todas", busca:"" };
 function renderEfetivo(c){
-  const ativos = S.usuarios.filter(u => u.status==="ativo" && rankOf(u.cargo) >= 1);
+  const ativos = S.usuarios.filter(u => u.status==="ativo" && rankOf(u.cargo) >= 1 && !ehMilitar(u));
   const outras = [...new Set(ativos.map(unidadeDe).filter(x => !UNIDADES.includes(x)))].sort();
   const filtros = [["todas","Todas"], ...UNIDADES.map(x=>[x,x]), ...(outras.length?[["outras","Outras"]]:[])];
   const f = S.efetivo.filtro, b = S.efetivo.busca.toLowerCase();
@@ -1009,7 +1693,7 @@ function renderUsuarios(c){
           <td><div style="display:flex;align-items:center;gap:10px"><div class="avatar" style="width:30px;height:30px;font-size:12px">${esc(iniciais(u.nome))}</div><b>${esc(u.nome)}</b></div></td>
           <td><span class="mono">${esc(u.passaporte)}</span></td>
           <td>${badgeUnidade(u)}</td>
-          <td>${u.cargo?`<span class="badge cargo">${esc(u.cargo==="Militar" ? "Militar · "+(u.patente||"—") : u.cargo)}</span>`:`<span class="badge ${esc(u.status)}">${esc(u.status)}</span>`}${u.status==="resetado"?` <span class="badge desativado">resetado</span>`:""}${anterior(u)?` <span class="muted" style="font-size:12px">· antes: ${esc(anterior(u))}</span>`:""}</td>
+          <td>${u.cargo?`<span class="badge cargo">${esc(cargoExibido(u))}</span>`:`<span class="badge ${esc(u.status)}">${esc(u.status)}</span>`}${u.status==="resetado"?` <span class="badge desativado">resetado</span>`:""}${anterior(u)?` <span class="muted" style="font-size:12px">· antes: ${esc(anterior(u))}</span>`:""}</td>
           <td class="muted">${fmtData(S.tabUsuarios==="pendente"?u.criadoEm:(u.atualizadoEm||u.aprovadoEm||u.criadoEm))}</td>
           <td><div class="actions">${acoes(u)}</div></td></tr>`).join("")}
       </tbody></table>` : `<div class="empty">Nenhum usuário nesta lista.</div>`}
@@ -1040,7 +1724,8 @@ function acaoUsuario(acao, u){
     const ant = anterior(u);
     const atual = acao==="aprovar" ? (ant && opcoes.includes(ant) ? ant : "Recrutador") : (u.cargo && opcoes.includes(u.cargo) ? u.cargo : opcoes[opcoes.length-1]);
     const unAtual = unidadeDe(u), unOutra = !UNIDADES.includes(unAtual);
-    let tipoSel = (u.cargo==="Militar" || (u.tipo==="militar" && !u.cargo)) ? "militar" : "equipe";
+    let tipoSel = ehMilitar(u) ? "militar" : "equipe";
+    const cargoMilAtual = cargoExibido(u) && !rankOf(u.cargo) ? cargoExibido(u) : (u.patente || "");
     const m = modal(`
       <h3>${titulo}</h3>
       <p class="muted" style="margin-bottom:14px">${esc(u.nome)} · ID ${esc(u.passaporte)}${ant?` · cargo anterior: <b>${esc(ant)}</b>`:""}${u.tipo==="militar"&&u.patente&&acao==="aprovar"?` · pediu acesso como <b>militar (${esc(u.patente)})</b>`:""}</p>
@@ -1050,8 +1735,8 @@ function acaoUsuario(acao, u){
           <button data-t="militar" style="flex:1">🎖️ Militar (só Academia)</button>
         </div></div>
       <div id="milBox" class="hidden">
-        <div class="field"><label>Patente</label><select class="input" id="selPat">${S.acad.patentes.map(pt=>`<option ${pt===u.patente?"selected":""}>${esc(pt)}</option>`).join("")}${u.patente && !S.acad.patentes.includes(u.patente)?`<option selected>${esc(u.patente)}</option>`:""}</select></div>
-        <div class="msg info" style="font-size:12px">O militar só acessa a Academia e vê os conteúdos e provas liberados para a patente dele.</div>
+        <div class="field"><label>Cargo da militar</label><select class="input" id="selPat">${S.acad.cargos.map(pt=>`<option ${pt===cargoMilAtual?"selected":""}>${esc(pt)}</option>`).join("")}${cargoMilAtual && !S.acad.cargos.includes(cargoMilAtual)?`<option selected>${esc(cargoMilAtual)}</option>`:""}</select></div>
+        <div class="msg info" style="font-size:12px">Cargo de consulta: só acessa a Academia, com os conteúdos de estudo liberados para o cargo e a solicitação de provas.</div>
       </div>
       <div id="eqBox">
       <div class="row2">
@@ -1086,10 +1771,10 @@ function acaoUsuario(acao, u){
     $("#cancel",m).onclick = () => m.remove();
     $("#conf",m).onclick = async () => {
       const militarSel = tipoSel==="militar";
-      const cargo = militarSel ? "Militar" : $("#selCargo",m).value, unidade = militarSel ? unidadeDe(u) : lerUn();
       const patente = militarSel ? $("#selPat",m).value : null;
+      const cargo = militarSel ? patente : $("#selCargo",m).value, unidade = militarSel ? unidadeDe(u) : lerUn();
       if(!militarSel && unidade.length < 2){ toast("Informe a guarnição.", true); return; }
-      if(militarSel && !patente){ toast("Escolha a patente.", true); return; }
+      if(militarSel && !patente){ toast("Escolha o cargo.", true); return; }
       $("#conf",m).disabled = true;
       try{
         const exc = !militarSel && unidade !== "GIP";
@@ -1098,7 +1783,7 @@ function acaoUsuario(acao, u){
         if(!militarSel) dados.unidade = unidade;
         if(acao==="aprovar"){ dados.aprovadoPor = S.perfil.nome; dados.aprovadoEm = serverTimestamp(); }
         await updateDoc(ref, dados);
-        const det = (acao==="cargo" ? `${u.cargo||"—"} → ${cargo}` : `Cargo: ${cargo}`) + (militarSel ? ` · patente ${patente}` : ` · ${unidade}${exc?" (exceção autorizada)":""}`);
+        const det = (acao==="cargo" ? `${u.cargo||"—"} → ${cargo}` : `Cargo: ${cargo}`) + (militarSel ? ` · militar` : ` · ${unidade}${exc?" (exceção autorizada)":""}`);
         await log({aprovar:"Cadastro aprovado", cargo:"Cargo alterado", reativar:"Acesso reativado"}[acao], u, det);
         toast(`${u.nome}: ${acao==="cargo" ? "cargo alterado para "+cargo : "acesso liberado como "+cargo}.`);
         m.remove();

@@ -23,14 +23,21 @@ service cloud.firestore {
     }
     function meuRank() { return rank(eu().cargo); }
     // Equipe = membros da GIP (e exceções autorizadas). Militares (cargo 'Militar') só acessam a Academia.
-    function equipe() { return ativo() && meuRank() >= 1; }
-    function militar() { return ativo() && eu().cargo == 'Militar'; }
+    function ehMil(u) { return u.get('tipo', 'equipe') == 'militar'; }
+    function equipe() { return ativo() && meuRank() >= 1 && !ehMil(eu()); }
+    function militar() { return ativo() && ehMil(eu()); }
+    function prof() { return equipe() && meuRank() >= 3; }
     // Maior cargo que cada um pode atribuir: Comando → todos, Sub Comando → até Supervisor,
     // Supervisor → até Instrutor. Os demais não gerenciam usuários.
     function maxAtribuir() {
       return meuRank() == 7 ? 7 : (meuRank() == 6 ? 5 : (meuRank() == 5 ? 3 : 0));
     }
-    function cargoValido(c) { return c == null || rank(c) > 0 || c == 'Militar'; }
+    // Cargos da GIP para a equipe; cargos da militar (só consulta à Academia) para contas militares
+    function cargoValido(d) {
+      return d.cargo == null
+        || (!ehMil(d) && rank(d.cargo) > 0)
+        || (ehMil(d) && d.cargo is string && d.cargo.size() > 0 && d.cargo.size() <= 40 && rank(d.cargo) == 0);
+    }
     function statusValido(s) { return s in ['pendente', 'ativo', 'recusado', 'desativado', 'resetado']; }
     // Login por ID: o e-mail interno da conta é <ID>.<versão>@sistema-gip.local
     function emailDoId(pid, v) { return pid + '.' + string(v) + '@sistema-gip.local'; }
@@ -72,11 +79,9 @@ service cloud.firestore {
         && maxAtribuir() > 0
         && rank(resource.data.cargo) <= maxAtribuir()
         && rank(request.resource.data.cargo) <= maxAtribuir()
-        && cargoValido(request.resource.data.cargo)
+        && cargoValido(request.resource.data)
         && statusValido(request.resource.data.status)
         && (request.resource.data.status != 'ativo' || request.resource.data.cargo != null)
-        // Militar precisa de patente
-        && (request.resource.data.cargo != 'Militar' || (request.resource.data.patente is string && request.resource.data.patente.size() > 0))
         // Exceções (CORE, COT, outras guarnições): no máximo Instrutor
         && (request.resource.data.get('unidade', 'GIP') == 'GIP' || rank(request.resource.data.cargo) <= 3)
         && (request.resource.data.get('unidade', 'GIP') is string && request.resource.data.get('unidade', 'GIP').size() <= 30)
@@ -160,19 +165,121 @@ service cloud.firestore {
     // ---------- Academia: cursos (conteúdos e provas em HTML) ----------
     // visivelPara: [] = oculto · ['todos'] = todas as patentes · lista de patentes
     function podeVerCurso(c) {
-      return equipe() || (militar() && ('todos' in c.visivelPara || eu().patente in c.visivelPara));
+      return equipe() || (militar() && ('todos' in c.visivelPara || eu().cargo in c.visivelPara));
     }
     match /cursos/{id} {
       allow read: if podeVerCurso(resource.data);
       allow create, update: if equipe() && meuRank() >= 4
         && request.resource.data.titulo is string && request.resource.data.titulo.size() > 1
         && request.resource.data.tipo in ['conteudo', 'prova']
-        && request.resource.data.visivelPara is list;
+        && request.resource.data.visivelPara is list
+        && (request.resource.data.get('url', null) == null || (request.resource.data.url is string && request.resource.data.url.matches('^https://.+')));
       allow delete: if equipe() && meuRank() >= 4;
 
       match /partes/{n} {
         allow read: if podeVerCurso(get(/databases/$(database)/documents/cursos/$(id)).data);
         allow write: if equipe() && meuRank() >= 4;
+      }
+    }
+
+
+    // ---------- Academia: provas e banco de questões ----------
+    match /provas/{pid} {
+      allow read: if ativo();
+      allow create, update: if equipe() && meuRank() >= 4
+        && request.resource.data.titulo is string && request.resource.data.titulo.size() > 2
+        && request.resource.data.nQuestoes is int && request.resource.data.nQuestoes >= 5 && request.resource.data.nQuestoes <= 30
+        && request.resource.data.notaMinima is int && request.resource.data.notaMinima >= 1 && request.resource.data.notaMinima <= 100
+        && request.resource.data.duracaoMin is int && request.resource.data.duracaoMin >= 5 && request.resource.data.duracaoMin <= 180
+        && request.resource.data.janelaMin is int && request.resource.data.janelaMin >= 5 && request.resource.data.janelaMin <= 180;
+      allow delete: if equipe() && meuRank() >= 6;
+      // Banco: só a equipe a partir de Instrutor (quem aprova sorteia as questões)
+      match /banco/{lote} {
+        allow read: if prof();
+        allow write: if equipe() && meuRank() >= 4;
+      }
+    }
+
+    // ---------- Academia: solicitações e aplicação de provas ----------
+    function solPath(id) { return /databases/$(database)/documents/solicitacoes/$(id); }
+    function prazo(s) { return s.iniciadoEm + duration.value(s.duracaoMin + 1, 'm'); }
+    function chk(a, r, g, i) { return i >= g.size() || a[i] == (r[i] == g[i]); }
+    function correcaoOk(id, s, n) {
+      let g = get(/databases/$(database)/documents/solicitacoes/$(id)/privado/gabarito).data.c;
+      let r = s.respostas;
+      let a = n.acertos;
+      return a is list && a.size() == g.size() && r.size() == g.size()
+        && chk(a,r,g,0) && chk(a,r,g,1) && chk(a,r,g,2) && chk(a,r,g,3) && chk(a,r,g,4) && chk(a,r,g,5)
+        && chk(a,r,g,6) && chk(a,r,g,7) && chk(a,r,g,8) && chk(a,r,g,9) && chk(a,r,g,10) && chk(a,r,g,11)
+        && chk(a,r,g,12) && chk(a,r,g,13) && chk(a,r,g,14) && chk(a,r,g,15) && chk(a,r,g,16) && chk(a,r,g,17)
+        && chk(a,r,g,18) && chk(a,r,g,19) && chk(a,r,g,20) && chk(a,r,g,21) && chk(a,r,g,22) && chk(a,r,g,23)
+        && chk(a,r,g,24) && chk(a,r,g,25) && chk(a,r,g,26) && chk(a,r,g,27) && chk(a,r,g,28) && chk(a,r,g,29)
+        && n.acertosQtd == a.removeAll([false]).size()
+        && n.aprovado == (n.acertosQtd * 100 >= s.notaMinima * s.nQuestoes);
+    }
+    match /solicitacoes/{id} {
+      allow read: if logado() && (resource.data.uid == request.auth.uid || prof());
+      allow create: if ativo()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pendente'
+        && request.resource.data.keys().hasOnly(['uid','nome','passaporte','cargo','provaId','provaTitulo','horario','obs','status','criadoEm'])
+        && request.resource.data.horario is timestamp && request.resource.data.horario > request.time
+        && request.resource.data.provaId is string
+        && get(/databases/$(database)/documents/provas/$(request.resource.data.provaId)).data.ativa == true;
+      allow update: if logado() && (
+        // Instrutor para cima: aprova (com a prova já sorteada) ou recusa
+        (prof() && resource.data.status == 'pendente'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','horario','janelaMin','duracaoMin','notaMinima','nQuestoes','aprovadoPor','aprovadoPorUid','aprovadoEm','motivo'])
+          && request.resource.data.aprovadoPorUid == request.auth.uid
+          && (request.resource.data.status == 'recusada'
+            || (request.resource.data.status == 'aprovada'
+              && request.resource.data.horario is timestamp
+              && request.resource.data.janelaMin is int && request.resource.data.janelaMin >= 5 && request.resource.data.janelaMin <= 180
+              && request.resource.data.duracaoMin is int && request.resource.data.duracaoMin >= 5 && request.resource.data.duracaoMin <= 180
+              && request.resource.data.nQuestoes is int && request.resource.data.nQuestoes >= 1 && request.resource.data.nQuestoes <= 30
+              && request.resource.data.notaMinima is int
+              && existsAfter(/databases/$(database)/documents/solicitacoes/$(id)/privado/gabarito)
+              && getAfter(/databases/$(database)/documents/solicitacoes/$(id)/privado/gabarito).data.c.size() == request.resource.data.nQuestoes)))
+        ||
+        // Dono: cancela antes de começar
+        (resource.data.uid == request.auth.uid && resource.data.status in ['pendente','aprovada']
+          && request.resource.data.status == 'cancelada'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','canceladoEm']))
+        ||
+        // Dono: inicia dentro da tolerância do horário marcado
+        (resource.data.uid == request.auth.uid && resource.data.status == 'aprovada'
+          && request.resource.data.status == 'em_andamento'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','iniciadoEm','respostas'])
+          && request.resource.data.iniciadoEm == request.time
+          && request.time >= resource.data.horario - duration.value(1, 'm')
+          && request.time <= resource.data.horario + duration.value(resource.data.janelaMin, 'm')
+          && request.resource.data.respostas is list && request.resource.data.respostas.size() == resource.data.nQuestoes)
+        ||
+        // Dono: salva respostas e envia, só dentro do tempo
+        (resource.data.uid == request.auth.uid && resource.data.status == 'em_andamento'
+          && request.resource.data.status in ['em_andamento','enviada']
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','respostas','enviadoEm'])
+          && request.resource.data.respostas is list && request.resource.data.respostas.size() == resource.data.nQuestoes
+          && request.time <= prazo(resource.data))
+        ||
+        // Dono: correção conferida contra o gabarito, depois do envio ou do fim do tempo
+        (resource.data.uid == request.auth.uid
+          && (resource.data.status == 'enviada' || (resource.data.status == 'em_andamento' && request.time > prazo(resource.data)))
+          && request.resource.data.status == 'corrigida'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','acertos','acertosQtd','aprovado','temasErro','temasTotal','corrigidoEm'])
+          && correcaoOk(id, resource.data, request.resource.data))
+      );
+      allow delete: if false;
+
+      // Caderno (questões sem resposta) e gabarito: fechados até a hora certa
+      match /privado/{docId} {
+        allow read: if prof()
+          || (docId == 'caderno' && get(solPath(id)).data.uid == request.auth.uid
+              && get(solPath(id)).data.status in ['em_andamento','enviada','corrigida'])
+          || (docId == 'gabarito' && get(solPath(id)).data.uid == request.auth.uid
+              && (get(solPath(id)).data.status in ['enviada','corrigida']
+                  || (get(solPath(id)).data.status == 'em_andamento' && request.time > prazo(get(solPath(id)).data))));
+        allow write: if prof();
       }
     }
 
