@@ -2805,10 +2805,43 @@ async function recSalvar(checklist){
       tx.set(novoRef, { ...dados, numero:n });
     });
     await log("Recrutamento registrado", {id:null, nome:dados.candidatoNome}, `ID ${dados.candidatoId} · nota ${fmtNota(dados.notaFinal)} · ${dados.aprovado?"aprovado":"reprovado"}`);
+    // Sai direto no canal do Discord (se o Comando configurou o webhook)
+    S.rec.envio = { id:novoRef.id, estado:"enviando" };
+    (async () => {
+      const snap = await getDoc(novoRef).catch(() => null);
+      const reg = snap?.exists() ? { id:novoRef.id, ...snap.data() } : { id:novoRef.id, ...dados, numero:0, criadoEm:Timestamp.now() };
+      const res = await recEnviarDiscord(reg);
+      S.rec.envio = { id:novoRef.id, estado: res.ok ? "ok" : res.motivo };
+      if(res.ok) toast("Relatório enviado ao canal do Discord.");
+      else if(res.motivo !== "semWebhook") toast("Não foi possível enviar ao Discord. Use o botão Enviar ao Discord ou copie o texto.", true);
+      if(S.page==="recrutamento" && S.rec.verId===novoRef.id) render();
+    })();
     S.rec.form = novoForm();
     S.rec.verId = novoRef.id; S.rec.recemCriado = novoRef.id;
     render(); return true;
   }catch(e){ toast(errMsg(e), true); const b=$("#rSalvar"); if(b){ b.disabled = false; b.textContent = "Finalizar e gerar relatório"; } return false; }
+}
+
+/* ---------- Envio automático ao canal de recrutamento do Discord ---------- */
+let _dcRec = null;
+const recDiscordCfg = (novo) => { if(novo || !_dcRec) _dcRec = getDoc(doc(db,"config","discordRec")).then(d => d.exists() ? d.data() : {}).catch(() => ({})); return _dcRec; };
+async function recEnviarDiscord(r, cfg){
+  const c = cfg || await recDiscordCfg();
+  if(!c.webhook || c.ativo === false) return { ok:false, motivo:"semWebhook" };
+  try{
+    const fd = new FormData();
+    const payload = { username:"Recrutamento GIP", avatar_url: location.origin + "/logo-gip.png", content: recTextoDiscord(r).slice(0, 1990), allowed_mentions:{ parse:[] } };
+    if(c.imagem !== false){
+      const cv = await recDesenharCard(r);
+      const blob = await new Promise(res => cv.toBlob(res, "image/png"));
+      if(blob){ fd.append("files[0]", blob, `${recNum(r.numero)}_${r.candidatoId}.png`); payload.attachments = [{ id:0, filename:`${recNum(r.numero)}_${r.candidatoId}.png` }]; }
+    }
+    fd.append("payload_json", JSON.stringify(payload));
+    const resp = await fetch(c.webhook, { method:"POST", body:fd });
+    if(!resp.ok) return { ok:false, motivo:"recusado" };
+    if(r.id) try{ await updateDoc(doc(db,"recrutamentos",r.id), { discordEnviadoEm: serverTimestamp() }); }catch(e){ console.warn("marca discord", e); }
+    return { ok:true };
+  }catch(e){ console.warn("discord recrutamento", e); return { ok:false, motivo:"rede" }; }
 }
 
 /* ---------- Relatório ---------- */
@@ -2887,6 +2920,7 @@ function recRenderRelatorio(c, r){
   const p = S.perfil, novo = S.rec.recemCriado === r.id;
   const podeExcluir = !r.excluido && (r.aplicadorUid===S.user.uid || PERMS_REC.excluirTodos(p.cargo));
   const texto = recTextoDiscord(r);
+  const envio = S.rec.envio?.id === r.id ? S.rec.envio.estado : null;
   c.innerHTML = `
     <div class="toolbar" style="justify-content:space-between">
       <button class="btn" id="voltar">← Voltar</button>
@@ -2895,7 +2929,7 @@ function recRenderRelatorio(c, r){
         ${podeExcluir?`<button class="btn bad" id="excluir">Excluir registro</button>`:""}
       </div>
     </div>
-    ${novo?`<div class="msg ok">Avaliação ${recNum(r.numero)} registrada. Copie a imagem ou o texto e cole no Discord.</div>`:""}
+    ${novo?`<div class="msg ok">Avaliação ${recNum(r.numero)} registrada.${envio==="enviando" ? " Enviando ao canal do Discord…" : envio==="ok" ? " ✅ Relatório enviado ao canal do Discord." : envio==="semWebhook" ? " O canal do Discord ainda não foi configurado: copie a imagem ou o texto e cole no Discord." : ""}</div>`:""}
     ${r.excluido?`<div class="msg err">Registro excluído por ${esc(r.excluidoPor||"—")} em ${fmtData(r.excluidoEm)}${r.motivoExclusao?` · Motivo: ${esc(r.motivoExclusao)}`:""}.</div>`:""}
     <div class="rel-grid">
       <div class="card">
@@ -2907,7 +2941,11 @@ function recRenderRelatorio(c, r){
         </div>
       </div>
       <div class="card">
-        <h3 style="margin-bottom:10px">Texto para o Discord</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <h3 style="margin:0">Texto para o Discord</h3>
+          ${r.excluido ? "" : `<span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${r.discordEnviadoEm || envio==="ok" ? `<span class="badge ok">✓ Enviado ao canal${r.discordEnviadoEm?` · ${fmtData(r.discordEnviadoEm)}`:""}</span>` : ""}
+            <button class="btn sm ${r.discordEnviadoEm||envio==="ok"?"":"primary"}" id="envDiscord" ${envio==="enviando"?"disabled":""}>${envio==="enviando" ? "Enviando…" : r.discordEnviadoEm||envio==="ok" ? "↻ Reenviar ao Discord" : "📤 Enviar ao Discord"}</button></span>`}
+        </div>
         <pre class="code" id="txtDiscord" style="white-space:pre-wrap">${esc(texto)}</pre>
         <button class="btn primary" id="copiarTxt" style="margin-top:12px">📋 Copiar texto</button>
         ${r.erros?.length?`<h3 style="margin:20px 0 8px">Questões que errou (${r.erros.length})</h3>
@@ -2923,6 +2961,16 @@ function recRenderRelatorio(c, r){
   if(novo) $("#nova").onclick = () => { S.rec.verId = null; S.rec.recemCriado = null; S.rec.tab="nova"; render(); };
   $("#copiarTxt").onclick = async () => { try{ await navigator.clipboard.writeText(texto); toast("Texto copiado. Cole no Discord com Ctrl+V."); }catch(e){ toast("Não foi possível copiar. Selecione o texto manualmente.", true); } };
   if(podeExcluir) $("#excluir").onclick = () => recExcluir(r);
+  if($("#envDiscord")) $("#envDiscord").onclick = async () => {
+    const cfg = await recDiscordCfg(true);
+    if(!cfg.webhook){ toast(PERMS_REC.editarQuestoes(S.perfil.cargo) ? "Configure o canal em Recrutamento → Configuração." : "O canal do Discord ainda não foi configurado pelo Comando.", true); return; }
+    if((r.discordEnviadoEm || envio==="ok") && !confirm("Este relatório já foi enviado. Enviar de novo ao canal?")) return;
+    S.rec.envio = { id:r.id, estado:"enviando" }; render();
+    const res = await recEnviarDiscord(r, cfg);
+    S.rec.envio = { id:r.id, estado: res.ok ? "ok" : res.motivo };
+    toast(res.ok ? "Relatório enviado ao canal do Discord." : "O Discord recusou o envio. Confira o webhook em Recrutamento → Configuração.", !res.ok);
+    render();
+  };
   recDesenharCard(r).then(cv => {
     const w = $("#cardWrap"); if(!w) return;
     const img = document.createElement("img"); img.src = cv.toDataURL("image/png"); img.alt = "Cartão de resultado";
@@ -3045,11 +3093,37 @@ function recRenderEstatisticas(el){
 }
 
 /* ---------- Editor de questões ---------- */
+function recDiscordLigar(el){
+  if(!$("#dcRecCard",el)) return;
+  recDiscordCfg().then(c => { const u = $("#dcrUrl",el); if(!u) return; u.value = c.webhook||""; u.placeholder = "https://discord.com/api/webhooks/…"; $("#dcrImg",el).checked = c.imagem !== false; });
+  const ler = () => ({ webhook:$("#dcrUrl",el).value.trim(), imagem:$("#dcrImg",el).checked });
+  $("#dcrSalvar",el).onclick = async () => {
+    const d = ler(); if(d.webhook && !DISCORD_RE.test(d.webhook)){ toast("URL de webhook do Discord inválida.", true); return; }
+    try{ await setDoc(doc(db,"config","discordRec"), { ...d, atualizadoPor:S.perfil.nome, atualizadoEm:serverTimestamp() }); recDiscordCfg(true);
+      await log("Canal de recrutamento no Discord configurado", null, d.webhook ? "Webhook ativo" : "Sem webhook"); toast(d.webhook ? "Canal salvo. As próximas avaliações saem direto no Discord." : "Envio automático desligado."); }
+    catch(e){ toast(errMsg(e), true); }
+  };
+  $("#dcrTeste",el).onclick = async () => {
+    const d = ler(); if(!DISCORD_RE.test(d.webhook)){ toast("Cole a URL do webhook primeiro.", true); return; }
+    const exemplo = { numero:0, candidatoNome:"Exemplo de Candidato", candidatoId:"12345", candidatoSexo:"M", modo:"direto", notaBase:80, bonus:0, notaFinal:80, notaMinima:recCfg().notaMinima, aprovado:true,
+      observacao:"Mensagem de teste do Sistema GIP. Pode apagar.", aplicadorNome:S.perfil.nome, aplicadorUnidade:"GIP", criadoEm:Timestamp.now() };
+    const res = await recEnviarDiscord(exemplo, d);
+    toast(res.ok ? "Teste enviado. Confira o canal no Discord." : "O Discord recusou. Confira a URL do webhook.", !res.ok);
+  };
+}
 function recRenderQuestoes(el){
-  const cfg = recCfg();
+  const cfg = recCfg(); recDiscordCfg(true);
   const qs = cfg.questoes.map(q=>({...q}));
   const desenhar = () => {
     el.innerHTML = `
+      <div class="card" style="margin-bottom:16px" id="dcRecCard">
+        <h3 style="margin-bottom:4px">📣 Canal de recrutamento no Discord</h3>
+        <p class="muted" style="font-size:13px;margin-bottom:10px">Cada avaliação finalizada sai sozinha nesse canal, com o texto e o cartão de resultado. No Discord: Editar canal → Integrações → Webhooks → Novo webhook → Copiar URL.</p>
+        <div class="field"><label>URL do webhook do canal</label><input class="input" id="dcrUrl" placeholder="Carregando…" autocomplete="off"></div>
+        <label class="check"><input type="checkbox" id="dcrImg" checked> <span>Enviar também a imagem do cartão de resultado</span></label>
+        <div class="muted" style="font-size:11px;margin-top:6px">Recrutadores e acima conseguem ler esta URL, porque o envio sai do sistema de quem aplicou a avaliação. Se alguém abusar, apague o webhook no Discord e cadastre um novo.</div>
+        <div class="actions" style="justify-content:flex-start;margin-top:12px"><button class="btn sm primary" id="dcrSalvar">Salvar</button><button class="btn sm" id="dcrTeste">Enviar teste</button></div>
+      </div>
       <div class="card" style="margin-bottom:16px">
         <h3 style="margin-bottom:12px">Configuração da prova</h3>
         <div class="row2" style="max-width:480px">
@@ -3100,6 +3174,7 @@ function recRenderQuestoes(el){
         toast("Configuração salva."); S.rec.form.resp = {};
       }catch(e){ toast(errMsg(e), true); }
     };
+    recDiscordLigar(el);
   };
   desenhar();
 }

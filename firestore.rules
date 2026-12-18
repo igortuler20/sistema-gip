@@ -149,10 +149,15 @@ service cloud.firestore {
         && (request.resource.data.modo == 'guiado' || request.resource.data.observacao.size() >= 3)
         && request.resource.data.numero == getAfter(/databases/$(database)/documents/meta/contadores).data.recrutamento;
       // Só a exclusão lógica: quem aplicou ou Supervisor para cima
-      allow update: if ativo()
-        && (resource.data.aplicadorUid == request.auth.uid || meuRank() >= 5)
-        && resource.data.excluido == false && request.resource.data.excluido == true
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['excluido','excluidoPor','excluidoEm','motivoExclusao']);
+      allow update: if ativo() && (
+        ((resource.data.aplicadorUid == request.auth.uid || meuRank() >= 5)
+          && resource.data.excluido == false && request.resource.data.excluido == true
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['excluido','excluidoPor','excluidoEm','motivoExclusao']))
+        ||
+        // Marca que o relatório foi enviado ao canal do Discord
+        (equipe() && meuRank() >= 1
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['discordEnviadoEm'])
+          && request.resource.data.discordEnviadoEm == request.time));
       allow delete: if false;
     }
 
@@ -350,6 +355,13 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['vistos','simulados','nome','passaporte','atualizadoEm'])
         && request.resource.data.get('vistos', {}) is map && request.resource.data.get('simulados', {}) is map;
       allow delete: if false;
+    }
+
+    // ---------- Canal de recrutamento no Discord (webhook) ----------
+    // Recrutadores leem porque o envio sai do sistema de quem aplicou a avaliação
+    match /config/discordRec {
+      allow read: if equipe() && meuRank() >= 1;
+      allow write: if equipe() && meuRank() >= 6;
     }
 
     // ---------- Avisos no Discord (webhook) ----------

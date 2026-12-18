@@ -10,7 +10,8 @@ let src = readFileSync(new URL("../firestore.rules", import.meta.url), "utf8");
 src = src.replace("    // Qualquer outra coleção fica bloqueada", "    match /teste_trilha/{x} { allow create: if trilhaOk(request.resource.data.provaId); }\n    // Qualquer outra coleção fica bloqueada");
 const D = p => `/databases/(default)/documents/${p}`;
 const U = { mil:{nome:"Joao",passaporte:"10",status:"ativo",cargo:"Soldado",tipo:"militar"}, mil2:{nome:"Ana",passaporte:"11",status:"ativo",cargo:"Soldado",tipo:"militar"},
-  inst:{nome:"Instrutor",passaporte:"20",status:"ativo",cargo:"Instrutor",tipo:"equipe"}, sub:{nome:"Sub",passaporte:"30",status:"ativo",cargo:"Sub Comando",tipo:"equipe"} };
+  inst:{nome:"Instrutor",passaporte:"20",status:"ativo",cargo:"Instrutor",tipo:"equipe"}, sub:{nome:"Sub",passaporte:"30",status:"ativo",cargo:"Sub Comando",tipo:"equipe"},
+  rec:{nome:"Recrutador",passaporte:"40",status:"ativo",cargo:"Recrutador",tipo:"equipe"} };
 const usuarios = Object.entries(U).flatMap(([id, d]) => [
   { function:"get", args:[{ exactValue: D(`users/${id}`) }], result:{ value:{ data:d } } },
   { function:"exists", args:[{ exactValue: D(`users/${id}`) }], result:{ value:true } } ]);
@@ -25,6 +26,7 @@ const sid = "AbCdEfGhIjKlMnOpQrSt", cod = "GIP-ABCD-EFGH-IJKL";
 const sol = { uid:"mil", nome:"Joao", passaporte:"10", provaTitulo:"Prova CFO", status:"corrigida", aprovado:true, acertosQtd:2, nQuestoes:2 };
 const cert = o => ({ solicitacaoId:sid, nome:"Joao", passaporte:"10", cargo:"Soldado", provaTitulo:"Prova CFO", sigla:"CFO", nota:100, acertosQtd:2, nQuestoes:2, aprovadoPor:"Instrutor", ...o });
 const solMock = mock("getAfter", `solicitacoes/${sid}`, { data:sol });
+const recr = { aplicadorUid:"rec", candidatoNome:"Fulano", candidatoId:"10", notaFinal:40, aprovado:false, excluido:false, numero:1 };
 const pend = { uid:"mil", nome:"Joao", passaporte:"10", provaId:"livre", provaTitulo:"Prova Livre", status:"pendente" };
 
 const casos = [
@@ -52,6 +54,12 @@ const casos = [
   caso("discord: militar NÃO lê o webhook", "DENY", "mil", "get", "config/discord", { atual:{ webhook:"x" } }),
   caso("discord: instrutor NÃO altera o webhook", "DENY", "inst", "create", "config/discord", { novo:{ webhook:"x" } }),
   caso("discord: Sub Comando altera o webhook", "ALLOW", "sub", "create", "config/discord", { novo:{ webhook:"x" } }),
+  caso("recrutamento: recrutador lê o webhook do canal", "ALLOW", "rec", "get", "config/discordRec", { atual:{ webhook:"x" } }),
+  caso("recrutamento: militar NÃO lê o webhook do canal", "DENY", "mil", "get", "config/discordRec", { atual:{ webhook:"x" } }),
+  caso("recrutamento: instrutor NÃO altera o webhook do canal", "DENY", "inst", "create", "config/discordRec", { novo:{ webhook:"x" } }),
+  caso("recrutamento: Sub Comando altera o webhook do canal", "ALLOW", "sub", "create", "config/discordRec", { novo:{ webhook:"x", imagem:true } }),
+  caso("recrutamento: NÃO altera a nota junto com a marca de envio", "DENY", "rec", "update", "recrutamentos/r1", { novo:{ ...recr, notaFinal:100 }, atual:recr }),
+  caso("recrutamento: militar NÃO mexe no registro", "DENY", "mil", "update", "recrutamentos/r1", { novo:{ ...recr, discordEnviadoEm:"x" }, atual:recr }),
 ];
 const r = await fetch("https://firebaserules.googleapis.com/v1/projects/sistema-gip:test", { method:"POST",
   headers:{ Authorization:`Bearer ${token}`, "Content-Type":"application/json", "x-goog-user-project":"sistema-gip" },
