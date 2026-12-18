@@ -195,6 +195,13 @@ tr:hover td{background:rgba(255,255,255,.015)}
 .ac-ico{font-size:28px;line-height:1}
 .ac-tit{font-size:18px;text-transform:none;line-height:1.2}
 .ac-desc{color:var(--soft);font-size:13px}
+.ac-thumb{position:relative;aspect-ratio:16/9;margin:-4px -4px 6px;border-radius:10px;overflow:hidden;background:#05080f center/cover no-repeat;border:1px solid var(--line);cursor:pointer}
+.ac-thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.55))}
+.ac-thumb .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:rgba(0,102,255,.88);display:grid;place-items:center;color:#fff;font-size:22px;z-index:1;box-shadow:0 8px 24px rgba(0,0,0,.45);transition:transform .15s}
+.ac-thumb:hover .play{transform:translate(-50%,-50%) scale(1.08)}
+.ac-thumb .dur{position:absolute;right:8px;bottom:8px;z-index:1;background:rgba(0,0,0,.78);color:#fff;font-size:12px;font-weight:700;padding:2px 7px;border-radius:6px}
+.ac-obs{font-size:12.5px;color:var(--soft);margin:2px 0 0;padding-left:18px}.ac-obs li{margin:2px 0}
+.thumb-prev{width:220px;aspect-ratio:16/9;border-radius:8px;background:#05080f center/cover no-repeat;border:1px solid var(--line);margin-top:6px}
 .ac-pats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:8px;padding:10px;background:var(--bg2);border:1px solid var(--line);border-radius:10px}
 .pt-row{display:grid;grid-template-columns:30px 1fr auto auto;gap:8px;align-items:center;margin-bottom:6px}
 .viewer{position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;flex-direction:column}
@@ -204,6 +211,15 @@ tr:hover td{background:rgba(255,255,255,.015)}
 .viewer-body.midia{display:flex;align-items:center;justify-content:center;background:#000;padding:12px;overflow:hidden}
 .player169{position:relative;aspect-ratio:16/9;width:min(100%, calc((100vh - 90px) * 16 / 9));max-height:100%;background:#000;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px #15294d,0 20px 60px -20px rgba(0,102,255,.35)}
 .viewer:fullscreen .viewer-body.midia{padding:0}.viewer:fullscreen .player169{width:min(100%, calc((100vh - 52px) * 16 / 9));border-radius:0;box-shadow:none}
+.viewer-body.midia.comobs{gap:16px;align-items:stretch}
+.viewer-body.midia.comobs .player169{align-self:center;width:min(calc(100% - 356px), calc((100vh - 90px) * 16 / 9))}
+.obs-painel{width:340px;flex:none;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:16px;overflow:auto;color:var(--ice,#e8eefc)}
+.obs-painel h4{font-family:Rajdhani;font-size:17px;letter-spacing:.5px;text-transform:uppercase;color:#7fb2ff;margin:0 0 10px}
+.obs-painel ul{margin:0;padding-left:18px;display:grid;gap:8px;font-size:14px;line-height:1.4}
+.obs-painel .meta{font-size:12px;margin-bottom:12px}
+.viewer-body.midia.semobs .obs-painel{display:none}.viewer-body.midia.semobs .player169{width:min(100%, calc((100vh - 90px) * 16 / 9))}
+.viewer:fullscreen .obs-painel{display:none}.viewer:fullscreen .viewer-body.midia.comobs .player169{width:min(100%, calc((100vh - 52px) * 16 / 9))}
+@media (max-width:900px){.viewer-body.midia.comobs{flex-direction:column;overflow:auto;justify-content:flex-start}.viewer-body.midia.comobs .player169{width:100%;flex:none}.obs-painel{width:auto;flex:none}}
 .player169 iframe,.player169 video{position:absolute!important;inset:0;width:100%!important;height:100%!important;border:0;background:#000}
 .viewer-video{object-fit:contain;outline:none}
 .viewer-audio{text-align:center;display:grid;gap:12px;justify-items:center;padding:24px;max-width:560px;width:100%}.viewer-audio img{width:150px}.viewer-audio audio{width:100%}
@@ -859,10 +875,12 @@ function acadRenderConteudos(body){
   }
   body.innerHTML = usoTxt + `<div class="ac-grid">${lista.map(x => `
     <div class="card ac-card ${x.publicado?"":"oculto"}">
+      ${thumbDe(x) && ["video","embed"].includes(tipoConteudo(x)) ? `<div class="ac-thumb" data-abrir="${esc(x.id)}" style="background-image:url('${esc(thumbDe(x))}')"><span class="play">▶</span>${x.duracao?`<span class="dur">${esc(x.duracao)}</span>`:""}</div>` : ""}
       <div class="ac-top"><span class="ac-ico">${ICO_CONT[tipoConteudo(x)]}</span>
         <div style="min-width:0"><h3 class="ac-tit">${esc(x.titulo)}</h3>
-        <div class="muted" style="font-size:12px">${NOME_CONT[tipoConteudo(x)]}${x.tamanho ? " · "+fmtTam(x.tamanho) : ""}</div></div></div>
+        <div class="muted" style="font-size:12px">${NOME_CONT[tipoConteudo(x)]}${x.duracao ? " · "+esc(x.duracao) : ""}${x.tamanho ? " · "+fmtTam(x.tamanho) : ""}</div></div></div>
       ${x.descricao ? `<p class="ac-desc">${esc(x.descricao)}</p>` : ""}
+      ${obsLista(x).length ? `<ul class="ac-obs">${obsLista(x).slice(0,3).map(o=>`<li>${esc(o)}</li>`).join("")}${obsLista(x).length>3?`<li class="muted" style="list-style:none;margin-left:-18px">+ ${obsLista(x).length-3} observações no player</li>`:""}</ul>` : ""}
       ${gerir ? `<div class="muted" style="font-size:12px;margin-top:auto">👁️ ${esc(visTexto(x))}</div>
         <div class="muted" style="font-size:11px">Por ${esc(x.atualizadoPor||x.criadoPor||"—")} · ${fmtData(x.atualizadoEm||x.criadoEm)}</div>` : ""}
       <div class="actions" style="justify-content:flex-start;margin-top:10px">
@@ -880,7 +898,41 @@ const fmtTam = b => b > 1048576 ? (b/1048576).toFixed(1).replace(".",",")+" MB" 
 /* ---------- Visualizador de conteúdo (isolado do sistema) ---------- */
 const MIDIA_MAX = 100 * 1024 * 1024;   // 100 MB por vídeo/áudio
 const MIDIA_PARTE = 900 * 1024;        // bytes por documento (abaixo de 1 MiB)
-const tipoConteudo = x => x.midia ? x.midia : (x.url ? (embedUrl(x.url) ? "embed" : "link") : "html");
+const ehMp4 = u => /^https:\/\/\S+\.(mp4|webm|m4v)(\?\S*)?$/i.test(String(u||""));
+const tipoConteudo = x => x.midia ? x.midia : (x.url ? (ehMp4(x.url) ? "video" : (embedUrl(x.url) ? "embed" : "link")) : "html");
+// miniatura: a cadastrada; ou a do YouTube
+function thumbDe(x){
+  if(x.thumb) return x.thumb;
+  const m = String(x.url||"").match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/i);
+  return m ? `https://img.youtube.com/vi/${m[1]}/hqdefault.jpg` : null;
+}
+const obsLista = x => String(x.observacoes||"").split(/\n+/).map(t=>t.replace(/^[-•*\s]+/,"").trim()).filter(Boolean);
+// tira um quadro do vídeo escolhido para virar miniatura (JPEG pequeno)
+function capturarThumb(fonte, segundos){
+  return new Promise(res => {
+    const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.preload = "auto";
+    const fim = r => { try{ v.removeAttribute("src"); v.load(); }catch(e){} res(r); };
+    const t0 = setTimeout(() => fim(null), 15000);
+    v.onloadedmetadata = () => { v.currentTime = Math.min(segundos ?? Math.max(1, v.duration*0.12), Math.max(0, v.duration - 0.2)); };
+    v.onseeked = () => { try{
+        const c = document.createElement("canvas"); c.width = 640; c.height = 360; const g = c.getContext("2d");
+        g.fillStyle = "#000"; g.fillRect(0,0,640,360);
+        const r = Math.min(640/v.videoWidth, 360/v.videoHeight), w = v.videoWidth*r, h = v.videoHeight*r;
+        g.drawImage(v, (640-w)/2, (360-h)/2, w, h);
+        clearTimeout(t0); fim({ thumb: c.toDataURL("image/jpeg", 0.8), duracao: fmtDur(v.duration) });
+      }catch(e){ clearTimeout(t0); fim(null); } };
+    v.onerror = () => { clearTimeout(t0); fim(null); };
+    v.src = typeof fonte === "string" ? fonte : URL.createObjectURL(fonte);
+  });
+}
+function imgParaThumb(arquivo){
+  return new Promise((res, rej) => { const im = new Image(); im.onload = () => {
+      const c = document.createElement("canvas"); c.width = 640; c.height = 360; const g = c.getContext("2d");
+      const r = Math.max(640/im.width, 360/im.height), w = im.width*r, h = im.height*r;
+      g.drawImage(im, (640-w)/2, (360-h)/2, w, h); URL.revokeObjectURL(im.src); res(c.toDataURL("image/jpeg", 0.82)); };
+    im.onerror = () => rej(new Error("Imagem inválida.")); im.src = URL.createObjectURL(arquivo); });
+}
+const fmtDur = s => { s = Math.round(s||0); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), z = String(s%60).padStart(2,"0"); return h ? `${h}:${String(m).padStart(2,"0")}:${z}` : `${m}:${z}`; };
 // YouTube e Google Drive tocam dentro do sistema
 function embedUrl(u){
   let m;
@@ -924,6 +976,7 @@ async function acadAbrir(x){
   ov.innerHTML = `<div class="viewer-bar">
       <button class="btn sm" id="vFechar">← Voltar</button>
       <b class="viewer-tit">${ICO_CONT[tipo]} ${esc(x.titulo)}</b>
+      ${obsLista(x).length && tipo!=="html" ? `<button class="btn sm" id="vObs">📝 Observações</button>` : ""}
       <button class="btn sm" id="vFull">⛶ Tela cheia</button>
     </div>
     <div class="viewer-body"><div class="loader"><div class="spin"></div><span id="vProg">Carregando…</span></div></div>`;
@@ -940,6 +993,15 @@ async function acadAbrir(x){
   document.addEventListener("keydown", tecla);
   $("#vFechar",ov).onclick = fechar;
   const body = $(".viewer-body",ov);
+  const obs = obsLista(x);
+  const painelObs = () => {
+    if(!obs.length) return;
+    body.classList.add("comobs");
+    const p = document.createElement("aside"); p.className = "obs-painel";
+    p.innerHTML = `<h4>📝 Observações</h4>${x.duracao||x.descricao?`<div class="muted meta">${x.duracao?`⏱ ${esc(x.duracao)}`:""}${x.duracao&&x.descricao?" · ":""}${esc(x.descricao||"")}</div>`:""}<ul>${obs.map(o=>`<li>${esc(o)}</li>`).join("")}</ul>`;
+    body.appendChild(p);
+    const bo = $("#vObs",ov); if(bo) bo.onclick = () => body.classList.toggle("semobs");
+  };
   try{
     if(tipo==="embed"){
       const fr = document.createElement("iframe");
@@ -948,7 +1010,13 @@ async function acadAbrir(x){
       fr.setAttribute("allowfullscreen", ""); fr.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
       // moldura fixa em 16:9, centralizada: o vídeo nunca fica cortado nem esticado
       const mold = document.createElement("div"); mold.className = "player169"; mold.appendChild(fr);
-      body.innerHTML = ""; body.appendChild(mold); body.classList.add("midia");
+      body.innerHTML = ""; body.appendChild(mold); body.classList.add("midia"); painelObs();
+      return;
+    }
+    if(tipo==="video" && x.url){
+      // vídeo hospedado no próprio site: toca direto, com a miniatura como capa
+      body.innerHTML = `<div class="player169"><video src="${esc(x.url)}" ${thumbDe(x)?`poster="${esc(thumbDe(x))}"`:""} controls autoplay playsinline preload="metadata" controlslist="nodownload" class="viewer-video"></video></div>`;
+      body.classList.add("midia"); painelObs();
       return;
     }
     if(tipo==="video" || tipo==="audio"){
@@ -956,9 +1024,9 @@ async function acadAbrir(x){
       if(!document.body.contains(ov)) return;
       urlObj = URL.createObjectURL(blob);
       body.innerHTML = tipo==="video"
-        ? `<div class="player169"><video src="${urlObj}" controls autoplay playsinline controlslist="nodownload" class="viewer-video"></video></div>`
+        ? `<div class="player169"><video src="${urlObj}" ${thumbDe(x)?`poster="${esc(thumbDe(x))}"`:""} controls autoplay playsinline controlslist="nodownload" class="viewer-video"></video></div>`
         : `<div class="viewer-audio"><img src="${LOGO}" alt=""><h3>${esc(x.titulo)}</h3>${x.descricao?`<p class="muted">${esc(x.descricao)}</p>`:""}<audio src="${urlObj}" controls autoplay controlslist="nodownload"></audio></div>`;
-      body.classList.add("midia");
+      body.classList.add("midia"); if(tipo==="video") painelObs();
       return;
     }
     const snap = await getDocs(query(collection(db,"cursos",x.id,"partes"), orderBy("i")));
@@ -982,7 +1050,7 @@ const espacoUsado = () => S.acad.lista.reduce((a,c) => a + (c.tamanho||0), 0);
 function acadEditar(x){
   const novo = !x;
   const st = { arquivo:null, html:null };
-  const tipoAtual = x ? tipoConteudo(x) : "html";
+  const tipoAtual = x ? (x.url && !x.midia ? (embedUrl(x.url) ? "embed" : "link") : tipoConteudo(x)) : "html";
   let fonte = tipoAtual==="video"||tipoAtual==="audio" ? "midia" : (tipoAtual==="embed"||tipoAtual==="link" ? "link" : "html");
   const temArquivo = k => !novo && ((k==="html" && tipoAtual==="html") || (k==="midia" && (tipoAtual==="video"||tipoAtual==="audio")));
   const manter = '<span class="muted" style="text-transform:none;font-weight:400">(deixe vazio para manter o atual)</span>';
@@ -997,6 +1065,14 @@ function acadEditar(x){
       </div></div>
     <div class="field"><label>Título</label><input class="input" id="eTit" maxlength="90" value="${esc(x?.titulo||"")}" placeholder="Ex.: Módulo 01 – Comunicação"></div>
     <div class="field"><label>Descrição (opcional)</label><textarea class="input" id="eDesc" rows="2" maxlength="300">${esc(x?.descricao||"")}</textarea></div>
+    <div class="field" data-box2="video"><label>Observações / pontos-chave (opcional, um por linha)</label><textarea class="input" id="eObs" rows="4" maxlength="2000" placeholder="Ex.: Quem modula é o P2&#10;Nunca feche a única rota de fuga">${esc(x?.observacoes||"")}</textarea>
+      <div class="muted" style="font-size:11px;margin-top:4px">Aparecem no card e num painel ao lado do vídeo.</div></div>
+    <div class="field" data-box2="video" style="display:grid;grid-template-columns:1fr 130px;gap:12px;align-items:start">
+      <div><label>Miniatura (opcional)</label><input class="input" type="file" id="eThumb" accept="image/*">
+        <div class="muted" style="font-size:11px;margin-top:4px">Vazio: usa um quadro do vídeo enviado ou a capa do YouTube.</div>
+        <div class="thumb-prev" id="eThumbPrev" style="${thumbDe(x||{})?`background-image:url('${esc(thumbDe(x||{}))}')`:"display:none"}"></div>
+        ${x?.thumb?`<label class="check" style="margin-top:6px"><input type="checkbox" id="eThumbRem"> <span>Remover miniatura atual</span></label>`:""}</div>
+      <div><label>Duração</label><input class="input" id="eDur" maxlength="10" value="${esc(x?.duracao||"")}" placeholder="3:45"></div></div>
     <div class="field ${fonte==="html"?"":"hidden"}" data-box="html"><label>Arquivo HTML (até 6 MB) ${temArquivo("html")?manter:""}</label>
       <input class="input" type="file" data-arq="html" accept=".html,.htm,text/html">
       <div class="muted" data-info="html" style="font-size:12px;margin-top:4px">${temArquivo("html") ? `Atual: ${fmtTam(x.tamanho||0)}` : ""}</div></div>
@@ -1005,7 +1081,7 @@ function acadEditar(x){
       <div class="muted" data-info="midia" style="font-size:12px;margin-top:4px">${temArquivo("midia") ? `Atual: ${NOME_CONT[tipoAtual]} · ${fmtTam(x.tamanho||0)}` : "Formatos: MP4 ou WEBM (vídeo); MP3, M4A, WAV ou OGG (áudio)."}</div>
       <div class="muted" style="font-size:11px;margin-top:4px">Espaço usado na Academia: <b>${fmtTam(espacoUsado())}</b> de cerca de 1 GB do plano gratuito. Vídeos grandes: prefira YouTube (não listado).</div></div>
     <div class="field ${fonte==="link"?"":"hidden"}" data-box="link"><label>Endereço (https://…)</label><input class="input" id="eUrl" maxlength="400" value="${esc(x?.url||"")}" placeholder="https://youtu.be/…">
-      <div class="muted" style="font-size:11px;margin-top:4px">Vídeos do YouTube e do Google Drive tocam dentro do sistema. Outros links abrem em nova aba.</div></div>
+      <div class="muted" style="font-size:11px;margin-top:4px">YouTube, Google Drive e links diretos de vídeo (.mp4) tocam dentro do sistema. Outros links abrem em nova aba.</div></div>
     <div class="field"><label>Quem pode ver</label>
       <label class="check" style="margin-top:4px"><input type="checkbox" id="ePub" ${(x?x.publicado:true)?"checked":""}> <span><b>Publicado</b> (desmarque para deixar oculto dos militares)</span></label>
       ${seletorCargos(new Set(x?.patentes||[]), x?x.paraTodas:true)}
@@ -1016,6 +1092,11 @@ function acadEditar(x){
   $("#eFonte",m).onclick = e => { const b=e.target.closest("[data-k]"); if(!b) return; fonte=b.dataset.k;
     $("#eFonte",m).querySelectorAll("button").forEach(z=>z.classList.toggle("active", z.dataset.k===fonte));
     m.querySelectorAll("[data-box]").forEach(z => z.classList.toggle("hidden", z.dataset.box!==fonte)); };
+  $("#eThumb",m).onchange = async e => {
+    const f = e.target.files[0]; st.thumb = null; if(!f) return;
+    try{ st.thumb = await imgParaThumb(f); const pv = $("#eThumbPrev",m); pv.style.display = ""; pv.style.backgroundImage = `url('${st.thumb}')`; }
+    catch(err){ toast(errMsg(err), true); }
+  };
   $("#eTodas",m).onchange = e => $("#ePats",m).classList.toggle("hidden", e.target.checked);
   const nomeSemExt = f => f.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").trim().slice(0,90);
   m.querySelector('[data-arq="html"]').onchange = async e => {
@@ -1030,6 +1111,9 @@ function acadEditar(x){
     if(!f) return;
     if(!/^(video|audio)\//.test(f.type)){ info.innerHTML = `<span style="color:var(--bad)">Escolha um arquivo de vídeo ou áudio.</span>`; return; }
     if(f.size > MIDIA_MAX){ info.innerHTML = `<span style="color:var(--bad)">Arquivo de ${fmtTam(f.size)}: o limite é 100 MB. Para vídeos maiores, use o YouTube (não listado).</span>`; return; }
+    if(f.type.startsWith("video")) capturarThumb(f).then(r => { if(!r || st.midia !== f) return; st.autoThumb = r.thumb;
+      if(!$("#eDur",m).value.trim()) $("#eDur",m).value = r.duracao;
+      if(!st.thumb){ const pv = $("#eThumbPrev",m); pv.style.display = ""; pv.style.backgroundImage = `url('${r.thumb}')`; } });
     st.midia = f; info.textContent = `${f.type.startsWith("audio")?"🎧 Áudio":"🎬 Vídeo"} · ${f.name} · ${fmtTam(f.size)}`;
     if(!$("#eTit",m).value.trim()) $("#eTit",m).value = nomeSemExt(f);
   };
@@ -1049,7 +1133,11 @@ function acadEditar(x){
     S.acad._editando = true;
     try{
       const ref = novo ? doc(collection(db,"cursos")) : doc(db,"cursos",x.id);
-      const dados = { titulo, descricao, tipo:"conteudo", publicado, paraTodas, patentes: paraTodas?[]:patentes, visivelPara,
+      const observacoes = $("#eObs",m).value.trim(), duracao = $("#eDur",m).value.trim();
+      let thumb = x?.thumb || null;
+      if($("#eThumbRem",m)?.checked) thumb = null;
+      if(st.thumb) thumb = st.thumb; else if(fonte==="midia" && st.midia && st.autoThumb && !x?.thumb) thumb = st.autoThumb;
+      const dados = { observacoes, duracao, thumb, titulo, descricao, tipo:"conteudo", publicado, paraTodas, patentes: paraTodas?[]:patentes, visivelPara,
         url: fonte==="link" ? url : null, atualizadoPor:S.perfil.nome, atualizadoEm:serverTimestamp() };
       if(fonte!=="midia"){ dados.midia = null; dados.mime = null; }
       if(novo){ dados.criadoPor = S.perfil.nome; dados.criadoEm = serverTimestamp(); dados.ordem = 999; }

@@ -1,4 +1,9 @@
 {
-  "hosting": { "public": "public" },
+  "hosting": {
+    "public": "public",
+    "headers": [
+      { "source": "/videos/**", "headers": [ { "key": "Cache-Control", "value": "public, max-age=2592000, immutable" } ] }
+    ]
+  },
   "firestore": { "rules": "firestore.rules" }
 }
