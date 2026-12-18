@@ -1,0 +1,65 @@
+// Testa as regras novas no motor de regras do próprio Firebase (API firebaserules:test),
+// com documentos simulados. Não precisa de emulador. Uso no Cloud Shell:
+//   node test-rules/api.test.mjs
+import { execSync } from "child_process";
+import { readFileSync } from "fs";
+const token = execSync("gcloud auth print-access-token").toString().trim();
+let src = readFileSync(new URL("../firestore.rules", import.meta.url), "utf8");
+// Rota só de teste para exercitar a função da trilha isoladamente (o create real exige timestamps,
+// que a API de testes não representa)
+src = src.replace("    // Qualquer outra coleção fica bloqueada", "    match /teste_trilha/{x} { allow create: if trilhaOk(request.resource.data.provaId); }\n    // Qualquer outra coleção fica bloqueada");
+const D = p => `/databases/(default)/documents/${p}`;
+const U = { mil:{nome:"Joao",passaporte:"10",status:"ativo",cargo:"Soldado",tipo:"militar"}, mil2:{nome:"Ana",passaporte:"11",status:"ativo",cargo:"Soldado",tipo:"militar"},
+  inst:{nome:"Instrutor",passaporte:"20",status:"ativo",cargo:"Instrutor",tipo:"equipe"}, sub:{nome:"Sub",passaporte:"30",status:"ativo",cargo:"Sub Comando",tipo:"equipe"} };
+const usuarios = Object.entries(U).flatMap(([id, d]) => [
+  { function:"get", args:[{ exactValue: D(`users/${id}`) }], result:{ value:{ data:d } } },
+  { function:"exists", args:[{ exactValue: D(`users/${id}`) }], result:{ value:true } } ]);
+const mock = (fn, path, value) => ({ function:fn, args:[{ exactValue: D(path) }], result:{ value } });
+const caso = (nome, esperado, uid, method, path, { novo, atual, mocks = [] } = {}) => ({ nome, tc: {
+  expectation: esperado, functionMocks: [...usuarios, ...mocks],
+  request: { ...(uid ? { auth:{ uid } } : {}), method, path: D(path), time:"2026-12-18T16:00:00Z", ...(novo ? { resource:{ data:novo } } : {}) },
+  ...(atual ? { resource:{ data:atual } } : {}) } });
+
+const provaTrilha = mock("get", "provas/cfo", { data:{ requisitos:["v1","v2"] } });
+const sid = "AbCdEfGhIjKlMnOpQrSt", cod = "GIP-ABCD-EFGH-IJKL";
+const sol = { uid:"mil", nome:"Joao", passaporte:"10", provaTitulo:"Prova CFO", status:"corrigida", aprovado:true, acertosQtd:2, nQuestoes:2 };
+const cert = o => ({ solicitacaoId:sid, nome:"Joao", passaporte:"10", cargo:"Soldado", provaTitulo:"Prova CFO", sigla:"CFO", nota:100, acertosQtd:2, nQuestoes:2, aprovadoPor:"Instrutor", ...o });
+const solMock = mock("getAfter", `solicitacoes/${sid}`, { data:sol });
+const pend = { uid:"mil", nome:"Joao", passaporte:"10", provaId:"livre", provaTitulo:"Prova Livre", status:"pendente" };
+
+const casos = [
+  caso("trilha: sem progresso, NÃO pode pedir", "DENY", "mil", "create", "teste_trilha/a", { novo:{ provaId:"cfo" }, mocks:[provaTrilha, mock("exists","progresso/mil",false)] }),
+  caso("trilha: 1 de 2 concluídos, NÃO pode pedir", "DENY", "mil", "create", "teste_trilha/a", { novo:{ provaId:"cfo" }, mocks:[provaTrilha, mock("exists","progresso/mil",true), mock("get","progresso/mil",{ data:{ vistos:{ v1:"x" } } })] }),
+  caso("trilha: 2 de 2 concluídos, pode pedir", "ALLOW", "mil", "create", "teste_trilha/a", { novo:{ provaId:"cfo" }, mocks:[provaTrilha, mock("exists","progresso/mil",true), mock("get","progresso/mil",{ data:{ vistos:{ v1:"x", v2:"y", v3:"z" } } })] }),
+  caso("trilha: prova sem conteúdos obrigatórios, pode pedir", "ALLOW", "mil", "create", "teste_trilha/a", { novo:{ provaId:"livre" }, mocks:[mock("get","provas/livre",{ data:{ titulo:"x" } }), mock("exists","progresso/mil",false)] }),
+  caso("progresso: grava o próprio", "ALLOW", "mil", "create", "progresso/mil", { novo:{ vistos:{ v1:"x" }, simulados:{ v1:80 }, nome:"Joao", passaporte:"10" } }),
+  caso("progresso: NÃO grava campo estranho", "DENY", "mil", "create", "progresso/mil", { novo:{ vistos:{}, admin:true } }),
+  caso("progresso: NÃO grava o de outra pessoa", "DENY", "mil2", "update", "progresso/mil", { novo:{ vistos:{ v9:"x" } }, atual:{ vistos:{} } }),
+  caso("progresso: instrutor lê o de todos", "ALLOW", "inst", "get", "progresso/mil", { atual:{ vistos:{} } }),
+  caso("progresso: militar NÃO lê o alheio", "DENY", "mil2", "get", "progresso/mil", { atual:{ vistos:{} } }),
+  caso("certificado: criado junto com a correção aprovada", "ALLOW", "mil", "create", `certificados/${cod}`, { novo:cert(), mocks:[solMock] }),
+  caso("certificado: NÃO aceita nome trocado", "DENY", "mil", "create", `certificados/${cod}`, { novo:cert({ nome:"Outro" }), mocks:[solMock] }),
+  caso("certificado: NÃO aceita código que não bate", "DENY", "mil", "create", "certificados/GIP-ZZZZ-EFGH-IJKL", { novo:cert(), mocks:[solMock] }),
+  caso("certificado: NÃO cria se reprovou", "DENY", "mil", "create", `certificados/${cod}`, { novo:cert(), mocks:[mock("getAfter", `solicitacoes/${sid}`, { data:{ ...sol, aprovado:false } })] }),
+  caso("certificado: NÃO cria o de outra pessoa", "DENY", "mil2", "create", `certificados/${cod}`, { novo:cert(), mocks:[solMock] }),
+  caso("certificado: consulta pública sem login", "ALLOW", null, "get", `certificados/${cod}`, { atual:cert() }),
+  caso("certificado: ninguém lista todos", "DENY", null, "list", "certificados/x", {}),
+  caso("certificado: NÃO pode ser alterado", "DENY", "mil", "update", `certificados/${cod}`, { novo:cert({ nota:10 }), atual:cert() }),
+  caso("discord: instrutor marca aviso enviado", "ALLOW", "inst", "update", "solicitacoes/p1", { novo:{ ...pend, avisoPedido:true }, atual:pend }),
+  caso("discord: instrutor NÃO muda status junto", "DENY", "inst", "update", "solicitacoes/p1", { novo:{ ...pend, avisoPedido:true, status:"aprovada" }, atual:pend }),
+  caso("discord: militar NÃO marca aviso", "DENY", "mil", "update", "solicitacoes/p1", { novo:{ ...pend, avisoResultado:true }, atual:pend }),
+  caso("discord: instrutor lê o webhook", "ALLOW", "inst", "get", "config/discord", { atual:{ webhook:"x" } }),
+  caso("discord: militar NÃO lê o webhook", "DENY", "mil", "get", "config/discord", { atual:{ webhook:"x" } }),
+  caso("discord: instrutor NÃO altera o webhook", "DENY", "inst", "create", "config/discord", { novo:{ webhook:"x" } }),
+  caso("discord: Sub Comando altera o webhook", "ALLOW", "sub", "create", "config/discord", { novo:{ webhook:"x" } }),
+];
+const r = await fetch("https://firebaserules.googleapis.com/v1/projects/sistema-gip:test", { method:"POST",
+  headers:{ Authorization:`Bearer ${token}`, "Content-Type":"application/json", "x-goog-user-project":"sistema-gip" },
+  body: JSON.stringify({ source:{ files:[{ name:"firestore.rules", content:src }] }, testSuite:{ testCases: casos.map(c => c.tc) } }) });
+const j = await r.json();
+if(!r.ok || !j.testResults){ console.log("ERRO DA API:", JSON.stringify(j).slice(0, 1500)); process.exit(2); }
+let falhas = 0;
+j.testResults.forEach((t, i) => { const ok = t.state === "SUCCESS"; if(!ok) falhas++;
+  console.log(`${ok ? "OK  " : "FALHOU"} ${casos[i].nome}${ok ? "" : "  -> " + (t.debugMessages||[]).join(" | ").slice(0, 300)}`); });
+console.log(`\nRESULTADO: ${casos.length - falhas} de ${casos.length} ok`);
+process.exit(falhas ? 1 : 0);
