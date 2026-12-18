@@ -685,6 +685,7 @@ const PERMS_ACAD = {
   gerir:    c => rankOf(c) >= 4,   // Instrutor Chefe para cima: conteúdos, provas e banco de questões
   aplicar:  c => rankOf(c) >= 3,   // Instrutor para cima: aprova solicitações de prova
   cargos:   c => rankOf(c) >= 6,   // Comando e Sub Comando: cargos da militar
+  testar:   c => rankOf(c) >= 5,   // Comando, Sub Comando e Supervisor: testar a prova sem registrar
 };
 const ehMilitar = p => !!p && (p.tipo === "militar" || p.cargo === "Militar");
 const cargoExibido = u => u ? (u.cargo === "Militar" ? (u.patente || "Militar") : (u.cargo || "")) : "";
@@ -973,7 +974,7 @@ function badgeSol(s){
   return `<span class="badge ${st.c}">${st.t}</span>`;
 }
 function acadRenderProvas(body){
-  const p = S.perfil, gerir = !ehMilitar(p) && PERMS_ACAD.gerir(p.cargo);
+  const p = S.perfil, gerir = !ehMilitar(p) && PERMS_ACAD.gerir(p.cargo), podeTestar = !ehMilitar(p) && PERMS_ACAD.testar(p.cargo);
   const provas = S.acad.provas.filter(x => x.ativa || gerir);
   const ativaDe = id => S.acad.minhas.find(s => s.provaId===id && ["pendente","aprovada","em_andamento","enviada"].includes(stSol(s)));
   const aprovadoEm = id => S.acad.minhas.find(s => s.provaId===id && s.status==="corrigida" && s.aprovado);
@@ -987,6 +988,7 @@ function acadRenderProvas(body){
         <div class="muted" style="font-size:12px;margin-top:auto">Sorteio de ${x.nQuestoes||20} entre ${x.totalQuestoes||0} questões, em ordem aleatória.${x.ativa?"":" · <b>Fechada</b>"}</div>
         <div class="actions" style="justify-content:flex-start;margin-top:10px">
           ${ok ? `<button class="btn sm ok" data-cert="${esc(ok.id)}">🏅 Certificado</button>` : ""}
+          ${podeTestar && (x.totalQuestoes||0) > 0 ? `<button class="btn sm" data-teste="${esc(x.id)}">🧪 Testar prova</button>` : ""}
           ${a ? `<span class="muted" style="font-size:12px">Você já tem uma solicitação: ${badgeSol(a)}</span>` :
             `<button class="btn sm primary" data-sol="${esc(x.id)}" ${x.ativa && (x.totalQuestoes||0) >= (x.nQuestoes||20) ? "" : "disabled"}>Solicitar prova</button>`}
         </div>
@@ -1001,6 +1003,7 @@ function acadRenderProvas(body){
         <td class="actions">${solAcoesAluno(s)}</td></tr>`; }).join("")}
     </tbody></table></div>`}`;
   body.querySelectorAll("[data-sol]").forEach(b => b.onclick = () => solSolicitar(S.acad.provas.find(x=>x.id===b.dataset.sol)));
+  body.querySelectorAll("[data-teste]").forEach(b => b.onclick = () => provaTestar(S.acad.provas.find(x=>x.id===b.dataset.teste)));
   ligarAcoesAluno(body);
 }
 function solContagem(s){
@@ -1086,11 +1089,13 @@ async function provaIniciar(s){
   };
 }
 
-async function provaAbrir(s){
+async function provaAbrir(s, local){
   if(!s) return;
-  let cad;
-  try{ cad = (await getDoc(doc(db,"solicitacoes",s.id,"privado","caderno"))).data(); }
-  catch(e){ toast(errMsg(e), true); return; }
+  let cad = local ? { questoes: local.questoes } : null;
+  if(!local){
+    try{ cad = (await getDoc(doc(db,"solicitacoes",s.id,"privado","caderno"))).data(); }
+    catch(e){ toast(errMsg(e), true); return; }
+  }
   if(!cad || !Array.isArray(cad.questoes)){ toast("Não foi possível carregar a prova.", true); return; }
   const Q = cad.questoes, n = Q.length;
   const resp = Array.isArray(s.respostas) && s.respostas.length===n ? [...s.respostas] : Array(n).fill(-1);
@@ -1099,14 +1104,14 @@ async function provaAbrir(s){
   let salvando = null, enviado = false;
   const ov = document.createElement("div"); ov.className = "exam";
   document.body.appendChild(ov); document.body.style.overflow = "hidden";
-  const salvar = () => { clearTimeout(salvando); salvando = setTimeout(() => {
+  const salvar = () => { if(local) return; clearTimeout(salvando); salvando = setTimeout(() => {
     updateDoc(doc(db,"solicitacoes",s.id), { respostas:resp }).catch(e => { if(!enviado) toast("Falha ao salvar a resposta: "+errMsg(e), true); });
   }, 400); };
   const desenhar = () => {
     const q = Q[atual], resp_ = resp.filter(r=>r>=0).length;
     ov.innerHTML = `
       <div class="exam-bar">
-        <img src="${LOGO}" alt=""><div class="exam-tit"><b>${esc(s.provaTitulo)}</b><small>${esc(S.perfil.nome)} · ID ${esc(S.perfil.passaporte)}</small></div>
+        <img src="${LOGO}" alt=""><div class="exam-tit"><b>${esc(s.provaTitulo)}${local?` <span class="badge warn">🧪 MODO TESTE</span>`:""}</b><small>${esc(S.perfil.nome)} · ID ${esc(S.perfil.passaporte)}</small></div>
         <div class="exam-timer" id="exTimer">--:--</div>
       </div>
       <div class="exam-prog"><b style="width:${resp_*100/n}%"></b></div>
@@ -1141,6 +1146,7 @@ async function provaAbrir(s){
   const relogio = setInterval(tick, 1000);
   const enviar = async (auto=false) => {
     if(enviado) return; enviado = true; clearInterval(relogio); clearTimeout(salvando);
+    if(local){ ov.remove(); document.body.style.overflow = ""; provaResultado(corrigirLocal(s, local, resp)); return; }
     ov.innerHTML = `<div class="exam-end"><div class="spin"></div><h3>${auto?"Tempo esgotado. ":""}Enviando e corrigindo a prova…</h3></div>`;
     try{
       if(Date.now() < fim + 45000) await updateDoc(doc(db,"solicitacoes",s.id), { status:"enviada", respostas:resp, enviadoEm:serverTimestamp() });
@@ -1164,6 +1170,54 @@ async function provaCorrigir(s){
   const temasTotal = {}; (g.temas||[]).forEach(t => temasTotal[t] = (temasTotal[t]||0) + 1);
   await updateDoc(doc(db,"solicitacoes",s.id), { status:"corrigida", acertos, acertosQtd, aprovado, temasErro, temasTotal, corrigidoEm:serverTimestamp() });
   return { ...s, status:"corrigida", acertos, acertosQtd, aprovado, temasErro, temasTotal };
+}
+
+// ---------- Modo teste (Comando, Sub Comando e Supervisor): roda só nesta tela, nada é gravado
+function corrigirLocal(s, local, resp){
+  const acertos = local.c.map((c,i) => resp[i] === c);
+  const acertosQtd = acertos.filter(Boolean).length;
+  const temasErro = {}, temasTotal = {};
+  local.temas.forEach((t,i) => { temasTotal[t] = (temasTotal[t]||0) + 1; if(!acertos[i]) temasErro[t] = (temasErro[t]||0) + 1; });
+  const revisao = local.questoes.map((q,i) => ({ n:i+1, q:q.q, tema:local.temas[i], ok:acertos[i], correta:q.op[local.c[i]], marcada: resp[i] >= 0 ? q.op[resp[i]] : "" }));
+  return { ...s, status:"corrigida", acertos, acertosQtd, aprovado: acertosQtd*100 >= s.notaMinima*s.nQuestoes, temasErro, temasTotal, revisao, corrigidoEm:Date.now() };
+}
+async function provaTestar(pv){
+  if(!pv) return;
+  const n = pv.nQuestoes || 20;
+  const m = modal(`
+    <h3>🧪 Testar prova</h3>
+    <p style="margin:8px 0 12px"><b>${esc(pv.titulo)}</b></p>
+    <ul style="margin:0 0 14px 18px;line-height:1.8">
+      <li>Sorteia ${n} questões do banco, como na prova real, com o mesmo cronômetro de ${pv.duracaoMin||30} minutos.</li>
+      <li>Mostra o resultado, os pontos de atenção e o certificado (marcado como teste).</li>
+      <li>No modo teste aparece também a revisão das questões erradas com a resposta certa.</li>
+      <li><b>Nada é gravado:</b> não cria solicitação, não conta como prova e não aparece para ninguém.</li>
+    </ul>
+    <div class="row2">
+      <div class="field"><label>Questões</label><input class="input" type="number" id="tN" min="1" max="${Math.min(30, pv.totalQuestoes||n)}" value="${n}"></div>
+      <div class="field"><label>Tempo (min)</label><input class="input" type="number" id="tDur" min="1" max="180" value="${pv.duracaoMin||30}"></div>
+    </div>
+    <div class="foot"><button class="btn" id="cancel">Cancelar</button><button class="btn primary" id="conf">Começar teste</button></div>`);
+  $("#cancel",m).onclick = () => m.remove();
+  $("#conf",m).onclick = async () => {
+    const qtd = parseInt($("#tN",m).value,10), dur = parseInt($("#tDur",m).value,10);
+    if(!(qtd>=1 && qtd<=30) || !(dur>=1 && dur<=180)){ toast("Questões de 1 a 30 e tempo de 1 a 180 minutos.", true); return; }
+    const bt = $("#conf",m); bt.disabled = true; bt.textContent = "Sorteando…";
+    try{
+      const banco = await carregarBanco(pv.id);
+      if(banco.length < qtd) throw new Error(`O banco tem só ${banco.length} questões.`);
+      const sorteio = embaralhar(banco).slice(0, qtd).map(q => {
+        const ordem = embaralhar(q.op.map((_,i)=>i));
+        return { q:q.q, op:ordem.map(i => q.op[i]), c:ordem.indexOf(q.c), tema:q.tema||"Geral" };
+      });
+      const local = { questoes: sorteio.map(x => ({q:x.q, op:x.op})), c: sorteio.map(x=>x.c), temas: sorteio.map(x=>x.tema) };
+      const p = S.perfil;
+      const sTeste = { id:"TESTE", teste:true, provaId:pv.id, provaTitulo:pv.titulo, nome:p.nome, passaporte:p.passaporte, cargo:cargoExibido(p),
+        nQuestoes:qtd, notaMinima:pv.notaMinima||65, duracaoMin:dur, iniciadoEm:Date.now(), aprovadoPor:p.nome };
+      m.remove();
+      provaAbrir(sTeste, local);
+    }catch(e){ toast(errMsg(e), true); bt.disabled = false; bt.textContent = "Começar teste"; }
+  };
 }
 
 // Orientação de estudo por assunto
@@ -1199,7 +1253,12 @@ async function provaResultado(s){
         <div class="meter" style="--c:${q/tot>.5?"#e03030":"#e0a21e"}"><b style="width:${Math.round((tot-q)*100/tot)}%"></b></div>
         <p class="muted" style="font-size:12px">${esc(DICAS_TEMA[t] || "Revise este assunto no material de estudo.")}</p></div>`; }).join("")}</div>`
     : `<div class="msg ok" style="margin-top:14px">Gabaritou! Nenhum assunto precisa de reforço.</div>`}
-    ${!s.aprovado ? `<div class="msg info" style="font-size:12px;margin-top:12px">Estude os pontos acima nos Conteúdos de estudo e solicite uma nova prova quando estiver pronto.</div>` : ""}
+    ${!s.aprovado && !s.teste ? `<div class="msg info" style="font-size:12px;margin-top:12px">Estude os pontos acima nos Conteúdos de estudo e solicite uma nova prova quando estiver pronto.</div>` : ""}
+    ${s.teste ? `<div class="msg info" style="font-size:12px;margin-top:12px">🧪 <b>Modo teste:</b> nada foi registrado no sistema. É assim que o oficial vê o resultado.</div>
+      ${s.revisao.filter(r=>!r.ok).length ? `<h4 style="margin:16px 0 8px">Revisão das questões erradas</h4><div class="res-temas">${s.revisao.filter(r=>!r.ok).map(r=>`
+        <div class="res-tema"><div class="muted" style="font-size:11px">Questão ${r.n} · ${esc(r.tema)}</div><b style="font-size:14px">${esc(r.q)}</b>
+        <p style="font-size:13px;margin-top:6px;color:#ff9d9d">Sua resposta: ${r.marcada ? esc(r.marcada) : "<i>em branco</i>"}</p>
+        <p style="font-size:13px;color:#7FF0B4">Correta: ${esc(r.correta)}</p></div>`).join("")}</div>` : ""}` : ""}
     <div class="foot"><button class="btn" id="cancel">Fechar</button>${s.aprovado?`<button class="btn ok" id="conf">🏅 Emitir certificado</button>`:""}</div>`);
   m.querySelector(".modal").style.maxWidth = "620px";
   $("#cancel",m).onclick = () => m.remove();
@@ -1207,7 +1266,7 @@ async function provaResultado(s){
 }
 
 /* ---------- Certificado ---------- */
-function codigoCert(s){ const h = (s.id||"").toUpperCase().replace(/[^A-Z0-9]/g,""); return `GIP-${h.slice(0,4)}-${h.slice(4,8)}-${h.slice(8,12)}`; }
+function codigoCert(s){ if(s.teste) return "TESTE-SEM-VALIDADE"; const h = (s.id||"").toUpperCase().replace(/[^A-Z0-9]/g,""); return `GIP-${h.slice(0,4)}-${h.slice(4,8)}-${h.slice(8,12)}`; }
 async function certificado(s){
   if(!s || !s.aprovado) return;
   const W = 2000, H = 1414, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
@@ -1273,6 +1332,11 @@ async function certificado(s){
   // Rodapé
   g.fillStyle = "#6f86ad"; g.font = F(500,22,"Inter");
   g.fillText(`Código de verificação: ${codigoCert(s)}   ·   Emitido pelo Sistema GIP   ·   Brava RP`, W/2, H-104);
+  if(s.teste){
+    g.save(); g.translate(W/2, H/2); g.rotate(-0.42); g.textAlign = "center";
+    g.fillStyle = "rgba(224,48,48,.28)"; g.font = F(700,190); g.fillText("TESTE", 0, 40);
+    g.font = F(700,60); g.fillText("SEM VALIDADE", 0, 130); g.restore();
+  }
   // Exibe
   const url = cv.toDataURL("image/png");
   const m = modal(`
@@ -1419,10 +1483,12 @@ function acadRenderGerir(body){
         <div class="actions" style="justify-content:flex-start;margin-top:10px">
           <button class="btn sm primary" data-banco="${esc(x.id)}">Banco de questões</button>
           <button class="btn sm" data-cfg="${esc(x.id)}">Configurar</button>
+          ${PERMS_ACAD.testar(S.perfil.cargo) && (x.totalQuestoes||0) > 0 ? `<button class="btn sm" data-teste="${esc(x.id)}">🧪 Testar</button>` : ""}
         </div>
       </div>`).join("")}</div>`;
   body.querySelectorAll("[data-cfg]").forEach(b => b.onclick = () => provaEditar(S.acad.provas.find(x=>x.id===b.dataset.cfg)));
   body.querySelectorAll("[data-banco]").forEach(b => b.onclick = () => bancoAbrir(S.acad.provas.find(x=>x.id===b.dataset.banco)));
+  body.querySelectorAll("[data-teste]").forEach(b => b.onclick = () => provaTestar(S.acad.provas.find(x=>x.id===b.dataset.teste)));
 }
 function provaEditar(x){
   const novo = !x;
