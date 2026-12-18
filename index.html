@@ -151,6 +151,14 @@ tr:hover td{background:rgba(255,255,255,.015)}
 .ef-card{display:flex;gap:12px;align-items:flex-start;padding:14px}
 .ef-card.exc{border-color:rgba(229,165,36,.4)}
 .ef-nome{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge.curso{background:rgba(212,170,70,.14);color:#f1d27a;border:1px solid rgba(212,170,70,.4)}
+.est-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}@media(max-width:800px){.est-kpis{grid-template-columns:repeat(2,1fr)}}
+.est-kpis .card{padding:14px 16px}.est-kpis small{display:block;font:600 11px Rajdhani;letter-spacing:.14em;text-transform:uppercase;color:var(--muted,#8fa0bd)}.est-kpis b{display:block;font:700 36px/1.1 Rajdhani}.est-kpis span{font-size:12px;color:var(--muted,#8fa0bd)}
+.est-cols{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;margin-top:12px}@media(max-width:900px){.est-cols{grid-template-columns:1fr}}
+.est-h{font-size:18px;margin-bottom:10px}.est-row{margin-bottom:8px}.est-lbl{display:flex;justify-content:space-between;gap:8px;font-size:13px}.est-lbl span{color:var(--muted,#8fa0bd);font-size:12px;white-space:nowrap}
+.est-bars{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;height:190px;align-items:end}.est-bars div{display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;gap:4px}
+.est-bars i{display:block;width:100%;min-height:3px;border-radius:6px 6px 2px 2px}.est-bars small{font-size:10px;color:var(--muted,#8fa0bd)}.est-bar-v{font:700 15px Rajdhani}
+.est-q{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.est-q-pct{font:700 24px Rajdhani;width:58px;flex:none}
 .badge.un-mil{background:rgba(31,184,106,.12);color:#7FF0B4;border:1px solid rgba(31,184,106,.35)}
 .tabs .n.alert{background:var(--bad,#e03030);color:#fff}
 .ac-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0}.ac-stats div{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:6px;text-align:center}.ac-stats b{display:block;font:700 20px Rajdhani}.ac-stats small{font-size:10px;color:var(--muted,#8fa0bd)}
@@ -695,7 +703,18 @@ const ST_SOL = {
   corrigida:{t:"Corrigida", c:"ok"}, expirada:{t:"Horário perdido", c:"muted"}
 };
 S.acad = { lista:[], cargos:[...CARGOS_MIL_PADRAO], tab:"conteudo", busca:"", carregado:false,
-  provas:[], provasOk:false, minhas:[], solic:[], solTab:"pendente" };
+  provas:[], provasOk:false, minhas:[], solic:[], solTab:"pendente", conclusoes:[], tentativas:{}, estProva:"" };
+// Sigla do curso da prova (ex.: CFO), usada nos selos de curso concluído
+const siglaProva = pv => (pv && (pv.sigla || (pv.titulo||"").replace(/^prova\s+(do|da|de)\s+(curso\s+)?/i,""))) || "Curso";
+const siglaPorId = id => { const pv = S.acad.provas.find(x=>x.id===id); return pv ? siglaProva(pv) : (S.acad.conclusoes.find(c=>c.provaId===id)?.sigla || "Curso"); };
+const concluiu = (uid, provaId) => S.acad.conclusoes.find(c => c.uid===uid && c.provaId===provaId);
+function badgesCursos(uid){
+  const l = S.acad.conclusoes.filter(c => c.uid===uid);
+  return l.map(c => `<span class="badge curso" title="${esc(c.provaTitulo||"")} · ${c.nota}% · ${fmtData(c.em)}">🎓 ${esc(c.sigla || siglaPorId(c.provaId))}</span>`).join(" ");
+}
+// Hash estável do enunciado: identifica a questão nas estatísticas mesmo se o banco for reordenado
+const qHash = t => { let h = 5381; for(const ch of String(t)) h = ((h<<5) + h + ch.codePointAt(0)) >>> 0; return h.toString(36); };
+const bloqueioAte = provaId => { const t = S.acad.tentativas[provaId]; const ms = t ? tsMs(t.ate) : 0; return ms > Date.now() ? ms : 0; };
 
 const tsMs = t => !t ? 0 : (t.toMillis ? t.toMillis() : (t.seconds ? t.seconds*1000 : +new Date(t)));
 const fmtHora = t => { const d = new Date(tsMs(t)); return d.toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}); };
@@ -762,6 +781,16 @@ function acadIniciarListeners(){
     rer();
   }, e => console.warn("minhas solicitações", e)));
 
+  // Cursos concluídos (selos) e bloqueios de nova tentativa
+  S.unsub.push(onSnapshot(mil ? query(collection(db,"conclusoes"), where("uid","==",auth.currentUser.uid)) : collection(db,"conclusoes"), snap => {
+    S.acad.conclusoes = snap.docs.map(d => ({id:d.id, ...d.data()}));
+    if(["academia","usuarios","efetivo"].includes(S.page) && !S.acad._editando) render();
+  }, e => console.warn("conclusões", e)));
+  S.unsub.push(onSnapshot(query(collection(db,"tentativas"), where("uid","==",auth.currentUser.uid)), snap => {
+    S.acad.tentativas = Object.fromEntries(snap.docs.map(d => [d.data().provaId, d.data()]));
+    rer();
+  }, e => console.warn("tentativas", e)));
+
   // Todas as solicitações (Instrutor para cima)
   if(prof){
     S.unsub.push(onSnapshot(query(collection(db,"solicitacoes"), orderBy("criadoEm","desc"), limit(300)), snap => {
@@ -783,12 +812,14 @@ function renderAcademia(c){
   const tabs = [["conteudo","📘 Conteúdos de estudo", S.acad.lista.filter(x => gerir || x.publicado).length],
                 ["provas","📝 Provas", S.acad.provas.filter(x => x.ativa || gerir).length]];
   if(prof) tabs.push(["solicitacoes","📥 Solicitações", pend, pend?"alert":""]);
+  if(prof) tabs.push(["estatisticas","📊 Estatísticas"]);
   if(gerir) tabs.push(["gerir","⚙️ Provas e questões"]);
   if(!mil && PERMS_ACAD.cargos(p.cargo)) tabs.push(["cargos","🎖️ Cargos da militar"]);
   if(!tabs.find(t=>t[0]===S.acad.tab)) S.acad.tab = "conteudo";
   c.innerHTML = `
     ${mil ? `<div class="card hero" style="margin-bottom:16px"><img src="${LOGO}" alt="GIP"><div>
-      <h3>Academia GIP</h3><div class="muted">Bem-vindo, ${esc(p.nome)} · <span class="badge cargo">${esc(cargoExibido(p))}</span><br>Estude os conteúdos liberados e solicite a prova do curso no horário que preferir.</div></div></div>` : ""}
+      <h3>Academia GIP</h3><div class="muted">Bem-vindo, ${esc(p.nome)} · <span class="badge cargo">${esc(cargoExibido(p))}</span><br>Estude os conteúdos liberados e solicite a prova do curso no horário que preferir.
+      ${badgesCursos(auth.currentUser.uid) ? `<div style="margin-top:8px">${badgesCursos(auth.currentUser.uid)}</div>` : ""}</div></div></div>` : ""}
     <div class="toolbar">
       <div class="tabs" id="acTabs">${tabs.map(([k,n,q,cl])=>`<button data-t="${k}" class="${S.acad.tab===k?"active":""}">${n}${q!==undefined?`<span class="n ${cl||""}">${q}</span>`:""}</button>`).join("")}</div>
       ${S.acad.tab==="conteudo" ? `<input class="input" id="acBusca" placeholder="Buscar…" value="${esc(S.acad.busca)}">` : ""}
@@ -802,7 +833,7 @@ function renderAcademia(c){
   const bi = $("#acBusca");
   if(bi) bi.oninput = () => { S.acad.busca = bi.value; const pos = bi.selectionStart; render(); const nb=$("#acBusca"); nb.focus(); nb.setSelectionRange(pos,pos); };
   const body = $("#acBody");
-  ({conteudo:acadRenderConteudos, provas:acadRenderProvas, solicitacoes:acadRenderSolicitacoes, gerir:acadRenderGerir, cargos:acadRenderCargos})[S.acad.tab](body);
+  ({conteudo:acadRenderConteudos, provas:acadRenderProvas, solicitacoes:acadRenderSolicitacoes, estatisticas:acadRenderEstatisticas, gerir:acadRenderGerir, cargos:acadRenderCargos})[S.acad.tab](body);
 }
 
 const visTexto = c => !c.publicado ? "Oculto" : (c.paraTodas ? "Todos os cargos" : (c.patentes||[]).join(", ") || "Ninguém");
@@ -978,6 +1009,7 @@ function acadRenderProvas(body){
   const provas = S.acad.provas.filter(x => x.ativa || gerir);
   const ativaDe = id => S.acad.minhas.find(s => s.provaId===id && ["pendente","aprovada","em_andamento","enviada"].includes(stSol(s)));
   const aprovadoEm = id => S.acad.minhas.find(s => s.provaId===id && s.status==="corrigida" && s.aprovado);
+  const meu = auth.currentUser.uid;
   body.innerHTML = `
     ${!S.acad.provasOk ? `<div class="card empty">Carregando…</div>` : !provas.length ? `<div class="card placeholder"><div class="ico">📝</div><h3>Nenhuma prova disponível</h3><p class="muted">${gerir?"Cadastre uma em <b>Provas e questões</b>.":"Quando a GIP abrir uma prova, ela aparece aqui."}</p></div>` :
     `<div class="ac-grid">${provas.map(x => { const a = ativaDe(x.id), ok = aprovadoEm(x.id); return `
@@ -985,11 +1017,13 @@ function acadRenderProvas(body){
         <div class="ac-top"><span class="ac-ico">📝</span><div style="min-width:0"><h3 class="ac-tit">${esc(x.titulo)}</h3>
           <div class="muted" style="font-size:12px">${x.nQuestoes||20} questões · ${x.duracaoMin||30} min · aprovação com ${x.notaMinima||65}%</div></div></div>
         ${x.descricao ? `<p class="ac-desc">${esc(x.descricao)}</p>` : ""}
-        <div class="muted" style="font-size:12px;margin-top:auto">Sorteio de ${x.nQuestoes||20} entre ${x.totalQuestoes||0} questões, em ordem aleatória.${x.ativa?"":" · <b>Fechada</b>"}</div>
+        <div class="muted" style="font-size:12px;margin-top:auto">${(x.intervaloHoras??24) > 0 ? `Se reprovar, nova tentativa após ${x.intervaloHoras??24} h. ` : ""}Sorteio de ${x.nQuestoes||20} entre ${x.totalQuestoes||0} questões, em ordem aleatória.${x.ativa?"":" · <b>Fechada</b>"}</div>
         <div class="actions" style="justify-content:flex-start;margin-top:10px">
           ${ok ? `<button class="btn sm ok" data-cert="${esc(ok.id)}">🏅 Certificado</button>` : ""}
           ${podeTestar && (x.totalQuestoes||0) > 0 ? `<button class="btn sm" data-teste="${esc(x.id)}">🧪 Testar prova</button>` : ""}
-          ${a ? `<span class="muted" style="font-size:12px">Você já tem uma solicitação: ${badgeSol(a)}</span>` :
+          ${concluiu(meu, x.id) ? `<span class="badge ok">✅ Curso concluído · ${concluiu(meu, x.id).nota}%</span>` :
+            a ? `<span class="muted" style="font-size:12px">Você já tem uma solicitação: ${badgeSol(a)}</span>` :
+            bloqueioAte(x.id) ? `<span class="muted" style="font-size:12px">⏳ Nova tentativa liberada em <b>${fmtHora(bloqueioAte(x.id))}</b></span>` :
             `<button class="btn sm primary" data-sol="${esc(x.id)}" ${x.ativa && (x.totalQuestoes||0) >= (x.nQuestoes||20) ? "" : "disabled"}>Solicitar prova</button>`}
         </div>
       </div>`; }).join("")}</div>`}
@@ -1168,8 +1202,23 @@ async function provaCorrigir(s){
   const temasErro = {};
   g.c.forEach((c,i) => { if(!acertos[i]){ const t = (g.temas||[])[i] || "Geral"; temasErro[t] = (temasErro[t]||0) + 1; } });
   const temasTotal = {}; (g.temas||[]).forEach(t => temasTotal[t] = (temasTotal[t]||0) + 1);
-  await updateDoc(doc(db,"solicitacoes",s.id), { status:"corrigida", acertos, acertosQtd, aprovado, temasErro, temasTotal, corrigidoEm:serverTimestamp() });
-  return { ...s, status:"corrigida", acertos, acertosQtd, aprovado, temasErro, temasTotal };
+  const pv = S.acad.provas.find(x => x.id===s.provaId) || {};
+  const horas = pv.intervaloHoras ?? 24;
+  const b = writeBatch(db);
+  b.update(doc(db,"solicitacoes",s.id), { status:"corrigida", acertos, acertosQtd, aprovado, temasErro, temasTotal, corrigidoEm:serverTimestamp() });
+  const chave = `${s.provaId}_${auth.currentUser.uid}`;
+  let ate = null;
+  if(aprovado){
+    b.set(doc(db,"conclusoes",chave), { uid:auth.currentUser.uid, nome:s.nome, passaporte:s.passaporte, cargo:s.cargo||"", provaId:s.provaId,
+      provaTitulo:s.provaTitulo, sigla:siglaProva(pv), nota:Math.round(acertosQtd*100/s.nQuestoes), acertosQtd, nQuestoes:s.nQuestoes,
+      solicitacaoId:s.id, aprovadoPor:s.aprovadoPor||"", em:serverTimestamp() });
+  } else {
+    // margem de 2 min sobre o mínimo exigido pelas regras do banco
+    ate = new Date(Date.now() + horas*3600000 + 120000);
+    b.set(doc(db,"tentativas",chave), { uid:auth.currentUser.uid, provaId:s.provaId, ate:Timestamp.fromDate(ate), solicitacaoId:s.id });
+  }
+  await b.commit();
+  return { ...s, status:"corrigida", acertos, acertosQtd, aprovado, temasErro, temasTotal, bloqueioAte: ate ? ate.getTime() : 0 };
 }
 
 // ---------- Modo teste (Comando, Sub Comando e Supervisor): roda só nesta tela, nada é gravado
@@ -1253,7 +1302,8 @@ async function provaResultado(s){
         <div class="meter" style="--c:${q/tot>.5?"#e03030":"#e0a21e"}"><b style="width:${Math.round((tot-q)*100/tot)}%"></b></div>
         <p class="muted" style="font-size:12px">${esc(DICAS_TEMA[t] || "Revise este assunto no material de estudo.")}</p></div>`; }).join("")}</div>`
     : `<div class="msg ok" style="margin-top:14px">Gabaritou! Nenhum assunto precisa de reforço.</div>`}
-    ${!s.aprovado && !s.teste ? `<div class="msg info" style="font-size:12px;margin-top:12px">Estude os pontos acima nos Conteúdos de estudo e solicite uma nova prova quando estiver pronto.</div>` : ""}
+    ${!s.aprovado && !s.teste ? `<div class="msg info" style="font-size:12px;margin-top:12px">Estude os pontos acima nos Conteúdos de estudo. ${(s.bloqueioAte||bloqueioAte(s.provaId)) ? `Você poderá solicitar uma nova prova a partir de <b>${fmtHora(s.bloqueioAte||bloqueioAte(s.provaId))}</b>.` : "Solicite uma nova prova quando estiver pronto."}</div>` : ""}
+    ${s.aprovado && !s.teste ? `<div class="msg ok" style="font-size:12px;margin-top:12px">🎓 <b>${esc(siglaPorId(s.provaId))} concluído!</b> O selo já aparece no seu cadastro.</div>` : ""}
     ${s.teste ? `<div class="msg info" style="font-size:12px;margin-top:12px">🧪 <b>Modo teste:</b> nada foi registrado no sistema. É assim que o oficial vê o resultado.</div>
       ${s.revisao.filter(r=>!r.ok).length ? `<h4 style="margin:16px 0 8px">Revisão das questões erradas</h4><div class="res-temas">${s.revisao.filter(r=>!r.ok).map(r=>`
         <div class="res-tema"><div class="muted" style="font-size:11px">Questão ${r.n} · ${esc(r.tema)}</div><b style="font-size:14px">${esc(r.q)}</b>
@@ -1376,13 +1426,19 @@ function acadRenderSolicitacoes(body){
         <td>${fmtHora(s.horario)}${s.aprovadoPor?`<div class="muted" style="font-size:11px">Aprovada por ${esc(s.aprovadoPor)}</div>`:""}</td>
         <td>${badgeSol(s)}${s.status==="corrigida"?`<div class="muted" style="font-size:11px">${s.acertosQtd}/${s.nQuestoes} acertos</div>`:""}</td>
         <td class="actions">${s.status==="pendente" ? `<button class="btn sm ok" data-apr="${esc(s.id)}">Aprovar</button><button class="btn sm bad" data-rec="${esc(s.id)}">Recusar</button>` : ""}
-          ${s.status==="corrigida" ? `<button class="btn sm" data-det="${esc(s.id)}">Detalhes</button>` : ""}</td></tr>`).join("")}
+          ${s.status==="corrigida" ? `<button class="btn sm" data-det="${esc(s.id)}">Detalhes</button>` : ""}
+          ${s.status==="corrigida" && !s.aprovado ? `<button class="btn sm" data-lib="${esc(s.id)}" title="Remove a espera para uma nova tentativa">Liberar nova tentativa</button>` : ""}</td></tr>`).join("")}
     </tbody></table></div>`}`;
   $("#solTabs").onclick = e => { const b=e.target.closest("[data-k]"); if(!b) return; S.acad.solTab=b.dataset.k; render(); };
   const ach = id => S.acad.solic.find(x=>x.id===id);
   body.querySelectorAll("[data-apr]").forEach(b => b.onclick = () => solAprovar(ach(b.dataset.apr)));
   body.querySelectorAll("[data-rec]").forEach(b => b.onclick = () => solRecusar(ach(b.dataset.rec)));
   body.querySelectorAll("[data-det]").forEach(b => b.onclick = () => solDetalhes(ach(b.dataset.det)));
+  body.querySelectorAll("[data-lib]").forEach(b => b.onclick = async () => {
+    const s = ach(b.dataset.lib); if(!s || !confirm(`Liberar ${s.nome} para solicitar uma nova prova agora, sem esperar o intervalo?`)) return;
+    try{ await deleteDoc(doc(db,"tentativas",`${s.provaId}_${s.uid}`)); await log("Nova tentativa liberada", null, `${s.nome} (${s.passaporte}) · ${s.provaTitulo}`); toast("Nova tentativa liberada."); }
+    catch(e){ toast(errMsg(e), true); }
+  });
 }
 
 async function carregarBanco(provaId){
@@ -1421,11 +1477,12 @@ function solAprovar(s){
         const ordem = embaralhar(q.op.map((_,i)=>i));
         return { q:q.q, op:ordem.map(i => q.op[i]), c:ordem.indexOf(q.c), tema:q.tema||"Geral" };
       });
+      const qids = sorteio.map(x => qHash(x.q));
       const b = writeBatch(db);
       b.set(doc(db,"solicitacoes",s.id,"privado","caderno"), { questoes: sorteio.map(x => ({q:x.q, op:x.op})) });
       b.set(doc(db,"solicitacoes",s.id,"privado","gabarito"), { c: sorteio.map(x=>x.c), temas: sorteio.map(x=>x.tema) });
       b.update(doc(db,"solicitacoes",s.id), { status:"aprovada", horario:Timestamp.fromDate(d), janelaMin:jan, duracaoMin:dur,
-        notaMinima:pv.notaMinima||65, nQuestoes:n, aprovadoPor:S.perfil.nome, aprovadoPorUid:auth.currentUser.uid, aprovadoEm:serverTimestamp() });
+        notaMinima:pv.notaMinima||65, nQuestoes:n, qids, aprovadoPor:S.perfil.nome, aprovadoPorUid:auth.currentUser.uid, aprovadoEm:serverTimestamp() });
       await b.commit();
       await log("Prova aprovada", null, `${s.nome} (${s.passaporte}) · ${s.provaTitulo} · ${fmtHora(d)}`);
       toast(`Prova de ${s.nome} agendada para ${fmtHora(d)}.`); m.remove();
@@ -1463,6 +1520,87 @@ function solDetalhes(s){
     <div class="foot"><button class="btn" id="cancel">Fechar</button>${s.aprovado?`<button class="btn ok" id="conf">🏅 Ver certificado</button>`:""}</div>`);
   $("#cancel",m).onclick = () => m.remove();
   if($("#conf",m)) $("#conf",m).onclick = () => { m.remove(); certificado(s); };
+}
+
+
+/* =====================================================================
+   ESTATÍSTICAS DAS PROVAS — Instrutor para cima
+   ===================================================================== */
+function acadRenderEstatisticas(body){
+  const provas = S.acad.provas;
+  if(!provas.length){ body.innerHTML = `<div class="card empty">Nenhuma prova cadastrada.</div>`; return; }
+  if(!provas.find(p=>p.id===S.acad.estProva)) S.acad.estProva = provas[0].id;
+  const pv = provas.find(p=>p.id===S.acad.estProva);
+  const feitas = S.acad.solic.filter(s => s.provaId===pv.id && s.status==="corrigida");
+  const apr = feitas.filter(s => s.aprovado);
+  const media = feitas.length ? Math.round(feitas.reduce((a,s)=>a+notaPct(s),0)/feitas.length) : 0;
+  const pessoas = new Set(feitas.map(s=>s.uid)).size;
+  const tentPorAprov = apr.length ? (feitas.filter(s => apr.some(a=>a.uid===s.uid)).length / new Set(apr.map(a=>a.uid)).size) : 0;
+  // assuntos
+  const tem = {};
+  feitas.forEach(s => { Object.entries(s.temasTotal||{}).forEach(([t,q]) => { tem[t] = tem[t] || {tot:0, err:0}; tem[t].tot += q; });
+    Object.entries(s.temasErro||{}).forEach(([t,q]) => { tem[t] = tem[t] || {tot:0, err:0}; tem[t].err += q; }); });
+  const temas = Object.entries(tem).map(([t,v]) => ({t, ...v, pct: v.tot ? Math.round(v.err*100/v.tot) : 0})).sort((a,b)=>b.pct-a.pct);
+  // questões
+  const qs = {};
+  feitas.forEach(s => (s.qids||[]).forEach((h,i) => { qs[h] = qs[h] || {ap:0, err:0}; qs[h].ap++; if(!(s.acertos||[])[i]) qs[h].err++; }));
+  const piores = Object.entries(qs).filter(([,v]) => v.ap >= 3).map(([h,v]) => ({h, ...v, pct:Math.round(v.err*100/v.ap)})).sort((a,b)=>b.pct-a.pct || b.ap-a.ap).slice(0,10);
+  // distribuição de notas
+  const faixas = [0,0,0,0,0]; feitas.forEach(s => faixas[Math.min(4, Math.floor(notaPct(s)/20))]++);
+  const fmax = Math.max(1, ...faixas);
+  const concl = S.acad.conclusoes.filter(c => c.provaId===pv.id).sort((a,z)=>tsMs(z.em)-tsMs(a.em));
+  body.innerHTML = `
+    <div class="toolbar" style="margin-bottom:12px">
+      <select class="input" id="estProva" style="max-width:320px">${provas.map(p=>`<option value="${esc(p.id)}" ${p.id===pv.id?"selected":""}>${esc(p.titulo)}</option>`).join("")}</select>
+      <span class="muted" style="font-size:12px">Base: ${feitas.length} prova(s) corrigida(s)${S.acad.solic.length>=300?" (últimas 300 solicitações)":""}. Testes não contam.</span>
+    </div>
+    <div class="est-kpis">
+      <div class="card"><small>Provas feitas</small><b>${feitas.length}</b><span>${pessoas} oficial(is)</span></div>
+      <div class="card"><small>Aprovação</small><b>${feitas.length?Math.round(apr.length*100/feitas.length):0}%</b><span>${apr.length} aprovada(s)</span></div>
+      <div class="card"><small>Nota média</small><b>${media}%</b><span>mínimo ${pv.notaMinima}%</span></div>
+      <div class="card"><small>Concluíram o curso</small><b>${concl.length}</b><span>${tentPorAprov?tentPorAprov.toFixed(1).replace(".",",")+" tentativa(s) em média":"—"}</span></div>
+    </div>
+    ${!feitas.length ? `<div class="card empty" style="margin-top:12px">Ainda não há provas corrigidas para gerar estatísticas.</div>` : `
+    <div class="est-cols">
+      <div class="card">
+        <h3 class="est-h">Assuntos que mais derrubam</h3>
+        ${temas.map(x => `<div class="est-row"><div class="est-lbl"><b>${esc(x.t)}</b><span>${x.pct}% de erro · ${x.err}/${x.tot}</span></div>
+          <div class="meter" style="--c:${x.pct>=50?"#e03030":x.pct>=30?"#e0a21e":"#1fb86a"}"><b style="width:${x.pct}%"></b></div></div>`).join("")}
+      </div>
+      <div class="card">
+        <h3 class="est-h">Distribuição das notas</h3>
+        <div class="est-bars">${faixas.map((q,i)=>`<div><span class="est-bar-v">${q}</span><i style="height:${Math.round(q*100/fmax)}%;background:${i*20+20>pv.notaMinima?"#1fb86a":"#e03030"}"></i><small>${i*20}–${i===4?100:i*20+19}%</small></div>`).join("")}</div>
+        <p class="muted" style="font-size:11px;margin-top:8px">Verde: faixas acima da nota mínima.</p>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h3 class="est-h">Questões mais erradas <span class="muted" style="font-size:12px;font-weight:400;text-transform:none;letter-spacing:0">(que já caíram 3 vezes ou mais)</span></h3>
+      <div id="estPiores">${piores.length ? `<div class="muted" style="font-size:12px">Carregando enunciados…</div>` : `<div class="muted" style="font-size:12px">Ainda não há dados suficientes. As questões só entram aqui depois de caírem em pelo menos 3 provas aprovadas a partir de agora.</div>`}</div>
+    </div>`}
+    <div class="card" style="margin-top:12px;padding:0;overflow:auto">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px 0"><h3 class="est-h" style="margin:0">Concluíram ${esc(siglaProva(pv))}</h3>
+        ${concl.length?`<button class="btn sm" id="estCsv">⬇ Exportar CSV</button>`:""}</div>
+      ${concl.length ? `<table class="tbl"><thead><tr><th>Oficial</th><th>Cargo</th><th>Nota</th><th>Data</th><th>Instrutor</th></tr></thead><tbody>
+        ${concl.map(c=>`<tr><td><b>${esc(c.nome)}</b><div class="muted" style="font-size:11px">ID ${esc(c.passaporte)}</div></td><td>${esc(c.cargo||"")}</td><td><span class="badge ok">${c.nota}%</span></td><td>${fmtData(c.em)}</td><td>${esc(c.aprovadoPor||"")}</td></tr>`).join("")}
+      </tbody></table>` : `<div class="muted" style="padding:14px 16px">Ninguém concluiu ainda.</div>`}
+    </div>`;
+  $("#estProva").onchange = e => { S.acad.estProva = e.target.value; render(); };
+  if($("#estCsv")) $("#estCsv").onclick = () => {
+    const l = [["Nome","Passaporte","Cargo","Nota","Data","Instrutor"], ...concl.map(c=>[c.nome,c.passaporte,c.cargo||"",c.nota+"%",fmtData(c.em),c.aprovadoPor||""])];
+    const csv = "\ufeff" + l.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(";")).join("\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download = `concluintes-${siglaProva(pv)}.csv`; a.click();
+  };
+  if(piores.length){
+    const alvo = $("#estPiores");
+    (S.acad._bancoCache?.[pv.id] ? Promise.resolve(S.acad._bancoCache[pv.id]) : carregarBanco(pv.id).then(b => { (S.acad._bancoCache ||= {})[pv.id] = b; return b; }))
+      .then(banco => {
+        const mapa = Object.fromEntries(banco.map(q => [qHash(q.q), q]));
+        if(!document.body.contains(alvo)) return;
+        alvo.innerHTML = piores.map(x => { const q = mapa[x.h]; return `<div class="est-q"><div class="est-q-pct" style="color:${x.pct>=50?"#ff9d9d":"#ffd27a"}">${x.pct}%</div>
+          <div style="flex:1;min-width:0"><b>${q?esc(q.q):"<i>Questão removida do banco</i>"}</b>
+          <div class="muted" style="font-size:11px">${q?esc(q.tema||"Geral")+" · ":""}errada ${x.err} de ${x.ap} vezes${q?` · resposta: ${esc(q.op[q.c])}`:""}</div></div></div>`; }).join("");
+      }).catch(e => { alvo.innerHTML = `<div class="msg err">${esc(errMsg(e))}</div>`; });
+  }
 }
 
 /* =====================================================================
@@ -1504,6 +1642,10 @@ function provaEditar(x){
       <div class="field"><label>Duração da prova (min)</label><input class="input" type="number" id="pDur" min="5" max="180" value="${x?.duracaoMin||30}"></div>
       <div class="field"><label>Tolerância para iniciar (min)</label><input class="input" type="number" id="pJan" min="5" max="180" value="${x?.janelaMin||20}"></div>
     </div>
+    <div class="row2">
+      <div class="field"><label>Sigla do curso (selo)</label><input class="input" id="pSigla" maxlength="12" value="${esc(x?.sigla||siglaProva(x||{titulo:""}).slice(0,12))}" placeholder="Ex.: CFO"></div>
+      <div class="field"><label>Espera após reprovar (horas)</label><input class="input" type="number" id="pInt" min="0" max="720" value="${x?.intervaloHoras??24}"></div>
+    </div>
     <label class="check"><input type="checkbox" id="pAtiva" ${(x?x.ativa:true)?"checked":""}> <span><b>Aberta</b> para solicitações</span></label>
     <div id="pMsg"></div>
     <div class="foot"><button class="btn" id="cancel">Cancelar</button><button class="btn primary" id="conf">Salvar</button></div>`);
@@ -1511,12 +1653,15 @@ function provaEditar(x){
   $("#conf",m).onclick = async () => {
     const num = id => parseInt($(id,m).value,10);
     const d = { titulo:$("#pTit",m).value.trim(), descricao:$("#pDesc",m).value.trim(), nQuestoes:num("#pN"), notaMinima:num("#pNota"),
-      duracaoMin:num("#pDur"), janelaMin:num("#pJan"), ativa:$("#pAtiva",m).checked, atualizadoPor:S.perfil.nome, atualizadoEm:serverTimestamp() };
+      duracaoMin:num("#pDur"), janelaMin:num("#pJan"), ativa:$("#pAtiva",m).checked, sigla:$("#pSigla",m).value.trim().toUpperCase(), intervaloHoras:num("#pInt"),
+      atualizadoPor:S.perfil.nome, atualizadoEm:serverTimestamp() };
     const err = t => { $("#pMsg",m).innerHTML = `<div class="msg err">${esc(t)}</div>`; };
     if(d.titulo.length < 3) return err("Informe o título.");
     if(!(d.nQuestoes>=5 && d.nQuestoes<=30)) return err("Questões sorteadas: de 5 a 30.");
     if(!(d.notaMinima>=1 && d.notaMinima<=100)) return err("Aprovação: de 1 a 100%.");
     if(!(d.duracaoMin>=5 && d.duracaoMin<=180) || !(d.janelaMin>=5 && d.janelaMin<=180)) return err("Duração e tolerância: de 5 a 180 minutos.");
+    if(!d.sigla) return err("Informe a sigla do curso (ex.: CFO).");
+    if(!(d.intervaloHoras>=0 && d.intervaloHoras<=720)) return err("Espera após reprovar: de 0 a 720 horas.");
     $("#conf",m).disabled = true;
     try{
       if(novo){ d.totalQuestoes = 0; d.criadoPor = S.perfil.nome; d.criadoEm = serverTimestamp(); await addDoc(collection(db,"provas"), d); }
@@ -1703,7 +1848,7 @@ function renderEfetivo(c){
             <div style="min-width:0">
               <b class="ef-nome">${esc(u.nome)}</b>
               <div class="muted" style="font-size:12px">ID ${esc(u.passaporte)} · desde ${desde(u)}</div>
-              <div style="margin-top:6px">${badgeUnidade(u)}</div>
+              <div style="margin-top:6px">${badgeUnidade(u)} ${badgesCursos(u.id)}</div>
               ${ehExcecao(u) && u.autorizacao ? `<div class="muted" style="font-size:11px;margin-top:4px">Autorizado por ${esc(u.autorizacao.por||"—")}${u.autorizacao.obs?` · ${esc(u.autorizacao.obs)}`:""}</div>` : ""}
             </div>
           </div>`).join("")}</div>
@@ -1758,7 +1903,7 @@ function renderUsuarios(c){
         ${lista.map(u=>`<tr>
           <td><div style="display:flex;align-items:center;gap:10px"><div class="avatar" style="width:30px;height:30px;font-size:12px">${esc(iniciais(u.nome))}</div><b>${esc(u.nome)}</b></div></td>
           <td><span class="mono">${esc(u.passaporte)}</span></td>
-          <td>${badgeUnidade(u)}</td>
+          <td>${badgeUnidade(u)} ${badgesCursos(u.id)}</td>
           <td>${u.cargo?`<span class="badge cargo">${esc(cargoExibido(u))}</span>`:`<span class="badge ${esc(u.status)}">${esc(u.status)}</span>`}${u.status==="resetado"?` <span class="badge desativado">resetado</span>`:""}${anterior(u)?` <span class="muted" style="font-size:12px">· antes: ${esc(anterior(u))}</span>`:""}</td>
           <td class="muted">${fmtData(S.tabUsuarios==="pendente"?u.criadoEm:(u.atualizadoEm||u.aprovadoEm||u.criadoEm))}</td>
           <td><div class="actions">${acoes(u)}</div></td></tr>`).join("")}

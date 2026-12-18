@@ -191,7 +191,8 @@ service cloud.firestore {
         && request.resource.data.nQuestoes is int && request.resource.data.nQuestoes >= 5 && request.resource.data.nQuestoes <= 30
         && request.resource.data.notaMinima is int && request.resource.data.notaMinima >= 1 && request.resource.data.notaMinima <= 100
         && request.resource.data.duracaoMin is int && request.resource.data.duracaoMin >= 5 && request.resource.data.duracaoMin <= 180
-        && request.resource.data.janelaMin is int && request.resource.data.janelaMin >= 5 && request.resource.data.janelaMin <= 180;
+        && request.resource.data.janelaMin is int && request.resource.data.janelaMin >= 5 && request.resource.data.janelaMin <= 180
+        && (request.resource.data.get('intervaloHoras', 24) is int && request.resource.data.get('intervaloHoras', 24) >= 0 && request.resource.data.get('intervaloHoras', 24) <= 720);
       allow delete: if equipe() && meuRank() >= 6;
       // Banco: só a equipe a partir de Instrutor (quem aprova sorteia as questões)
       match /banco/{lote} {
@@ -215,7 +216,15 @@ service cloud.firestore {
         && chk(a,r,g,18) && chk(a,r,g,19) && chk(a,r,g,20) && chk(a,r,g,21) && chk(a,r,g,22) && chk(a,r,g,23)
         && chk(a,r,g,24) && chk(a,r,g,25) && chk(a,r,g,26) && chk(a,r,g,27) && chk(a,r,g,28) && chk(a,r,g,29)
         && n.acertosQtd == a.removeAll([false]).size()
-        && n.aprovado == (n.acertosQtd * 100 >= s.notaMinima * s.nQuestoes);
+        && n.aprovado == (n.acertosQtd * 100 >= s.notaMinima * s.nQuestoes)
+        && esperaOk(s, n);
+    }
+    // Reprovou: precisa registrar, na mesma gravação, a espera mínima até a próxima tentativa
+    function tentPath(provaId) { return /databases/$(database)/documents/tentativas/$(provaId + '_' + request.auth.uid); }
+    function esperaOk(s, n) {
+      return n.aprovado
+        || (existsAfter(tentPath(s.provaId))
+            && getAfter(tentPath(s.provaId)).data.ate >= request.time + duration.value(get(/databases/$(database)/documents/provas/$(s.provaId)).data.get('intervaloHoras', 24), 'h'));
     }
     match /solicitacoes/{id} {
       allow read: if logado() && (resource.data.uid == request.auth.uid || prof());
@@ -225,11 +234,13 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['uid','nome','passaporte','cargo','provaId','provaTitulo','horario','obs','status','criadoEm'])
         && request.resource.data.horario is timestamp && request.resource.data.horario > request.time
         && request.resource.data.provaId is string
+        // respeita a espera depois de uma reprovação
+        && (!exists(tentPath(request.resource.data.provaId)) || get(tentPath(request.resource.data.provaId)).data.ate <= request.time)
         && get(/databases/$(database)/documents/provas/$(request.resource.data.provaId)).data.ativa == true;
       allow update: if logado() && (
         // Instrutor para cima: aprova (com a prova já sorteada) ou recusa
         (prof() && resource.data.status == 'pendente'
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','horario','janelaMin','duracaoMin','notaMinima','nQuestoes','aprovadoPor','aprovadoPorUid','aprovadoEm','motivo'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','horario','janelaMin','duracaoMin','notaMinima','nQuestoes','qids','aprovadoPor','aprovadoPorUid','aprovadoEm','motivo'])
           && request.resource.data.aprovadoPorUid == request.auth.uid
           && (request.resource.data.status == 'recusada'
             || (request.resource.data.status == 'aprovada'
@@ -281,6 +292,35 @@ service cloud.firestore {
                   || (get(solPath(id)).data.status == 'em_andamento' && request.time > prazo(get(solPath(id)).data))));
         allow write: if prof();
       }
+    }
+
+
+    // ---------- Academia: cursos concluídos (selo) ----------
+    // Só o próprio oficial grava, na mesma gravação da correção, e só se a prova foi aprovada
+    match /conclusoes/{cid} {
+      allow read: if ativo() || (logado() && resource.data.uid == request.auth.uid);
+      allow create, update: if logado()
+        && request.resource.data.uid == request.auth.uid
+        && cid == request.resource.data.provaId + '_' + request.auth.uid
+        && request.resource.data.solicitacaoId is string
+        && getAfter(solPath(request.resource.data.solicitacaoId)).data.uid == request.auth.uid
+        && getAfter(solPath(request.resource.data.solicitacaoId)).data.provaId == request.resource.data.provaId
+        && getAfter(solPath(request.resource.data.solicitacaoId)).data.status == 'corrigida'
+        && getAfter(solPath(request.resource.data.solicitacaoId)).data.aprovado == true;
+      allow delete: if equipe() && meuRank() >= 6;
+    }
+
+    // ---------- Academia: espera para nova tentativa ----------
+    match /tentativas/{tid} {
+      allow read: if logado() && (resource.data.uid == request.auth.uid || prof());
+      allow create: if logado() && request.resource.data.uid == request.auth.uid
+        && tid == request.resource.data.provaId + '_' + request.auth.uid
+        && request.resource.data.ate is timestamp;
+      // o oficial só pode aumentar a espera; a equipe (Instrutor para cima) pode liberar
+      allow update: if (logado() && resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid
+          && request.resource.data.provaId == resource.data.provaId && request.resource.data.ate >= resource.data.ate)
+        || prof();
+      allow delete: if prof();
     }
 
     // ---------- Histórico de ações (somente leitura para Comando e Sub Comando) ----------
