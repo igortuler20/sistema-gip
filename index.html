@@ -201,6 +201,10 @@ tr:hover td{background:rgba(255,255,255,.015)}
 .viewer-bar{display:flex;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg2)}
 .viewer-tit{flex:1;font-family:Rajdhani;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .viewer-body{flex:1;position:relative}
+.viewer-body.midia{display:flex;align-items:center;justify-content:center;background:#000}
+.viewer-video{max-width:100%;max-height:100%;width:100%;height:100%;background:#000;outline:none}
+.viewer-audio{text-align:center;display:grid;gap:12px;justify-items:center;padding:24px;max-width:560px;width:100%}.viewer-audio img{width:150px}.viewer-audio audio{width:100%}
+.viewer-body.midia iframe{background:#000}
 .viewer-body iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
 /* Recrutamento */
 .locked{opacity:.35;pointer-events:none;filter:grayscale(.4)}
@@ -363,7 +367,7 @@ const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const { initializeApp } = await import(FB+"firebase-app.js");
 const { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
         signOut } = await import(FB+"firebase-auth.js");
-const { getFirestore, Timestamp, doc, getDoc, getDocs, setDoc, updateDoc, addDoc, deleteDoc, collection, query, where, orderBy, limit,
+const { getFirestore, Timestamp, Bytes, doc, getDoc, getDocs, setDoc, updateDoc, addDoc, deleteDoc, collection, query, where, orderBy, limit,
         onSnapshot, serverTimestamp, writeBatch, runTransaction } = await import(FB+"firebase-firestore.js");
 
 const app = initializeApp(firebaseConfig);
@@ -844,21 +848,22 @@ function acadRenderConteudos(body){
   const lista = S.acad.lista.filter(x => gerir || x.publicado)
     .filter(x => !b || (x.titulo||"").toLowerCase().includes(b) || (x.descricao||"").toLowerCase().includes(b));
   if(!S.acad.carregado){ body.innerHTML = `<div class="card empty">Carregando…</div>`; return; }
+  const usoTxt = gerir ? `<p class="muted" style="font-size:12px;margin:-4px 0 10px">Espaço usado por arquivos enviados: <b>${fmtTam(espacoUsado())}</b> de cerca de 1 GB do plano gratuito.</p>` : "";
   if(!lista.length){
     body.innerHTML = `<div class="card placeholder"><div class="ico">📘</div><h3>Nenhum conteúdo ${b?"encontrado":"disponível"}</h3>
       <p class="muted">${gerir ? `Clique em <b>+ Novo conteúdo</b> para enviar uma página HTML ou cadastrar um link.` : `Quando a GIP liberar material para o seu cargo, ele aparece aqui.`}</p></div>`;
     return;
   }
-  body.innerHTML = `<div class="ac-grid">${lista.map(x => `
+  body.innerHTML = usoTxt + `<div class="ac-grid">${lista.map(x => `
     <div class="card ac-card ${x.publicado?"":"oculto"}">
-      <div class="ac-top"><span class="ac-ico">${x.url?"🔗":"📘"}</span>
+      <div class="ac-top"><span class="ac-ico">${ICO_CONT[tipoConteudo(x)]}</span>
         <div style="min-width:0"><h3 class="ac-tit">${esc(x.titulo)}</h3>
-        <div class="muted" style="font-size:12px">${x.url ? "Link externo" : "Página HTML · "+fmtTam(x.tamanho||0)}</div></div></div>
+        <div class="muted" style="font-size:12px">${NOME_CONT[tipoConteudo(x)]}${x.tamanho ? " · "+fmtTam(x.tamanho) : ""}</div></div></div>
       ${x.descricao ? `<p class="ac-desc">${esc(x.descricao)}</p>` : ""}
       ${gerir ? `<div class="muted" style="font-size:12px;margin-top:auto">👁️ ${esc(visTexto(x))}</div>
         <div class="muted" style="font-size:11px">Por ${esc(x.atualizadoPor||x.criadoPor||"—")} · ${fmtData(x.atualizadoEm||x.criadoEm)}</div>` : ""}
       <div class="actions" style="justify-content:flex-start;margin-top:10px">
-        <button class="btn sm primary" data-abrir="${esc(x.id)}">${x.url?"Abrir ↗":"Estudar"}</button>
+        <button class="btn sm primary" data-abrir="${esc(x.id)}">${BOT_CONT[tipoConteudo(x)]}</button>
         ${gerir ? `<button class="btn sm" data-editar="${esc(x.id)}">Editar</button><button class="btn sm bad" data-excluir="${esc(x.id)}">Excluir</button>` : ""}
       </div>
     </div>`).join("")}</div>`;
@@ -870,18 +875,58 @@ function acadRenderConteudos(body){
 const fmtTam = b => b > 1048576 ? (b/1048576).toFixed(1).replace(".",",")+" MB" : Math.max(1,Math.round(b/1024))+" KB";
 
 /* ---------- Visualizador de conteúdo (isolado do sistema) ---------- */
+const MIDIA_MAX = 100 * 1024 * 1024;   // 100 MB por vídeo/áudio
+const MIDIA_PARTE = 900 * 1024;        // bytes por documento (abaixo de 1 MiB)
+const tipoConteudo = x => x.midia ? x.midia : (x.url ? (embedUrl(x.url) ? "embed" : "link") : "html");
+// YouTube e Google Drive tocam dentro do sistema
+function embedUrl(u){
+  let m;
+  if((m = String(u).match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/i))) return `https://www.youtube-nocookie.com/embed/${m[1]}?rel=0&modestbranding=1`;
+  if((m = String(u).match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]{20,})/i))) return `https://drive.google.com/file/d/${m[1]}/preview`;
+  return null;
+}
+const ICO_CONT = { html:"📘", video:"🎬", audio:"🎧", embed:"▶️", link:"🔗" };
+const NOME_CONT = { html:"Página HTML", video:"Vídeo", audio:"Áudio", embed:"Vídeo (YouTube/Drive)", link:"Link externo" };
+const BOT_CONT = { html:"Estudar", video:"▶ Assistir", audio:"▶ Ouvir", embed:"▶ Assistir", link:"Abrir ↗" };
+
+// Baixa as partes do vídeo/áudio uma vez e guarda no navegador (economiza o tráfego do plano gratuito)
+async function midiaBlob(x, progresso){
+  const chave = `https://sistema-gip.local/midia/${x.id}/${tsMs(x.atualizadoEm)||0}`;
+  let cache = null;
+  try{ cache = await caches.open("gip-midia"); const r = await cache.match(chave); if(r) return await r.blob(); }catch(e){ cache = null; }
+  const total = x.nPartes || 0, pedacos = new Array(total);
+  let feitos = 0;
+  const baixar = async i => {
+    const d = await getDoc(doc(db,"cursos",x.id,"partes",String(i)));
+    const b = d.data()?.b; pedacos[i] = b && b.toUint8Array ? b.toUint8Array() : new Uint8Array(0);
+    progresso(Math.round(++feitos*100/total));
+  };
+  for(let i=0;i<total;i+=4) await Promise.all([i,i+1,i+2,i+3].filter(k=>k<total).map(baixar));
+  const blob = new Blob(pedacos, { type: x.mime || (x.midia==="audio" ? "audio/mpeg" : "video/mp4") });
+  if(cache){
+    try{
+      // limpa versões antigas do mesmo conteúdo antes de guardar a nova
+      for(const req of await cache.keys()) if(req.url.includes(`/midia/${x.id}/`)) await cache.delete(req);
+      await cache.put(chave, new Response(blob));
+    }catch(e){}
+  }
+  return blob;
+}
+
 async function acadAbrir(x){
   if(!x) return;
-  if(x.url){ window.open(x.url, "_blank", "noopener"); return; }
+  const tipo = tipoConteudo(x);
+  if(tipo==="link"){ window.open(x.url, "_blank", "noopener"); return; }
   const ov = document.createElement("div"); ov.className = "viewer";
   ov.innerHTML = `<div class="viewer-bar">
       <button class="btn sm" id="vFechar">← Voltar</button>
-      <b class="viewer-tit">📘 ${esc(x.titulo)}</b>
+      <b class="viewer-tit">${ICO_CONT[tipo]} ${esc(x.titulo)}</b>
       <button class="btn sm" id="vFull">⛶ Tela cheia</button>
     </div>
-    <div class="viewer-body"><div class="loader"><div class="spin"></div>Carregando…</div></div>`;
+    <div class="viewer-body"><div class="loader"><div class="spin"></div><span id="vProg">Carregando…</span></div></div>`;
   document.body.appendChild(ov); document.body.style.overflow = "hidden";
-  const fechar = () => { if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); ov.remove(); document.body.style.overflow = ""; document.removeEventListener("keydown", tecla); document.removeEventListener("fullscreenchange", fsMuda); };
+  let urlObj = null;
+  const fechar = () => { if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); ov.remove(); document.body.style.overflow = ""; if(urlObj) URL.revokeObjectURL(urlObj); document.removeEventListener("keydown", tecla); document.removeEventListener("fullscreenchange", fsMuda); };
   const tecla = e => { if(e.key==="Escape" && !document.fullscreenElement) fechar(); };
   const fsMuda = () => { const b = $("#vFull",ov); if(b) b.textContent = document.fullscreenElement ? "⤢ Sair da tela cheia" : "⛶ Tela cheia"; };
   document.addEventListener("fullscreenchange", fsMuda);
@@ -891,7 +936,26 @@ async function acadAbrir(x){
   };
   document.addEventListener("keydown", tecla);
   $("#vFechar",ov).onclick = fechar;
+  const body = $(".viewer-body",ov);
   try{
+    if(tipo==="embed"){
+      const fr = document.createElement("iframe");
+      fr.src = embedUrl(x.url); fr.title = x.titulo;
+      fr.setAttribute("allow", "autoplay; encrypted-media; fullscreen; picture-in-picture");
+      fr.setAttribute("allowfullscreen", ""); fr.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+      body.innerHTML = ""; body.appendChild(fr); body.classList.add("midia");
+      return;
+    }
+    if(tipo==="video" || tipo==="audio"){
+      const blob = await midiaBlob(x, p => { const el = $("#vProg",ov); if(el) el.textContent = `Carregando ${tipo==="audio"?"o áudio":"o vídeo"}… ${p}%`; });
+      if(!document.body.contains(ov)) return;
+      urlObj = URL.createObjectURL(blob);
+      body.innerHTML = tipo==="video"
+        ? `<video src="${urlObj}" controls autoplay playsinline controlslist="nodownload" class="viewer-video"></video>`
+        : `<div class="viewer-audio"><img src="${LOGO}" alt=""><h3>${esc(x.titulo)}</h3>${x.descricao?`<p class="muted">${esc(x.descricao)}</p>`:""}<audio src="${urlObj}" controls autoplay controlslist="nodownload"></audio></div>`;
+      body.classList.add("midia");
+      return;
+    }
     const snap = await getDocs(query(collection(db,"cursos",x.id,"partes"), orderBy("i")));
     const html = snap.docs.map(d => d.data().html || "").join("");
     if(!html) throw new Error("Página vazia.");
@@ -900,8 +964,8 @@ async function acadAbrir(x){
     fr.setAttribute("sandbox", "allow-scripts allow-forms allow-popups allow-modals allow-downloads");
     fr.srcdoc = html; fr.title = x.titulo;
     fr.setAttribute("allow", "fullscreen");
-    const body = $(".viewer-body",ov); body.innerHTML = ""; body.appendChild(fr);
-  }catch(e){ $(".viewer-body",ov).innerHTML = `<div class="msg err" style="margin:20px">${esc(errMsg(e))}</div>`; }
+    body.innerHTML = ""; body.appendChild(fr);
+  }catch(e){ body.innerHTML = `<div class="msg err" style="margin:20px">${esc(errMsg(e))}</div>`; }
 }
 
 /* ---------- Cadastro / edição de conteúdo ---------- */
@@ -909,41 +973,60 @@ function seletorCargos(sel, todas){
   return `<label class="check" style="margin-top:4px"><input type="checkbox" id="eTodas" ${todas?"checked":""}> <span>Todos os cargos</span></label>
     <div id="ePats" class="ac-pats ${todas?"hidden":""}">${S.acad.cargos.map(pt=>`<label class="check" style="margin:0"><input type="checkbox" data-pt="${esc(pt)}" ${sel.has(pt)?"checked":""}> <span>${esc(pt)}</span></label>`).join("")}</div>`;
 }
+const espacoUsado = () => S.acad.lista.reduce((a,c) => a + (c.tamanho||0), 0);
 function acadEditar(x){
   const novo = !x;
   const st = { arquivo:null, html:null };
-  let fonte = x?.url ? "link" : "html";
+  const tipoAtual = x ? tipoConteudo(x) : "html";
+  let fonte = tipoAtual==="video"||tipoAtual==="audio" ? "midia" : (tipoAtual==="embed"||tipoAtual==="link" ? "link" : "html");
+  const temArquivo = k => !novo && ((k==="html" && tipoAtual==="html") || (k==="midia" && (tipoAtual==="video"||tipoAtual==="audio")));
+  const manter = '<span class="muted" style="text-transform:none;font-weight:400">(deixe vazio para manter o atual)</span>';
   const m = modal(`
     <h3>${novo ? "Novo conteúdo de estudo" : "Editar conteúdo"}</h3>
-    <p class="muted" style="margin-bottom:14px">Envie uma página HTML (até 6 MB), que abre dentro do sistema, ou cadastre um link.</p>
+    <p class="muted" style="margin-bottom:14px">Tudo abre dentro do sistema, com opção de tela cheia.</p>
     <div class="field"><label>Formato</label>
-      <div class="tabs" id="eFonte" style="display:inline-flex">
-        <button data-k="html" class="${fonte==="html"?"active":""}">📄 Página HTML</button><button data-k="link" class="${fonte==="link"?"active":""}">🔗 Link</button>
+      <div class="tabs" id="eFonte" style="display:inline-flex;flex-wrap:wrap">
+        <button data-k="html" class="${fonte==="html"?"active":""}">📄 Página HTML</button>
+        <button data-k="midia" class="${fonte==="midia"?"active":""}">🎬 Vídeo ou áudio</button>
+        <button data-k="link" class="${fonte==="link"?"active":""}">▶️ YouTube / Drive / link</button>
       </div></div>
-    <div class="field"><label>Título</label><input class="input" id="eTit" maxlength="90" value="${esc(x?.titulo||"")}" placeholder="Ex.: Curso CFO"></div>
+    <div class="field"><label>Título</label><input class="input" id="eTit" maxlength="90" value="${esc(x?.titulo||"")}" placeholder="Ex.: Módulo 01 – Comunicação"></div>
     <div class="field"><label>Descrição (opcional)</label><textarea class="input" id="eDesc" rows="2" maxlength="300">${esc(x?.descricao||"")}</textarea></div>
-    <div class="field ${fonte==="html"?"":"hidden"}" id="eHtmlBox"><label>Arquivo HTML ${novo||x?.url?"":'<span class="muted" style="text-transform:none;font-weight:400">(deixe vazio para manter o atual)</span>'}</label>
-      <input class="input" type="file" id="eArq" accept=".html,.htm,text/html">
-      <div class="muted" id="eArqInfo" style="font-size:12px;margin-top:4px">${!novo && !x.url ? `Atual: ${fmtTam(x.tamanho||0)}` : ""}</div></div>
-    <div class="field ${fonte==="link"?"":"hidden"}" id="eUrlBox"><label>Endereço (https://…)</label><input class="input" id="eUrl" maxlength="400" value="${esc(x?.url||"")}" placeholder="https://"></div>
+    <div class="field ${fonte==="html"?"":"hidden"}" data-box="html"><label>Arquivo HTML (até 6 MB) ${temArquivo("html")?manter:""}</label>
+      <input class="input" type="file" data-arq="html" accept=".html,.htm,text/html">
+      <div class="muted" data-info="html" style="font-size:12px;margin-top:4px">${temArquivo("html") ? `Atual: ${fmtTam(x.tamanho||0)}` : ""}</div></div>
+    <div class="field ${fonte==="midia"?"":"hidden"}" data-box="midia"><label>Arquivo de vídeo ou áudio (até 100 MB) ${temArquivo("midia")?manter:""}</label>
+      <input class="input" type="file" data-arq="midia" accept="video/mp4,video/webm,video/*,audio/*">
+      <div class="muted" data-info="midia" style="font-size:12px;margin-top:4px">${temArquivo("midia") ? `Atual: ${NOME_CONT[tipoAtual]} · ${fmtTam(x.tamanho||0)}` : "Formatos: MP4 ou WEBM (vídeo); MP3, M4A, WAV ou OGG (áudio)."}</div>
+      <div class="muted" style="font-size:11px;margin-top:4px">Espaço usado na Academia: <b>${fmtTam(espacoUsado())}</b> de cerca de 1 GB do plano gratuito. Vídeos grandes: prefira YouTube (não listado).</div></div>
+    <div class="field ${fonte==="link"?"":"hidden"}" data-box="link"><label>Endereço (https://…)</label><input class="input" id="eUrl" maxlength="400" value="${esc(x?.url||"")}" placeholder="https://youtu.be/…">
+      <div class="muted" style="font-size:11px;margin-top:4px">Vídeos do YouTube e do Google Drive tocam dentro do sistema. Outros links abrem em nova aba.</div></div>
     <div class="field"><label>Quem pode ver</label>
       <label class="check" style="margin-top:4px"><input type="checkbox" id="ePub" ${(x?x.publicado:true)?"checked":""}> <span><b>Publicado</b> (desmarque para deixar oculto dos militares)</span></label>
       ${seletorCargos(new Set(x?.patentes||[]), x?x.paraTodas:true)}
       <p class="muted" style="font-size:11px;margin-top:6px">A equipe da GIP vê tudo, inclusive o que está oculto.</p></div>
     <div id="eMsg"></div>
     <div class="foot"><button class="btn" id="cancel">Cancelar</button><button class="btn primary" id="conf">${novo?"Salvar":"Salvar alterações"}</button></div>`);
-  m.querySelector(".modal").style.maxWidth = "620px";
+  m.querySelector(".modal").style.maxWidth = "660px";
   $("#eFonte",m).onclick = e => { const b=e.target.closest("[data-k]"); if(!b) return; fonte=b.dataset.k;
     $("#eFonte",m).querySelectorAll("button").forEach(z=>z.classList.toggle("active", z.dataset.k===fonte));
-    $("#eHtmlBox",m).classList.toggle("hidden", fonte!=="html"); $("#eUrlBox",m).classList.toggle("hidden", fonte!=="link"); };
+    m.querySelectorAll("[data-box]").forEach(z => z.classList.toggle("hidden", z.dataset.box!==fonte)); };
   $("#eTodas",m).onchange = e => $("#ePats",m).classList.toggle("hidden", e.target.checked);
-  $("#eArq",m).onchange = async e => {
-    const f = e.target.files[0]; st.arquivo = null; st.html = null;
+  const nomeSemExt = f => f.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").trim().slice(0,90);
+  m.querySelector('[data-arq="html"]').onchange = async e => {
+    const f = e.target.files[0], info = m.querySelector('[data-info="html"]'); st.arquivo = null; st.html = null;
     if(!f) return;
-    if(f.size > ARQ_MAX){ $("#eArqInfo",m).innerHTML = `<span style="color:var(--bad)">Arquivo de ${fmtTam(f.size)}: o limite é 6 MB.</span>`; return; }
-    st.html = await f.text(); st.arquivo = f;
-    $("#eArqInfo",m).textContent = `${f.name} · ${fmtTam(f.size)}`;
-    if(!$("#eTit",m).value.trim()){ const t = (st.html.match(/<title[^>]*>([^<]*)<\/title>/i)||[])[1]; $("#eTit",m).value = (t || f.name.replace(/\.html?$/i,"")).trim().slice(0,90); }
+    if(f.size > ARQ_MAX){ info.innerHTML = `<span style="color:var(--bad)">Arquivo de ${fmtTam(f.size)}: o limite é 6 MB.</span>`; return; }
+    st.html = await f.text(); st.arquivo = f; info.textContent = `${f.name} · ${fmtTam(f.size)}`;
+    if(!$("#eTit",m).value.trim()){ const t = (st.html.match(/<title[^>]*>([^<]*)<\/title>/i)||[])[1]; $("#eTit",m).value = (t || nomeSemExt(f)).trim().slice(0,90); }
+  };
+  m.querySelector('[data-arq="midia"]').onchange = e => {
+    const f = e.target.files[0], info = m.querySelector('[data-info="midia"]'); st.midia = null;
+    if(!f) return;
+    if(!/^(video|audio)\//.test(f.type)){ info.innerHTML = `<span style="color:var(--bad)">Escolha um arquivo de vídeo ou áudio.</span>`; return; }
+    if(f.size > MIDIA_MAX){ info.innerHTML = `<span style="color:var(--bad)">Arquivo de ${fmtTam(f.size)}: o limite é 100 MB. Para vídeos maiores, use o YouTube (não listado).</span>`; return; }
+    st.midia = f; info.textContent = `${f.type.startsWith("audio")?"🎧 Áudio":"🎬 Vídeo"} · ${f.name} · ${fmtTam(f.size)}`;
+    if(!$("#eTit",m).value.trim()) $("#eTit",m).value = nomeSemExt(f);
   };
   $("#cancel",m).onclick = () => m.remove();
   $("#conf",m).onclick = async () => {
@@ -953,14 +1036,17 @@ function acadEditar(x){
     const erro = t => { $("#eMsg",m).innerHTML = `<div class="msg err">${esc(t)}</div>`; };
     if(titulo.length < 2) return erro("Informe o título.");
     if(fonte==="link" && !/^https:\/\/\S+$/i.test(url)) return erro("Informe um endereço que comece com https://");
-    if(fonte==="html" && (novo || x.url) && !st.html) return erro("Escolha o arquivo HTML.");
+    if(fonte==="html" && !temArquivo("html") && !st.html) return erro("Escolha o arquivo HTML.");
+    if(fonte==="midia" && !temArquivo("midia") && !st.midia) return erro("Escolha o arquivo de vídeo ou áudio.");
     if(!paraTodas && !patentes.length) return erro("Marque pelo menos um cargo, ou escolha Todos os cargos.");
     const visivelPara = !publicado ? [] : (paraTodas ? ["todos"] : patentes);
     const bt = $("#conf",m); bt.disabled = true; bt.textContent = "Salvando…";
+    S.acad._editando = true;
     try{
       const ref = novo ? doc(collection(db,"cursos")) : doc(db,"cursos",x.id);
       const dados = { titulo, descricao, tipo:"conteudo", publicado, paraTodas, patentes: paraTodas?[]:patentes, visivelPara,
         url: fonte==="link" ? url : null, atualizadoPor:S.perfil.nome, atualizadoEm:serverTimestamp() };
+      if(fonte!=="midia"){ dados.midia = null; dados.mime = null; }
       if(novo){ dados.criadoPor = S.perfil.nome; dados.criadoEm = serverTimestamp(); dados.ordem = 999; }
       const antigas = novo ? 0 : (x.nPartes||0);
       let nPartes = antigas;
@@ -972,6 +1058,18 @@ function acadEditar(x){
         }
         nPartes = partes.length; dados.tamanho = st.arquivo.size;
       }
+      if(fonte==="midia" && st.midia){
+        const buf = new Uint8Array(await st.midia.arrayBuffer());
+        const total = Math.ceil(buf.length / MIDIA_PARTE);
+        let feitos = 0;
+        const enviar = async i => {
+          await setDoc(doc(db,"cursos",ref.id,"partes",String(i)), { i, b: Bytes.fromUint8Array(buf.subarray(i*MIDIA_PARTE, (i+1)*MIDIA_PARTE)) });
+          bt.textContent = `Enviando ${Math.round(++feitos*100/total)}%…`;
+        };
+        for(let i=0;i<total;i+=4) await Promise.all([i,i+1,i+2,i+3].filter(k=>k<total).map(enviar));
+        nPartes = total; dados.tamanho = st.midia.size;
+        dados.midia = st.midia.type.startsWith("audio") ? "audio" : "video"; dados.mime = st.midia.type;
+      }
       if(fonte==="link"){ nPartes = 0; dados.tamanho = 0; }
       dados.nPartes = nPartes;
       for(let i=nPartes;i<antigas;i++){ try{ await deleteDoc(doc(db,"cursos",ref.id,"partes",String(i))); }catch(e){} }
@@ -979,6 +1077,7 @@ function acadEditar(x){
       await log(novo ? "Conteúdo publicado na Academia" : "Conteúdo da Academia editado", null, `${titulo} · ${visTexto({publicado,paraTodas,patentes})}`);
       toast(novo ? "Conteúdo salvo." : "Alterações salvas."); m.remove();
     }catch(e){ erro(errMsg(e)); bt.disabled = false; bt.textContent = "Salvar"; }
+    finally{ S.acad._editando = false; render(); }
   };
 }
 
