@@ -877,12 +877,18 @@ async function acadAbrir(x){
   ov.innerHTML = `<div class="viewer-bar">
       <button class="btn sm" id="vFechar">← Voltar</button>
       <b class="viewer-tit">📘 ${esc(x.titulo)}</b>
-      <button class="btn sm" id="vAba" disabled>Abrir em nova aba ↗</button>
+      <button class="btn sm" id="vFull">⛶ Tela cheia</button>
     </div>
     <div class="viewer-body"><div class="loader"><div class="spin"></div>Carregando…</div></div>`;
   document.body.appendChild(ov); document.body.style.overflow = "hidden";
-  const fechar = () => { ov.remove(); document.body.style.overflow = ""; if(ov._url) URL.revokeObjectURL(ov._url); document.removeEventListener("keydown", tecla); };
-  const tecla = e => { if(e.key==="Escape") fechar(); };
+  const fechar = () => { if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); ov.remove(); document.body.style.overflow = ""; document.removeEventListener("keydown", tecla); document.removeEventListener("fullscreenchange", fsMuda); };
+  const tecla = e => { if(e.key==="Escape" && !document.fullscreenElement) fechar(); };
+  const fsMuda = () => { const b = $("#vFull",ov); if(b) b.textContent = document.fullscreenElement ? "⤢ Sair da tela cheia" : "⛶ Tela cheia"; };
+  document.addEventListener("fullscreenchange", fsMuda);
+  $("#vFull",ov).onclick = () => {
+    if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+    else (ov.requestFullscreen ? ov.requestFullscreen() : Promise.reject()).catch(() => toast("Este navegador não permitiu a tela cheia.", true));
+  };
   document.addEventListener("keydown", tecla);
   $("#vFechar",ov).onclick = fechar;
   try{
@@ -893,10 +899,8 @@ async function acadAbrir(x){
     // sem allow-same-origin: a página roda isolada e não acessa a conta nem os dados do sistema
     fr.setAttribute("sandbox", "allow-scripts allow-forms allow-popups allow-modals allow-downloads");
     fr.srcdoc = html; fr.title = x.titulo;
+    fr.setAttribute("allow", "fullscreen");
     const body = $(".viewer-body",ov); body.innerHTML = ""; body.appendChild(fr);
-    ov._url = URL.createObjectURL(new Blob([html], {type:"text/html"}));
-    const ba = $("#vAba",ov); ba.disabled = false;
-    ba.onclick = () => window.open(ov._url, "_blank", "noopener");
   }catch(e){ $(".viewer-body",ov).innerHTML = `<div class="msg err" style="margin:20px">${esc(errMsg(e))}</div>`; }
 }
 
