@@ -1,5 +1,5 @@
 // Testes das regras do Firestore no emulador. Uso:
-//   cd test-rules && npm i && npx -y firebase-tools@13 emulators:exec --only firestore --project demo-gip "node regras.test.mjs"
+//   cp firestore.rules test-rules/ && cd test-rules && npm i && npx -y firebase-tools@13 emulators:exec --only firestore --project demo-gip "node regras.test.mjs"   (o emulador exige as regras dentro desta pasta)
 import { initializeTestEnvironment, assertSucceeds, assertFails } from "@firebase/rules-unit-testing";
 import { readFileSync } from "fs";
 import { doc, getDoc, setDoc, updateDoc, writeBatch, collection, getDocs, Timestamp, serverTimestamp } from "firebase/firestore";
