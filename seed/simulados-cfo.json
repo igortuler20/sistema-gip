@@ -1,0 +1,312 @@
+{
+ "01": [
+  {
+   "q": "Um oficial modula: “BRAVO, código 3, em ocorrência de caixa eletrônico”. Qual a ordem que ele seguiu?",
+   "op": [
+    "Mensagem, sigla e código",
+    "Sigla da viatura, código e mensagem curta",
+    "Código, mensagem e nome do oficial",
+    "Nome do oficial, sigla e localização"
+   ],
+   "c": 1
+  },
+  {
+   "q": "Quanto tempo deve durar, em média, cada fala no rádio?",
+   "op": [
+    "De 5 a 8 segundos",
+    "O tempo que for preciso",
+    "De 15 a 20 segundos",
+    "Até 1 minuto"
+   ],
+   "c": 0
+  },
+  {
+   "q": "Você ouviu a palavra “prioridade” no rádio. O que fazer?",
+   "op": [
+    "Repetir sua mensagem mais alto",
+    "Mudar para o canal da sua divisão sem avisar",
+    "Continuar, se a sua mensagem for curta",
+    "Encerrar a fala e liberar o rádio"
+   ],
+   "c": 3
+  },
+  {
+   "q": "Um colega pergunta onde você está. Qual código Q ele está pedindo?",
+   "op": [
+    "QRU",
+    "QRA",
+    "QTI",
+    "QTH"
+   ],
+   "c": 3
+  },
+  {
+   "q": "Na escala numérica, “Código 4” indica:",
+   "op": [
+    "Fogo aberto",
+    "Situação sob controle",
+    "Investigando a área",
+    "Início de patrulha"
+   ],
+   "c": 1
+  },
+  {
+   "q": "Você precisa avisar o departamento que entrou em serviço, sem ocupar o rádio. Onde faz isso?",
+   "op": [
+    "Não é preciso avisar",
+    "No canal do C.O.R.E",
+    "No chat da polícia, com /pd",
+    "No QSY geral, por voz"
+   ],
+   "c": 2
+  }
+ ],
+ "02": [
+  {
+   "q": "A viatura parou atrás do carro suspeito. Dos quatro tripulantes, quem sai primeiro?",
+   "op": [
+    "O P3",
+    "O P1",
+    "O P2",
+    "O P4"
+   ],
+   "c": 2
+  },
+  {
+   "q": "Sua equipe vai começar o Código 0 com quatro oficiais. Qual o problema de levar o P4?",
+   "op": [
+    "Porque só o Comando pode ser P4",
+    "Porque o P4 não pode portar arma",
+    "Porque atrapalha a modulação",
+    "Não sobra espaço para levar o detido"
+   ],
+   "c": 3
+  },
+  {
+   "q": "Numa abordagem, o civil diz que não vai mostrar documento nenhum. Qual o seu próximo passo?",
+   "op": [
+    "Detê-lo, levar ao DP e requisitar o documento no sistema",
+    "Revistar o veículo dele na hora",
+    "Liberá-lo com uma advertência verbal",
+    "Aplicar multa e seguir a patrulha"
+   ],
+   "c": 0
+  },
+  {
+   "q": "Um amigo seu é pego cometendo uma infração. O que o regulamento diz?",
+   "op": [
+    "Ninguém sai da lei por ser conhecido",
+    "Chame outra viatura para não se envolver",
+    "Basta dar uma advertência verbal",
+    "Você pode liberar se for a primeira vez"
+   ],
+   "c": 0
+  },
+  {
+   "q": "Qual destas condutas é PROIBIDA em serviço?",
+   "op": [
+    "Usar taser em uma pessoa dentro do veículo",
+    "Anunciar a patrulha no /pd",
+    "Cumprir a ordem de um superior",
+    "Pedir a identificação de um civil"
+   ],
+   "c": 0
+  },
+  {
+   "q": "Na patrulha pela cidade, você vê um civil de máscara andando na rua. Qual a situação dele?",
+   "op": [
+    "Só pode ser abordado com ordem do Comando",
+    "É suspeito em potencial: pode ser revistado e multado",
+    "Não pode ser abordado",
+    "Deve ser preso imediatamente"
+   ],
+   "c": 1
+  }
+ ],
+ "03": [
+  {
+   "q": "No acompanhamento, quem NUNCA deve modular?",
+   "op": [
+    "O P3",
+    "O P1",
+    "O P4",
+    "O P2"
+   ],
+   "c": 1
+  },
+  {
+   "q": "O helicóptero da GRAER entrou no acompanhamento que sua viatura modulava. Como fica a modulação?",
+   "op": [
+    "Passa para a viatura mais próxima",
+    "Passa para o GTM",
+    "Continua com a primária até o fim",
+    "Passa a ser prioridade da GRAER"
+   ],
+   "c": 3
+  },
+  {
+   "q": "A viatura primária perdeu o visual do suspeito. Quem deve assumir?",
+   "op": [
+    "A secundária",
+    "A terciária",
+    "Qualquer viatura que estiver mais rápida",
+    "Ninguém: encerra o acompanhamento"
+   ],
+   "c": 0
+  },
+  {
+   "q": "O suspeito entrou num beco estreito seguido pela primária. O que a secundária faz?",
+   "op": [
+    "Ultrapassa a primária dentro do beco",
+    "Para na entrada do beco e aguarda",
+    "Contorna por outra rota, para as duas não ficarem presas",
+    "Entra no beco logo atrás"
+   ],
+   "c": 2
+  },
+  {
+   "q": "Ao montar um bloqueio, o que nunca pode acontecer?",
+   "op": [
+    "Usar mais de uma viatura",
+    "Avisar a central do bloqueio",
+    "Fechar totalmente a única rota de fuga",
+    "Manter o giroflex ligado"
+   ],
+   "c": 2
+  },
+  {
+   "q": "Sua viatura é alvejada em movimento. Qual a conduta certa?",
+   "op": [
+    "Revidar dirigindo, sem avisar ninguém",
+    "Acelerar em linha reta para alcançar o suspeito",
+    "Reduzir, afastar-se, evitar a linha reta e avisar a central",
+    "Parar a viatura no meio da via"
+   ],
+   "c": 2
+  }
+ ],
+ "04": [
+  {
+   "q": "Três verbos resumem toda abordagem. Quais são?",
+   "op": [
+    "Cercar, revistar e prender",
+    "Observar, esperar e agir",
+    "Cobrir, comunicar e controlar",
+    "Abordar, multar e liberar"
+   ],
+   "c": 2
+  },
+  {
+   "q": "Ao dar a parada, o que deve ser informado pelo rádio?",
+   "op": [
+    "Nome do motorista e destino",
+    "Modelo e cor, localização, ocupantes e placa",
+    "Só a localização",
+    "Apenas a placa"
+   ],
+   "c": 1
+  },
+  {
+   "q": "Você e seu parceiro param um carro e descem cinco ocupantes. Qual a conduta?",
+   "op": [
+    "Encerrar a abordagem",
+    "Seguir sozinho, com cuidado",
+    "Chamar QRR",
+    "Liberar parte dos abordados"
+   ],
+   "c": 2
+  },
+  {
+   "q": "Você parou um carro numa abordagem de trânsito. Ao descer, por qual lado do veículo você se aproxima do motorista?",
+   "op": [
+    "Pelo pneu traseiro esquerdo",
+    "Pela frente do veículo",
+    "Pelo para-choque dianteiro",
+    "Pela porta do passageiro"
+   ],
+   "c": 0
+  },
+  {
+   "q": "O que é obrigatório antes de revistar um suspeito?",
+   "op": [
+    "Fundamento e positivo no teste residual",
+    "Autorização do Comando por rádio",
+    "Algemar o suspeito",
+    "Ter pelo menos 4 policiais"
+   ],
+   "c": 0
+  },
+  {
+   "q": "Sobre a revista em uma mulher, qual alternativa está correta?",
+   "op": [
+    "Qualquer policial pode revistar, sem regra",
+    "Mulheres não podem ser revistadas",
+    "A prioridade é de uma policial",
+    "Só o P1 pode revistar"
+   ],
+   "c": 2
+  }
+ ],
+ "05": [
+  {
+   "q": "Antes de usar a força, o oficial pensa: isso resolve? Há algo menos agressivo? É o mínimo preciso? Essas perguntas são:",
+   "op": [
+    "Adequação, necessidade e proporcionalidade estrita",
+    "Legalidade, hierarquia e disciplina",
+    "Presença, verbalização e força letal",
+    "Cobrir, comunicar e controlar"
+   ],
+   "c": 0
+  },
+  {
+   "q": "Agredir um suspeito já algemado fere qual princípio?",
+   "op": [
+    "Proporcionalidade estrita",
+    "Hierarquia",
+    "Adequação",
+    "Presença policial"
+   ],
+   "c": 0
+  },
+  {
+   "q": "No giroflex, o 2º estágio (sirene intermitente) significa:",
+   "op": [
+    "Fim da ocorrência",
+    "Urgência máxima com risco à vida",
+    "Atenção, estou vindo, abra caminho",
+    "Patrulhamento sem emergência"
+   ],
+   "c": 2
+  },
+  {
+   "q": "Um veículo furou a barreira e seguiu avançando mesmo com os pneus furados. O que está liberado?",
+   "op": [
+    "Apenas advertência",
+    "Código 0",
+    "Código 5",
+    "Código 1"
+   ],
+   "c": 2
+  },
+  {
+   "q": "Quando os itens de criminosos abatidos podem ser apreendidos?",
+   "op": [
+    "2 minutos após o último disparo inimigo",
+    "Após 10 minutos sem disparos",
+    "Imediatamente após o primeiro abatido",
+    "Só no fim do expediente"
+   ],
+   "c": 0
+  },
+  {
+   "q": "Em uma detenção, os direitos de Miranda são:",
+   "op": [
+    "Lidos apenas pelo juiz",
+    "Só exigidos em Código 5",
+    "Opcionais, a critério do policial",
+    "Obrigatórios em qualquer detenção"
+   ],
+   "c": 3
+  }
+ ]
+}

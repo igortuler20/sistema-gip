@@ -132,10 +132,10 @@ tr:hover td{background:rgba(255,255,255,.015)}
 
 /* Modal */
 .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
-.modal{width:100%;max-width:460px;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:22px}
+.modal{width:100%;max-width:460px;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:22px;max-height:calc(100vh - 32px);overflow:auto}
 .modal h3{font-size:20px;text-transform:uppercase;margin-bottom:6px}
 .modal .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
-.toast{position:fixed;bottom:20px;right:20px;background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--ok);padding:12px 16px;border-radius:10px;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:360px}
+.toast{z-index:90!important;position:fixed;bottom:20px;right:20px;background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--ok);padding:12px 16px;border-radius:10px;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:360px}
 .toast.err{border-left-color:var(--bad)}
 .loader{display:flex;align-items:center;justify-content:center;height:100%;flex-direction:column;gap:14px;color:var(--muted)}
 .spin{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--blue2);border-radius:50%;animation:s 1s linear infinite}
@@ -201,6 +201,27 @@ tr:hover td{background:rgba(255,255,255,.015)}
 .ac-thumb:hover .play{transform:translate(-50%,-50%) scale(1.08)}
 .ac-thumb .dur{position:absolute;right:8px;bottom:8px;z-index:1;background:rgba(0,0,0,.78);color:#fff;font-size:12px;font-weight:700;padding:2px 7px;border-radius:6px}
 .ac-obs{font-size:12.5px;color:var(--soft);margin:2px 0 0;padding-left:18px}.ac-obs li{margin:2px 0}
+.badge.visto{margin-left:auto;flex:none;align-self:flex-start;font-size:11px}
+.ac-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}.ac-tags .badge{font-size:11px}
+.trilha{margin-bottom:14px;display:grid;gap:6px;border-left:4px solid var(--c,#0066FF)}
+.trilha .tr-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.trilha .tr-top b{font-family:Rajdhani,Inter,sans-serif;font-size:18px;text-transform:uppercase;letter-spacing:.4px}
+.trilha .tr-itens{display:flex;flex-wrap:wrap;gap:6px;font-size:12px}
+.trilha .tr-itens span{padding:3px 9px;border-radius:20px;border:1px solid var(--line);color:var(--muted)}
+.trilha .tr-itens span.ok{border-color:rgba(31,184,106,.5);color:#7FF0B4;background:rgba(31,184,106,.1)}
+.sim-q{padding:12px 0;border-bottom:1px solid var(--line)}.sim-q>b{display:block;margin-bottom:8px;font-size:14px;line-height:1.35}
+.sim-op{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:9px;margin:5px 0;cursor:pointer;font-size:13.5px}
+.sim-op:hover{border-color:#3a6fd6}.sim-op input{margin-top:2px}
+.sim-op.certa{border-color:var(--ok);background:rgba(31,184,106,.12)}.sim-op.errada{border-color:var(--bad);background:rgba(229,72,77,.12)}
+.sim-res{display:flex;align-items:center;gap:14px;padding:14px;border-radius:12px;margin-top:14px;background:rgba(0,102,255,.1);border:1px solid rgba(0,102,255,.35)}
+.sim-res b.n{font-family:Rajdhani,Inter,sans-serif;font-size:40px;line-height:1}
+.btn.pulse{animation:pulseBtn 1.2s ease-in-out infinite}@keyframes pulseBtn{50%{box-shadow:0 0 0 6px rgba(0,102,255,.35)}}
+.req-lista{display:grid;gap:2px;max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:2px 10px 10px}
+.validar-pg{position:fixed;inset:0;z-index:95;overflow:auto;background:radial-gradient(1200px 700px at 50% -10%,#163a7a 0%,var(--bg) 60%);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px}
+.val-ok{border:1px solid rgba(31,184,106,.5);background:rgba(31,184,106,.08);border-radius:12px;padding:16px}
+.val-ok h4{color:#7FF0B4;font-family:Rajdhani,Inter,sans-serif;font-size:20px;margin:0 0 10px;text-transform:uppercase}
+.val-ok dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14px}.val-ok dt{color:var(--muted)}.val-ok dd{margin:0;font-weight:600}
+.dc-ev{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
 .thumb-prev{width:220px;aspect-ratio:16/9;border-radius:8px;background:#05080f center/cover no-repeat;border:1px solid var(--line);margin-top:6px}
 .ac-pats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:8px;padding:10px;background:var(--bg2);border:1px solid var(--line);border-radius:10px}
 .pt-row{display:grid;grid-template-columns:30px 1fr auto auto;gap:8px;align-items:center;margin-bottom:6px}
@@ -421,9 +442,10 @@ function telaLogin(aviso=""){
     <div class="field"><label>ID (passaporte)</label><input class="input" id="id" required inputmode="numeric" pattern="[0-9]+" maxlength="10" autocomplete="username" placeholder="Ex.: 663"></div>
     <div class="field"><label>Senha</label><input class="input" type="password" id="senha" required autocomplete="current-password"></div>
     <button class="btn primary block" id="b">Entrar</button>
-    <div class="auth-foot"><a id="esqueci">Esqueci minha senha</a> · <a id="cad">Criar conta</a></div>
+    <div class="auth-foot"><a id="esqueci">Esqueci minha senha</a> · <a id="cad">Criar conta</a><br><a id="valCert" style="display:inline-block;margin-top:8px">🏅 Validar um certificado</a></div>
   </form></div>`;
   $("#cad").onclick = telaCadastro;
+  $("#valCert").onclick = () => telaValidar("");
   $("#esqueci").onclick = telaEsqueci;
   $("#f").onsubmit = async e => {
     e.preventDefault(); const b=$("#b"); b.disabled=true; b.textContent="Entrando…";
@@ -726,7 +748,8 @@ const ST_SOL = {
   corrigida:{t:"Corrigida", c:"ok"}, expirada:{t:"Horário perdido", c:"muted"}
 };
 S.acad = { lista:[], cargos:[...CARGOS_MIL_PADRAO], tab:"conteudo", busca:"", carregado:false,
-  provas:[], provasOk:false, minhas:[], solic:[], solTab:"pendente", conclusoes:[], tentativas:{}, estProva:"" };
+  provas:[], provasOk:false, minhas:[], solic:[], solTab:"pendente", conclusoes:[], tentativas:{}, estProva:"",
+  prog:{vistos:{}, simulados:{}}, progTodos:[], discord:null };
 // Sigla do curso da prova (ex.: CFO), usada nos selos de curso concluído
 const siglaProva = pv => (pv && (pv.sigla || (pv.titulo||"").replace(/^prova\s+(do|da|de)\s+(curso\s+)?/i,""))) || "Curso";
 const siglaPorId = id => { const pv = S.acad.provas.find(x=>x.id===id); return pv ? siglaProva(pv) : (S.acad.conclusoes.find(c=>c.provaId===id)?.sigla || "Curso"); };
@@ -814,18 +837,173 @@ function acadIniciarListeners(){
     rer();
   }, e => console.warn("tentativas", e)));
 
+  // Meu progresso de estudo (conteúdos assistidos e melhor nota nos simulados)
+  S.unsub.push(onSnapshot(doc(db,"progresso",auth.currentUser.uid), snap => {
+    const d = snap.exists() ? snap.data() : {}; S.acad.prog = { vistos:d.vistos||{}, simulados:d.simulados||{} };
+    rer();
+  }, e => console.warn("progresso", e)));
+  if(prof){
+    S.unsub.push(onSnapshot(collection(db,"progresso"), snap => { S.acad.progTodos = snap.docs.map(d => ({uid:d.id, ...d.data()})); if(S.acad.tab==="estatisticas") rer(); }, e => console.warn("progresso (todos)", e)));
+    S.unsub.push(onSnapshot(doc(db,"config","discord"), snap => { S.acad.discord = snap.exists() ? snap.data() : {}; discordVarrer(); if(S.acad.tab==="gerir") rer(); }, e => console.warn("discord", e)));
+  }
+
   // Todas as solicitações (Instrutor para cima)
   if(prof){
     S.unsub.push(onSnapshot(query(collection(db,"solicitacoes"), orderBy("criadoEm","desc"), limit(300)), snap => {
       S.acad.solic = snap.docs.map(d => ({id:d.id, ...d.data()}));
       const pend = S.acad.solic.filter(s => s.status==="pendente").length;
       const pill = $("#pillAcad"); if(pill){ pill.textContent = pend; pill.classList.toggle("hidden", !pend); }
+      discordVarrer();
       rer();
     }, e => console.warn("solicitações", e)));
   }
   // Atualiza contagens regressivas da tela de provas
   const t = setInterval(() => { if(S.page==="academia" && ["provas","solicitacoes"].includes(S.acad.tab) && !document.querySelector(".modal-bg,.viewer,.exam")) render(); }, 30000);
   S.unsub.push(() => clearInterval(t));
+}
+
+/* ---------- Progresso de estudo ---------- */
+const vistoEm = id => S.acad.prog.vistos?.[id];
+const simNota = id => S.acad.prog.simulados?.[id];
+const reqDe = pv => Array.isArray(pv?.requisitos) ? pv.requisitos : [];
+const reqFalta = pv => reqDe(pv).filter(id => !vistoEm(id));
+const nomeConteudo = id => S.acad.lista.find(c => c.id===id)?.titulo || "Conteúdo indisponível";
+async function salvarProgresso(dados){
+  await setDoc(doc(db,"progresso",auth.currentUser.uid), { ...dados, nome:S.perfil.nome, passaporte:S.perfil.passaporte||"", atualizadoEm:serverTimestamp() }, { merge:true });
+}
+async function marcarVisto(x){
+  if(!x || vistoEm(x.id)) return;
+  const fila = (S.acad._marcando ||= new Set()); if(fila.has(x.id)) return; fila.add(x.id);
+  try{ await salvarProgresso({ vistos:{ [x.id]: serverTimestamp() } }); toast(`✓ “${x.titulo}” concluído.`); }
+  catch(e){ console.warn("progresso", e); fila.delete(x.id); }
+}
+// Trilhas: provas abertas que exigem conteúdos antes da solicitação
+function htmlTrilhas(){
+  return S.acad.provas.filter(pv => pv.ativa && reqDe(pv).length).map(pv => {
+    const req = reqDe(pv), feitos = req.filter(id => vistoEm(id)).length, pct = Math.round(feitos*100/req.length), ok = feitos===req.length;
+    return `<div class="card trilha" style="--c:${ok?"#1fb86a":"#0066FF"}">
+      <div class="tr-top"><b>🎯 Trilha ${esc(siglaProva(pv))}</b><span class="muted" style="font-size:13px"><b style="color:#fff">${feitos}</b> de ${req.length} conteúdos obrigatórios</span></div>
+      <div class="meter" style="--c:${ok?"#1fb86a":"#0066FF"}"><b style="width:${pct}%"></b></div>
+      <div class="tr-itens">${req.map(id => `<span class="${vistoEm(id)?"ok":""}">${vistoEm(id)?"✓ ":""}${esc(nomeConteudo(id))}</span>`).join("")}</div>
+      <div class="muted" style="font-size:12px">${ok ? `Tudo pronto! <a data-irprovas style="cursor:pointer;color:#7fb2ff;font-weight:600">Solicite a ${esc(pv.titulo)} →</a>` : `Assista a todos para liberar a solicitação da ${esc(pv.titulo)}. Vídeos contam ao chegar perto do fim; páginas, depois de 1 minuto abertas.`}</div>
+    </div>`; }).join("");
+}
+
+/* ---------- Simulado (treino, não vale nota) ---------- */
+// Formato de edição: "? pergunta" · "* alternativa correta" · "- alternativa errada"
+function simParaTexto(l){ return (l||[]).map(q => ["? "+q.q, ...q.op.map((o,i) => (i===q.c?"* ":"- ")+o)].join("\n")).join("\n\n"); }
+function simDeTexto(t){
+  const l = []; let q = null;
+  String(t||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean).forEach(x => {
+    const m = x.match(/^([?*-])\s*(.+)$/); if(!m) throw new Error(`Linha sem marcador (?, * ou -): “${x.slice(0,50)}”`);
+    if(m[1]==="?"){ q = { q:m[2], op:[], c:-1 }; l.push(q); return; }
+    if(!q) throw new Error("Comece cada pergunta com “?”.");
+    if(m[1]==="*"){ if(q.c>=0) throw new Error(`A pergunta ${l.length} tem mais de uma alternativa correta.`); q.c = q.op.length; }
+    q.op.push(m[2]);
+  });
+  l.forEach((q,i) => { if(q.op.length < 2) throw new Error(`A pergunta ${i+1} precisa de pelo menos 2 alternativas.`); if(q.c < 0) throw new Error(`Marque a alternativa correta da pergunta ${i+1} com “*”.`); });
+  if(l.length > 30) throw new Error("O simulado aceita até 30 perguntas.");
+  return l;
+}
+function simuladoAbrir(x){
+  if(!x?.simulado?.length) return;
+  const qs = embaralhar(x.simulado.map(q => ({ q:q.q, op: embaralhar(q.op.map((t,i) => ({t, ok:i===q.c}))) })));
+  const ant = simNota(x.id);
+  const m = modal(`
+    <h3>📝 Simulado</h3>
+    <p class="muted" style="margin-bottom:6px">${esc(x.titulo)} · ${qs.length} perguntas · treino, <b>não vale nota</b>${ant!==undefined?` · seu melhor resultado: <b>${ant}%</b>`:""}</p>
+    <div>${qs.map((q,i) => `<div class="sim-q"><b>${i+1}. ${esc(q.q)}</b>${q.op.map((o,j) => `<label class="sim-op" data-q="${i}" data-o="${j}"><input type="radio" name="sq${i}" value="${j}"><span>${esc(o.t)}</span></label>`).join("")}</div>`).join("")}</div>
+    <div id="simRes"></div>
+    <div class="foot"><button class="btn" id="cancel">Fechar</button><button class="btn primary" id="conf">Corrigir</button></div>`);
+  m.style.zIndex = 80; m.querySelector(".modal").style.maxWidth = "760px";
+  $("#cancel",m).onclick = () => m.remove();
+  $("#conf",m).onclick = async () => {
+    const bt = $("#conf",m);
+    if(bt.dataset.feito){ m.remove(); simuladoAbrir(x); return; }
+    const resp = qs.map((_,i) => { const r = m.querySelector(`input[name="sq${i}"]:checked`); return r ? +r.value : -1; });
+    const brancas = resp.filter(r => r<0).length;
+    if(brancas && !confirm(`Faltam ${brancas} pergunta(s) sem resposta. Corrigir assim mesmo?`)) return;
+    let acertos = 0;
+    qs.forEach((q,i) => { q.op.forEach((o,j) => { const lb = m.querySelector(`.sim-op[data-q="${i}"][data-o="${j}"]`);
+      if(o.ok) lb.classList.add("certa"); else if(resp[i]===j) lb.classList.add("errada"); lb.querySelector("input").disabled = true; });
+      if(resp[i]>=0 && q.op[resp[i]].ok) acertos++; });
+    const pct = Math.round(acertos*100/qs.length);
+    $("#simRes",m).innerHTML = `<div class="sim-res"><b class="n" style="color:${pct>=65?"#7FF0B4":"#ff9d9d"}">${pct}%</b><div><b>${acertos} de ${qs.length} acertos</b>
+      <div class="muted" style="font-size:12px">${pct>=65 ? "Bom resultado! Você está no caminho para a prova." : "Revise o conteúdo e tente de novo. Na prova, a aprovação é com 65%."} As corretas estão em verde.</div></div></div>`;
+    $("#simRes",m).scrollIntoView({behavior:"smooth", block:"nearest"});
+    bt.dataset.feito = 1; bt.textContent = "↻ Refazer";
+    if(ant===undefined || pct > ant){ try{ await salvarProgresso({ simulados:{ [x.id]: pct } }); }catch(e){ console.warn("simulado", e); } }
+  };
+}
+
+/* ---------- Avisos no Discord (webhook) ---------- */
+const DISCORD_RE = /^https:\/\/(?:(?:ptb|canary)\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[\w-]+$/;
+const AVISO_JANELA = 3 * 3600000;   // só avisa eventos recentes (evita repetir o histórico)
+const dcHora = t => `<t:${Math.floor(tsMs(t)/1000)}:f>`;
+async function discordEnviar(evento, embed, cfg){
+  const c = cfg || S.acad.discord;
+  if(!c?.webhook || (!cfg && c[evento]===false)) return false;
+  try{
+    const r = await fetch(c.webhook, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({
+      username:"Academia GIP", avatar_url: location.origin + "/logo-gip.png",
+      embeds:[{ color:0x0066ff, footer:{ text:"Sistema GIP · Academia" }, timestamp:new Date().toISOString(), ...embed }] }) });
+    return r.ok;
+  }catch(e){ console.warn("discord", e); return false; }
+}
+// O primeiro instrutor com o sistema aberto "reivindica" o aviso numa transação, então ele sai uma vez só
+async function discordReivindicar(s, campo, evento, embed){
+  const k = s.id + campo, f = (S.acad._avisando ||= new Set());
+  if(f.has(k)) return; f.add(k);
+  try{
+    const ref = doc(db,"solicitacoes",s.id);
+    const minha = await runTransaction(db, async t => { const d = await t.get(ref); if(!d.exists() || d.data()[campo]) return false; t.update(ref, { [campo]: true }); return true; });
+    if(minha) await discordEnviar(evento, embed);
+  }catch(e){ console.warn("aviso discord", e); }
+}
+function discordVarrer(){
+  const c = S.acad.discord; if(!c?.webhook) return;
+  const agora = Date.now();
+  S.acad.solic.forEach(s => {
+    const ofi = `**${s.nome}** · ${s.cargo||""} · ID ${s.passaporte}`;
+    if(s.status==="pendente" && !s.avisoPedido && c.pedido!==false && tsMs(s.criadoEm) && agora - tsMs(s.criadoEm) < AVISO_JANELA)
+      discordReivindicar(s, "avisoPedido", "pedido", { color:0xe0a21e, title:"📥 Nova solicitação de prova", description:ofi,
+        fields:[{name:"Prova", value:s.provaTitulo||"—", inline:true}, {name:"Horário desejado", value:dcHora(s.horario), inline:true},
+          ...(s.obs?[{name:"Observação", value:s.obs.slice(0,200)}]:[]), {name:"\u200b", value:`Aprove em **Academia → Solicitações**: ${location.origin}`}] });
+    if(s.status==="corrigida" && !s.avisoResultado && c.resultado!==false && tsMs(s.corrigidoEm) && agora - tsMs(s.corrigidoEm) < AVISO_JANELA)
+      discordReivindicar(s, "avisoResultado", "resultado", s.aprovado
+        ? { color:0x1fb86a, title:`🎓 Aprovado(a) · ${s.provaTitulo}`, description:ofi, fields:[{name:"Nota", value:`${notaPct(s)}% (${s.acertosQtd}/${s.nQuestoes})`, inline:true}, {name:"Instrutor", value:s.aprovadoPor||"—", inline:true}, {name:"Certificado", value:codigoCert(s), inline:true}] }
+        : { color:0xe03030, title:`❌ Reprovado(a) · ${s.provaTitulo}`, description:ofi, fields:[{name:"Nota", value:`${notaPct(s)}% (${s.acertosQtd}/${s.nQuestoes})`, inline:true}, {name:"Mínimo", value:`${s.notaMinima}%`, inline:true}] });
+  });
+}
+function discordConfigCard(){
+  const c = S.acad.discord || {};
+  const ev = [["pedido","📥 Nova solicitação de prova"],["agendada","📅 Prova aprovada/agendada"],["resultado","🎓 Resultado (aprovado ou reprovado)"],["conteudo","📘 Novo conteúdo publicado"]];
+  return `<div class="card" style="margin-bottom:14px" id="dcCard">
+    <h3 class="est-h" style="margin-bottom:4px">🔔 Avisos no Discord</h3>
+    <p class="muted" style="font-size:13px;margin-bottom:10px">No Discord: Configurações do canal → Integrações → Webhooks → Novo webhook → Copiar URL. Cole abaixo.</p>
+    <div class="field"><label>URL do webhook</label><input class="input" id="dcUrl" value="${esc(c.webhook||"")}" placeholder="https://discord.com/api/webhooks/…" autocomplete="off"></div>
+    <div class="dc-ev">${ev.map(([k,n]) => `<label class="check" style="margin-top:6px"><input type="checkbox" data-ev="${k}" ${c[k]!==false?"checked":""}> <span>${n}</span></label>`).join("")}</div>
+    <div class="muted" style="font-size:11px;margin-top:8px">Os avisos saem pelo sistema de quem estiver conectado (Instrutor para cima). Quem é Instrutor ou acima consegue ler esta URL: se alguém abusar, apague o webhook no Discord e cadastre um novo.</div>
+    <div class="actions" style="justify-content:flex-start;margin-top:12px"><button class="btn sm primary" id="dcSalvar">Salvar</button><button class="btn sm" id="dcTeste">Enviar teste</button>${c.webhook?`<button class="btn sm bad" id="dcDesl">Desligar</button>`:""}</div>
+  </div>`;
+}
+function discordConfigLigar(el){
+  if(!$("#dcCard",el)) return;
+  const ler = () => { const w = $("#dcUrl",el).value.trim(); const d = { webhook:w, atualizadoPor:S.perfil.nome, atualizadoEm:serverTimestamp() };
+    el.querySelectorAll("[data-ev]").forEach(c => d[c.dataset.ev] = c.checked); return d; };
+  $("#dcSalvar",el).onclick = async () => {
+    const d = ler(); if(d.webhook && !DISCORD_RE.test(d.webhook)){ toast("URL de webhook do Discord inválida.", true); return; }
+    try{ await setDoc(doc(db,"config","discord"), d); await log("Avisos do Discord configurados", null, d.webhook ? "Webhook ativo" : "Sem webhook"); toast("Configuração salva."); }catch(e){ toast(errMsg(e), true); }
+  };
+  $("#dcTeste",el).onclick = async () => {
+    const d = ler(); if(!DISCORD_RE.test(d.webhook)){ toast("Cole a URL do webhook primeiro.", true); return; }
+    const ok = await discordEnviar("teste", { title:"✅ Teste do Sistema GIP", description:`Avisos da Academia ligados por **${S.perfil.nome}**.` }, d);
+    toast(ok ? "Mensagem de teste enviada ao Discord." : "O Discord recusou. Confira a URL do webhook.", !ok);
+  };
+  if($("#dcDesl",el)) $("#dcDesl",el).onclick = async () => {
+    if(!confirm("Desligar os avisos no Discord?")) return;
+    try{ await setDoc(doc(db,"config","discord"), { webhook:"", atualizadoPor:S.perfil.nome, atualizadoEm:serverTimestamp() }); toast("Avisos desligados."); }catch(e){ toast(errMsg(e), true); }
+  };
 }
 
 /* ---------- Tela principal ---------- */
@@ -873,18 +1051,22 @@ function acadRenderConteudos(body){
       <p class="muted">${gerir ? `Clique em <b>+ Novo conteúdo</b> para enviar uma página HTML ou cadastrar um link.` : `Quando a GIP liberar material para o seu cargo, ele aparece aqui.`}</p></div>`;
     return;
   }
-  body.innerHTML = usoTxt + `<div class="ac-grid">${lista.map(x => `
+  const obrig = id => S.acad.provas.filter(pv => pv.ativa && reqDe(pv).includes(id)).map(siglaProva);
+  body.innerHTML = usoTxt + (b ? "" : htmlTrilhas()) + `<div class="ac-grid">${lista.map(x => `
     <div class="card ac-card ${x.publicado?"":"oculto"}">
       ${thumbDe(x) && ["video","embed"].includes(tipoConteudo(x)) ? `<div class="ac-thumb" data-abrir="${esc(x.id)}" style="background-image:url('${esc(thumbDe(x))}')"><span class="play">▶</span>${x.duracao?`<span class="dur">${esc(x.duracao)}</span>`:""}</div>` : ""}
       <div class="ac-top"><span class="ac-ico">${ICO_CONT[tipoConteudo(x)]}</span>
         <div style="min-width:0"><h3 class="ac-tit">${esc(x.titulo)}</h3>
-        <div class="muted" style="font-size:12px">${NOME_CONT[tipoConteudo(x)]}${x.duracao ? " · "+esc(x.duracao) : ""}${x.tamanho ? " · "+fmtTam(x.tamanho) : ""}</div></div></div>
+        <div class="muted" style="font-size:12px">${NOME_CONT[tipoConteudo(x)]}${x.duracao ? " · "+esc(x.duracao) : ""}${x.tamanho ? " · "+fmtTam(x.tamanho) : ""}</div></div>
+        ${vistoEm(x.id) ? `<span class="badge ok visto">✓ Concluído</span>` : ""}</div>
+      ${obrig(x.id).length || x.simulado?.length ? `<div class="ac-tags">${obrig(x.id).map(sg => `<span class="badge warn">🎯 Obrigatório · ${esc(sg)}</span>`).join("")}${x.simulado?.length ? `<span class="badge info">📝 Simulado${simNota(x.id)!==undefined?` · ${simNota(x.id)}%`:""}</span>` : ""}</div>` : ""}
       ${x.descricao ? `<p class="ac-desc">${esc(x.descricao)}</p>` : ""}
       ${obsLista(x).length ? `<ul class="ac-obs">${obsLista(x).slice(0,3).map(o=>`<li>${esc(o)}</li>`).join("")}${obsLista(x).length>3?`<li class="muted" style="list-style:none;margin-left:-18px">+ ${obsLista(x).length-3} observações no player</li>`:""}</ul>` : ""}
       ${gerir ? `<div class="muted" style="font-size:12px;margin-top:auto">👁️ ${esc(visTexto(x))}</div>
         <div class="muted" style="font-size:11px">Por ${esc(x.atualizadoPor||x.criadoPor||"—")} · ${fmtData(x.atualizadoEm||x.criadoEm)}</div>` : ""}
       <div class="actions" style="justify-content:flex-start;margin-top:10px">
         <button class="btn sm primary" data-abrir="${esc(x.id)}">${BOT_CONT[tipoConteudo(x)]}</button>
+        ${x.simulado?.length ? `<button class="btn sm" data-sim="${esc(x.id)}">📝 Simulado</button>` : ""}
         ${gerir ? `<button class="btn sm" data-editar="${esc(x.id)}">Editar</button><button class="btn sm bad" data-excluir="${esc(x.id)}">Excluir</button>` : ""}
       </div>
     </div>`).join("")}</div>`;
@@ -892,6 +1074,8 @@ function acadRenderConteudos(body){
   body.querySelectorAll("[data-abrir]").forEach(bt => bt.onclick = () => acadAbrir(ach(bt.dataset.abrir)));
   body.querySelectorAll("[data-editar]").forEach(bt => bt.onclick = () => acadEditar(ach(bt.dataset.editar)));
   body.querySelectorAll("[data-excluir]").forEach(bt => bt.onclick = () => acadExcluir(ach(bt.dataset.excluir)));
+  body.querySelectorAll("[data-sim]").forEach(bt => bt.onclick = () => simuladoAbrir(ach(bt.dataset.sim)));
+  body.querySelectorAll("[data-irprovas]").forEach(a => a.onclick = () => { S.acad.tab = "provas"; render(); });
 }
 const fmtTam = b => b > 1048576 ? (b/1048576).toFixed(1).replace(".",",")+" MB" : Math.max(1,Math.round(b/1024))+" KB";
 
@@ -977,12 +1161,13 @@ async function acadAbrir(x){
       <button class="btn sm" id="vFechar">← Voltar</button>
       <b class="viewer-tit">${ICO_CONT[tipo]} ${esc(x.titulo)}</b>
       ${obsLista(x).length && tipo!=="html" ? `<button class="btn sm" id="vObs">📝 Observações</button>` : ""}
+      ${x.simulado?.length ? `<button class="btn sm" id="vSim">✍️ Simulado</button>` : ""}
       <button class="btn sm" id="vFull">⛶ Tela cheia</button>
     </div>
     <div class="viewer-body"><div class="loader"><div class="spin"></div><span id="vProg">Carregando…</span></div></div>`;
   document.body.appendChild(ov); document.body.style.overflow = "hidden";
-  let urlObj = null;
-  const fechar = () => { if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); ov.remove(); document.body.style.overflow = ""; if(urlObj) URL.revokeObjectURL(urlObj); document.removeEventListener("keydown", tecla); document.removeEventListener("fullscreenchange", fsMuda); };
+  let urlObj = null, tMarca = null;
+  const fechar = () => { clearTimeout(tMarca); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); ov.remove(); document.body.style.overflow = ""; if(urlObj) URL.revokeObjectURL(urlObj); document.removeEventListener("keydown", tecla); document.removeEventListener("fullscreenchange", fsMuda); };
   const tecla = e => { if(e.key==="Escape" && !document.fullscreenElement) fechar(); };
   const fsMuda = () => { const b = $("#vFull",ov); if(b) b.textContent = document.fullscreenElement ? "⤢ Sair da tela cheia" : "⛶ Tela cheia"; };
   document.addEventListener("fullscreenchange", fsMuda);
@@ -992,7 +1177,14 @@ async function acadAbrir(x){
   };
   document.addEventListener("keydown", tecla);
   $("#vFechar",ov).onclick = fechar;
+  if($("#vSim",ov)) $("#vSim",ov).onclick = () => simuladoAbrir(x);
   const body = $(".viewer-body",ov);
+  // Vídeo/áudio: conta como concluído ao chegar a 90%. Páginas e vídeos externos: depois de 1 minuto abertos.
+  const ligarMidia = () => { const v = body.querySelector("video,audio"); if(!v) return;
+    v.addEventListener("timeupdate", () => { if(v.duration && v.currentTime >= v.duration*0.9) marcarVisto(x); });
+    v.addEventListener("ended", () => { marcarVisto(x); const bs = $("#vSim",ov);
+      if(bs){ bs.classList.add("pulse","primary"); toast("Vídeo concluído! Teste o que aprendeu no simulado."); } }); };
+  if(["embed","html"].includes(tipo)) tMarca = setTimeout(() => { if(document.body.contains(ov)) marcarVisto(x); }, 60000);
   const obs = obsLista(x);
   const painelObs = () => {
     if(!obs.length) return;
@@ -1016,7 +1208,7 @@ async function acadAbrir(x){
     if(tipo==="video" && x.url){
       // vídeo hospedado no próprio site: toca direto, com a miniatura como capa
       body.innerHTML = `<div class="player169"><video src="${esc(x.url)}" ${thumbDe(x)?`poster="${esc(thumbDe(x))}"`:""} controls autoplay playsinline preload="metadata" controlslist="nodownload" class="viewer-video"></video></div>`;
-      body.classList.add("midia"); painelObs();
+      body.classList.add("midia"); painelObs(); ligarMidia();
       return;
     }
     if(tipo==="video" || tipo==="audio"){
@@ -1026,7 +1218,7 @@ async function acadAbrir(x){
       body.innerHTML = tipo==="video"
         ? `<div class="player169"><video src="${urlObj}" ${thumbDe(x)?`poster="${esc(thumbDe(x))}"`:""} controls autoplay playsinline controlslist="nodownload" class="viewer-video"></video></div>`
         : `<div class="viewer-audio"><img src="${LOGO}" alt=""><h3>${esc(x.titulo)}</h3>${x.descricao?`<p class="muted">${esc(x.descricao)}</p>`:""}<audio src="${urlObj}" controls autoplay controlslist="nodownload"></audio></div>`;
-      body.classList.add("midia"); if(tipo==="video") painelObs();
+      body.classList.add("midia"); if(tipo==="video") painelObs(); ligarMidia();
       return;
     }
     const snap = await getDocs(query(collection(db,"cursos",x.id,"partes"), orderBy("i")));
@@ -1067,6 +1259,8 @@ function acadEditar(x){
     <div class="field"><label>Descrição (opcional)</label><textarea class="input" id="eDesc" rows="2" maxlength="300">${esc(x?.descricao||"")}</textarea></div>
     <div class="field" data-box2="video"><label>Observações / pontos-chave (opcional, um por linha)</label><textarea class="input" id="eObs" rows="4" maxlength="2000" placeholder="Ex.: Quem modula é o P2&#10;Nunca feche a única rota de fuga">${esc(x?.observacoes||"")}</textarea>
       <div class="muted" style="font-size:11px;margin-top:4px">Aparecem no card e num painel ao lado do vídeo.</div></div>
+    <div class="field"><label>Simulado de treino (opcional, não vale nota)</label><textarea class="input" id="eSim" rows="5" style="font-family:ui-monospace,Consolas,monospace;font-size:12.5px" placeholder="? Qual o canal geral do rádio?&#10;* 900.1&#10;- 900.4&#10;- 900.8">${esc(simParaTexto(x?.simulado))}</textarea>
+      <div class="muted" style="font-size:11px;margin-top:4px">Uma pergunta por bloco: <b>?</b> pergunta · <b>*</b> alternativa correta · <b>-</b> alternativa errada. Use perguntas diferentes das do banco da prova: o simulado é aberto para quem estuda.</div></div>
     <div class="field" data-box2="video" style="display:grid;grid-template-columns:1fr 130px;gap:12px;align-items:start">
       <div><label>Miniatura (opcional)</label><input class="input" type="file" id="eThumb" accept="image/*">
         <div class="muted" style="font-size:11px;margin-top:4px">Vazio: usa um quadro do vídeo enviado ou a capa do YouTube.</div>
@@ -1128,6 +1322,7 @@ function acadEditar(x){
     if(fonte==="html" && !temArquivo("html") && !st.html) return erro("Escolha o arquivo HTML.");
     if(fonte==="midia" && !temArquivo("midia") && !st.midia) return erro("Escolha o arquivo de vídeo ou áudio.");
     if(!paraTodas && !patentes.length) return erro("Marque pelo menos um cargo, ou escolha Todos os cargos.");
+    let simulado; try{ simulado = simDeTexto($("#eSim",m).value); }catch(e){ return erro("Simulado: " + e.message); }
     const visivelPara = !publicado ? [] : (paraTodas ? ["todos"] : patentes);
     const bt = $("#conf",m); bt.disabled = true; bt.textContent = "Salvando…";
     S.acad._editando = true;
@@ -1137,7 +1332,7 @@ function acadEditar(x){
       let thumb = x?.thumb || null;
       if($("#eThumbRem",m)?.checked) thumb = null;
       if(st.thumb) thumb = st.thumb; else if(fonte==="midia" && st.midia && st.autoThumb && !x?.thumb) thumb = st.autoThumb;
-      const dados = { observacoes, duracao, thumb, titulo, descricao, tipo:"conteudo", publicado, paraTodas, patentes: paraTodas?[]:patentes, visivelPara,
+      const dados = { simulado, observacoes, duracao, thumb, titulo, descricao, tipo:"conteudo", publicado, paraTodas, patentes: paraTodas?[]:patentes, visivelPara,
         url: fonte==="link" ? url : null, atualizadoPor:S.perfil.nome, atualizadoEm:serverTimestamp() };
       if(fonte!=="midia"){ dados.midia = null; dados.mime = null; }
       if(novo){ dados.criadoPor = S.perfil.nome; dados.criadoEm = serverTimestamp(); dados.ordem = 999; }
@@ -1169,6 +1364,9 @@ function acadEditar(x){
       if(novo) await setDoc(ref, dados); else await updateDoc(ref, dados);
       await log(novo ? "Conteúdo publicado na Academia" : "Conteúdo da Academia editado", null, `${titulo} · ${visTexto({publicado,paraTodas,patentes})}`);
       toast(novo ? "Conteúdo salvo." : "Alterações salvas."); m.remove();
+      if(novo && publicado) discordEnviar("conteudo", { color:0x7fb2ff, title:`📘 Novo conteúdo na Academia: ${titulo}`, description:(descricao||"").slice(0,300) || undefined,
+        fields:[{name:"Para", value:visTexto({publicado,paraTodas,patentes}), inline:true}, {name:"Acesse", value:location.origin, inline:true}],
+        ...(thumb && /^https:/.test(thumb) ? { image:{ url:thumb } } : {}) });
     }catch(e){ erro(errMsg(e)); bt.disabled = false; bt.textContent = "Salvar"; }
     finally{ S.acad._editando = false; render(); }
   };
@@ -1220,6 +1418,7 @@ function acadRenderProvas(body){
           ${concluiu(meu, x.id) ? `<span class="badge ok">✅ Curso concluído · ${concluiu(meu, x.id).nota}%</span>` :
             a ? `<span class="muted" style="font-size:12px">Você já tem uma solicitação: ${badgeSol(a)}</span>` :
             bloqueioAte(x.id) ? `<span class="muted" style="font-size:12px">⏳ Nova tentativa liberada em <b>${fmtHora(bloqueioAte(x.id))}</b></span>` :
+            reqFalta(x).length ? `<span class="muted" style="font-size:12px">🎯 Antes, conclua os conteúdos obrigatórios: <b>${reqDe(x).length-reqFalta(x).length}/${reqDe(x).length}</b> · <a data-irtrilha style="cursor:pointer;color:#7fb2ff;font-weight:600">ver trilha</a></span>` :
             `<button class="btn sm primary" data-sol="${esc(x.id)}" ${x.ativa && (x.totalQuestoes||0) >= (x.nQuestoes||20) ? "" : "disabled"}>Solicitar prova</button>`}
         </div>
       </div>`; }).join("")}</div>`}
@@ -1234,6 +1433,7 @@ function acadRenderProvas(body){
     </tbody></table></div>`}`;
   body.querySelectorAll("[data-sol]").forEach(b => b.onclick = () => solSolicitar(S.acad.provas.find(x=>x.id===b.dataset.sol)));
   body.querySelectorAll("[data-teste]").forEach(b => b.onclick = () => provaTestar(S.acad.provas.find(x=>x.id===b.dataset.teste)));
+  body.querySelectorAll("[data-irtrilha]").forEach(a => a.onclick = () => { S.acad.tab = "conteudo"; S.acad.busca = ""; render(); });
   ligarAcoesAluno(body);
 }
 function solContagem(s){
@@ -1405,6 +1605,9 @@ async function provaCorrigir(s){
   const chave = `${s.provaId}_${auth.currentUser.uid}`;
   let ate = null;
   if(aprovado){
+    b.set(doc(db,"certificados",codigoCert(s)), { solicitacaoId:s.id, nome:s.nome, passaporte:s.passaporte, cargo:s.cargo||"",
+      provaTitulo:s.provaTitulo, sigla:siglaProva(pv), nota:Math.round(acertosQtd*100/s.nQuestoes), acertosQtd, nQuestoes:s.nQuestoes,
+      aprovadoPor:s.aprovadoPor||"", em:serverTimestamp() });
     b.set(doc(db,"conclusoes",chave), { uid:auth.currentUser.uid, nome:s.nome, passaporte:s.passaporte, cargo:s.cargo||"", provaId:s.provaId,
       provaTitulo:s.provaTitulo, sigla:siglaProva(pv), nota:Math.round(acertosQtd*100/s.nQuestoes), acertosQtd, nQuestoes:s.nQuestoes,
       solicitacaoId:s.id, aprovadoPor:s.aprovadoPor||"", em:serverTimestamp() });
@@ -1577,7 +1780,8 @@ async function certificado(s){
   ass(1180, "COMANDO GIP", "Grupamento de Instrução Policial");
   // Rodapé
   g.fillStyle = "#6f86ad"; g.font = F(500,22,"Inter");
-  g.fillText(`Código de verificação: ${codigoCert(s)}   ·   Emitido pelo Sistema GIP   ·   Brava RP`, W/2, H-104);
+  g.fillText(s.teste ? `Código de verificação: ${codigoCert(s)}   ·   Emitido pelo Sistema GIP   ·   Brava RP`
+    : `Código de verificação: ${codigoCert(s)}   ·   Valide em ${location.host}/?v=${codigoCert(s)}`, W/2, H-104);
   if(s.teste){
     g.save(); g.translate(W/2, H/2); g.rotate(-0.42); g.textAlign = "center";
     g.fillStyle = "rgba(224,48,48,.28)"; g.font = F(700,190); g.fillText("TESTE", 0, 40);
@@ -1589,7 +1793,9 @@ async function certificado(s){
     <h3>🏅 Certificado</h3>
     <p class="muted" style="margin-bottom:12px">${esc(s.provaTitulo)} · ${esc(s.nome)}</p>
     <img src="${url}" alt="Certificado" style="width:100%;border-radius:8px;border:1px solid var(--line)">
-    <div class="foot"><button class="btn" id="cancel">Fechar</button><button class="btn" id="cPrint">🖨️ Imprimir / PDF</button><button class="btn primary" id="cDown">⬇ Baixar imagem</button></div>`);
+    <div class="foot"><button class="btn" id="cancel">Fechar</button>${s.teste?"":`<button class="btn" id="cLink">🔗 Link de validação</button>`}<button class="btn" id="cPrint">🖨️ Imprimir / PDF</button><button class="btn primary" id="cDown">⬇ Baixar imagem</button></div>`);
+  if($("#cLink",m)) $("#cLink",m).onclick = async () => { const l = `${location.origin}/?v=${codigoCert(s)}`;
+    try{ await navigator.clipboard.writeText(l); toast("Link de validação copiado."); }catch(e){ prompt("Copie o link de validação:", l); } };
   m.querySelector(".modal").style.maxWidth = "960px";
   $("#cancel",m).onclick = () => m.remove();
   $("#cDown",m).onclick = () => { const a = document.createElement("a"); a.href = url; a.download = `Certificado ${s.provaTitulo} - ${s.nome}.png`.replace(/[^\w\s.-]/g,""); a.click(); };
@@ -1681,6 +1887,8 @@ function solAprovar(s){
         notaMinima:pv.notaMinima||65, nQuestoes:n, qids, aprovadoPor:S.perfil.nome, aprovadoPorUid:auth.currentUser.uid, aprovadoEm:serverTimestamp() });
       await b.commit();
       await log("Prova aprovada", null, `${s.nome} (${s.passaporte}) · ${s.provaTitulo} · ${fmtHora(d)}`);
+      discordEnviar("agendada", { title:"📅 Prova agendada", description:`**${s.nome}** · ${s.cargo||""} · ID ${s.passaporte}`,
+        fields:[{name:"Prova", value:s.provaTitulo, inline:true}, {name:"Horário", value:dcHora(d), inline:true}, {name:"Aprovada por", value:S.perfil.nome, inline:true}] });
       toast(`Prova de ${s.nome} agendada para ${fmtHora(d)}.`); m.remove();
     }catch(e){ err(errMsg(e)); bt.disabled = false; bt.textContent = "Aprovar e agendar"; }
   };
@@ -1773,6 +1981,7 @@ function acadRenderEstatisticas(body){
       <h3 class="est-h">Questões mais erradas <span class="muted" style="font-size:12px;font-weight:400;text-transform:none;letter-spacing:0">(que já caíram 3 vezes ou mais)</span></h3>
       <div id="estPiores">${piores.length ? `<div class="muted" style="font-size:12px">Carregando enunciados…</div>` : `<div class="muted" style="font-size:12px">Ainda não há dados suficientes. As questões só entram aqui depois de caírem em pelo menos 3 provas aprovadas a partir de agora.</div>`}</div>
     </div>`}
+    ${htmlEstProgresso(pv)}
     <div class="card" style="margin-top:12px;padding:0;overflow:auto">
       <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px 0"><h3 class="est-h" style="margin:0">Concluíram ${esc(siglaProva(pv))}</h3>
         ${concl.length?`<button class="btn sm" id="estCsv">⬇ Exportar CSV</button>`:""}</div>
@@ -1799,12 +2008,26 @@ function acadRenderEstatisticas(body){
   }
 }
 
+function htmlEstProgresso(pv){
+  const req = reqDe(pv); if(!req.length) return "";
+  const P = S.acad.progTodos;
+  const linhas = req.map(id => { const viram = P.filter(p => p.vistos?.[id]).length, notas = P.map(p => p.simulados?.[id]).filter(n => n!==undefined);
+    return { id, viram, sim:notas.length, media: notas.length ? Math.round(notas.reduce((a,b)=>a+b,0)/notas.length) : null }; });
+  const completos = P.filter(p => req.every(id => p.vistos?.[id])).length;
+  const max = Math.max(1, ...linhas.map(l => l.viram));
+  return `<div class="card" style="margin-top:12px">
+    <h3 class="est-h">Trilha de estudo ${esc(siglaProva(pv))} <span class="muted" style="font-size:12px;font-weight:400;text-transform:none;letter-spacing:0">· ${completos} pessoa(s) concluíram todos os ${req.length} conteúdos</span></h3>
+    ${linhas.map(l => `<div class="est-row"><div class="est-lbl"><b>${esc(nomeConteudo(l.id))}</b><span>${l.viram} concluíram${l.sim?` · simulado: ${l.media}% de média (${l.sim})`:""}</span></div>
+      <div class="meter"><b style="width:${Math.round(l.viram*100/max)}%"></b></div></div>`).join("")}
+  </div>`;
+}
+
 /* =====================================================================
    GESTÃO DE PROVAS E BANCO DE QUESTÕES — Instrutor Chefe para cima
    ===================================================================== */
 function acadRenderGerir(body){
   const ps = S.acad.provas;
-  body.innerHTML = !ps.length ? `<div class="card placeholder"><div class="ico">⚙️</div><h3>Nenhuma prova cadastrada</h3><p class="muted">Clique em <b>+ Nova prova</b>.</p></div>` :
+  body.innerHTML = (PERMS_ACAD.cargos(S.perfil.cargo) ? discordConfigCard() : "") + (!ps.length ? `<div class="card placeholder"><div class="ico">⚙️</div><h3>Nenhuma prova cadastrada</h3><p class="muted">Clique em <b>+ Nova prova</b>.</p></div>` :
     `<div class="ac-grid">${ps.map(x => `
       <div class="card ac-card ${x.ativa?"":"oculto"}">
         <div class="ac-top"><span class="ac-ico">📝</span><div style="min-width:0"><h3 class="ac-tit">${esc(x.titulo)}</h3>
@@ -1819,7 +2042,8 @@ function acadRenderGerir(body){
           <button class="btn sm" data-cfg="${esc(x.id)}">Configurar</button>
           ${PERMS_ACAD.testar(S.perfil.cargo) && (x.totalQuestoes||0) > 0 ? `<button class="btn sm" data-teste="${esc(x.id)}">🧪 Testar</button>` : ""}
         </div>
-      </div>`).join("")}</div>`;
+      </div>`).join("")}</div>`);
+  discordConfigLigar(body);
   body.querySelectorAll("[data-cfg]").forEach(b => b.onclick = () => provaEditar(S.acad.provas.find(x=>x.id===b.dataset.cfg)));
   body.querySelectorAll("[data-banco]").forEach(b => b.onclick = () => bancoAbrir(S.acad.provas.find(x=>x.id===b.dataset.banco)));
   body.querySelectorAll("[data-teste]").forEach(b => b.onclick = () => provaTestar(S.acad.provas.find(x=>x.id===b.dataset.teste)));
@@ -1842,6 +2066,9 @@ function provaEditar(x){
       <div class="field"><label>Sigla do curso (selo)</label><input class="input" id="pSigla" maxlength="12" value="${esc(x?.sigla||siglaProva(x||{titulo:""}).slice(0,12))}" placeholder="Ex.: CFO"></div>
       <div class="field"><label>Espera após reprovar (horas)</label><input class="input" type="number" id="pInt" min="0" max="720" value="${x?.intervaloHoras??24}"></div>
     </div>
+    <div class="field" style="margin-top:10px"><label>Conteúdos obrigatórios antes de pedir a prova (trilha)</label>
+      <div class="req-lista">${S.acad.lista.filter(c => c.publicado).map(c => `<label class="check" style="margin-top:8px"><input type="checkbox" data-req="${esc(c.id)}" ${reqDe(x).includes(c.id)?"checked":""}> <span>${esc(c.titulo)}</span></label>`).join("") || `<div class="muted" style="font-size:12px;padding-top:8px">Nenhum conteúdo publicado.</div>`}</div>
+      <div class="muted" style="font-size:11px;margin-top:4px">Sem nada marcado, qualquer um pode solicitar. Marcados: só depois de concluir todos.</div></div>
     <label class="check"><input type="checkbox" id="pAtiva" ${(x?x.ativa:true)?"checked":""}> <span><b>Aberta</b> para solicitações</span></label>
     <div id="pMsg"></div>
     <div class="foot"><button class="btn" id="cancel">Cancelar</button><button class="btn primary" id="conf">Salvar</button></div>`);
@@ -1850,6 +2077,7 @@ function provaEditar(x){
     const num = id => parseInt($(id,m).value,10);
     const d = { titulo:$("#pTit",m).value.trim(), descricao:$("#pDesc",m).value.trim(), nQuestoes:num("#pN"), notaMinima:num("#pNota"),
       duracaoMin:num("#pDur"), janelaMin:num("#pJan"), ativa:$("#pAtiva",m).checked, sigla:$("#pSigla",m).value.trim().toUpperCase(), intervaloHoras:num("#pInt"),
+      requisitos:[...m.querySelectorAll("[data-req]:checked")].map(c => c.dataset.req),
       atualizadoPor:S.perfil.nome, atualizadoEm:serverTimestamp() };
     const err = t => { $("#pMsg",m).innerHTML = `<div class="msg err">${esc(t)}</div>`; };
     if(d.titulo.length < 3) return err("Informe o título.");
@@ -2893,6 +3121,42 @@ function renderHistorico(c){
   }, e => { $("#content").innerHTML = `<div class="msg err">${esc(errMsg(e))}</div>`; });
   S.unsub.push(un);
 }
+
+/* =====================================================================
+   VALIDAÇÃO PÚBLICA DE CERTIFICADO (não precisa de login)
+   ===================================================================== */
+function telaValidar(cod){
+  document.querySelector(".validar-pg")?.remove();
+  const ov = document.createElement("div"); ov.className = "validar-pg";
+  ov.innerHTML = `<form class="auth-card" id="vForm" style="max-width:480px">
+    <div class="auth-head"><img src="${LOGO}" alt="GIP"><h1>Validar certificado</h1><p>Grupamento de Instrução Policial · Dept. de Polícia Brava</p></div>
+    <div class="field"><label>Código de verificação (no rodapé do certificado)</label><input class="input" id="vCod" maxlength="24" placeholder="GIP-XXXX-XXXX-XXXX" value="${esc(cod||"")}" style="text-transform:uppercase;font-family:ui-monospace,Consolas,monospace;letter-spacing:1px" autocomplete="off"></div>
+    <button class="btn primary block" id="vBtn">Validar</button>
+    <div id="vRes" style="margin-top:14px"></div>
+    <div class="auth-foot"><a id="vSair">← Ir para o Sistema GIP</a></div></form>`;
+  document.body.appendChild(ov);
+  const sair = () => { ov.remove(); if(location.search || location.hash) history.replaceState(null, "", location.pathname); };
+  $("#vSair",ov).onclick = sair;
+  $("#vForm",ov).onsubmit = async e => {
+    e.preventDefault();
+    const c = $("#vCod",ov).value.trim().toUpperCase().replace(/\s+/g,""), res = $("#vRes",ov), bt = $("#vBtn",ov);
+    if(!/^GIP-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(c)){ res.innerHTML = `<div class="msg err">Código em formato inválido. Ele tem o formato GIP-XXXX-XXXX-XXXX.</div>`; return; }
+    bt.disabled = true; bt.textContent = "Consultando…";
+    try{
+      const d = await getDoc(doc(db,"certificados",c));
+      if(!d.exists()) res.innerHTML = `<div class="msg err">❌ <b>Certificado não encontrado.</b><br>Este código não foi emitido pelo Sistema GIP. Confira se digitou certo.</div>`;
+      else { const x = d.data();
+        res.innerHTML = `<div class="val-ok"><h4>✅ Certificado válido</h4><dl>
+          <dt>Nome</dt><dd>${esc(x.nome)}</dd><dt>ID</dt><dd>${esc(x.passaporte||"—")}</dd>${x.cargo?`<dt>Cargo</dt><dd>${esc(x.cargo)}</dd>`:""}
+          <dt>Curso</dt><dd>${esc(x.provaTitulo)}</dd><dt>Nota</dt><dd>${x.nota}% (${x.acertosQtd} de ${x.nQuestoes})</dd>
+          <dt>Data</dt><dd>${x.em ? new Date(tsMs(x.em)).toLocaleDateString("pt-BR",{day:"2-digit",month:"long",year:"numeric"}) : "—"}</dd>
+          ${x.aprovadoPor?`<dt>Instrutor</dt><dd>${esc(x.aprovadoPor)}</dd>`:""}<dt>Código</dt><dd style="font-family:ui-monospace,Consolas,monospace">${esc(c)}</dd></dl></div>`; }
+    }catch(err){ res.innerHTML = `<div class="msg err">${esc(errMsg(err))}</div>`; }
+    bt.disabled = false; bt.textContent = "Validar";
+  };
+  if(cod) $("#vForm",ov).requestSubmit();
+}
+{ const v = new URLSearchParams(location.search).get("v"); if(v !== null || location.hash === "#validar") telaValidar(v || ""); }
 
 /* =====================================================================
    CONTROLE DE SESSÃO

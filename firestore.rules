@@ -226,6 +226,12 @@ service cloud.firestore {
         || (existsAfter(tentPath(s.provaId))
             && getAfter(tentPath(s.provaId)).data.ate >= request.time + duration.value(get(/databases/$(database)/documents/provas/$(s.provaId)).data.get('intervaloHoras', 24), 'h'));
     }
+    function progPath() { return /databases/$(database)/documents/progresso/$(request.auth.uid); }
+    function trilhaOk(pid) {
+      let req = get(/databases/$(database)/documents/provas/$(pid)).data.get('requisitos', []);
+      return req.size() == 0
+        || (exists(progPath()) && get(progPath()).data.get('vistos', {}).keys().hasAll(req));
+    }
     match /solicitacoes/{id} {
       allow read: if logado() && (resource.data.uid == request.auth.uid || prof());
       allow create: if ativo()
@@ -234,10 +240,16 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['uid','nome','passaporte','cargo','provaId','provaTitulo','horario','obs','status','criadoEm'])
         && request.resource.data.horario is timestamp && request.resource.data.horario > request.time
         && request.resource.data.provaId is string
+        // trilha: conteúdos obrigatórios concluídos antes de pedir a prova
+        && trilhaOk(request.resource.data.provaId)
         // respeita a espera depois de uma reprovação
         && (!exists(tentPath(request.resource.data.provaId)) || get(tentPath(request.resource.data.provaId)).data.ate <= request.time)
         && get(/databases/$(database)/documents/provas/$(request.resource.data.provaId)).data.ativa == true;
       allow update: if logado() && (
+        // Instrutor para cima: marca que o aviso do Discord já foi enviado (evita aviso repetido)
+        (prof() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avisoPedido','avisoResultado'])
+          && request.resource.data.get('avisoPedido', true) == true && request.resource.data.get('avisoResultado', true) == true)
+        ||
         // Instrutor para cima: aprova (com a prova já sorteada) ou recusa
         (prof() && resource.data.status == 'pendente'
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','horario','janelaMin','duracaoMin','notaMinima','nQuestoes','qids','aprovadoPor','aprovadoPorUid','aprovadoEm','motivo'])
@@ -308,6 +320,42 @@ service cloud.firestore {
         && getAfter(solPath(request.resource.data.solicitacaoId)).data.status == 'corrigida'
         && getAfter(solPath(request.resource.data.solicitacaoId)).data.aprovado == true;
       allow delete: if equipe() && meuRank() >= 6;
+    }
+
+    // ---------- Academia: certificados (consulta pública pelo código) ----------
+    // O código é derivado do ID da solicitação (GIP-XXXX-XXXX-XXXX); não dá para listar, só consultar um código
+    function certOk(cod, d) {
+      let s = getAfter(solPath(d.solicitacaoId)).data;
+      return cod.matches('^GIP-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$')
+        && d.solicitacaoId.upper().matches('^' + cod.replace('GIP-', '').replace('-', '') + '.*')
+        && (s.uid == request.auth.uid || prof())
+        && s.status == 'corrigida' && s.aprovado == true
+        && d.nome == s.nome && d.passaporte == s.passaporte && d.provaTitulo == s.provaTitulo
+        && d.acertosQtd == s.acertosQtd && d.nQuestoes == s.nQuestoes;
+    }
+    match /certificados/{cod} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if logado() && request.resource.data.solicitacaoId is string
+        && request.resource.data.keys().hasOnly(['solicitacaoId','nome','passaporte','cargo','provaTitulo','sigla','nota','acertosQtd','nQuestoes','aprovadoPor','em'])
+        && certOk(cod, request.resource.data);
+      allow update: if false;
+      allow delete: if equipe() && meuRank() >= 6;
+    }
+
+    // ---------- Academia: progresso de estudo (conteúdos concluídos e simulados) ----------
+    match /progresso/{uid} {
+      allow read: if logado() && (request.auth.uid == uid || prof());
+      allow create, update: if logado() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['vistos','simulados','nome','passaporte','atualizadoEm'])
+        && request.resource.data.get('vistos', {}) is map && request.resource.data.get('simulados', {}) is map;
+      allow delete: if false;
+    }
+
+    // ---------- Avisos no Discord (webhook) ----------
+    match /config/discord {
+      allow read: if prof();
+      allow write: if equipe() && meuRank() >= 6;
     }
 
     // ---------- Academia: espera para nova tentativa ----------
