@@ -12,6 +12,10 @@ const plain = f => { const k = Object.keys(f||{})[0], x = (f||{})[k];
     : k === "arrayValue" ? (x.values||[]).map(plain) : k === "mapValue" ? Object.fromEntries(Object.entries(x.fields||{}).map(([a,b]) => [a, plain(b)])) : null; };
 const ler = async p => { const j = await (await fetch(`${BASE}/${p}`, { headers:H })).json(); return Object.fromEntries(Object.entries(j.fields||{}).map(([k,v]) => [k, plain(v)])); };
 const s = await ler(`solicitacoes/${sid}`), g = await ler(`solicitacoes/${sid}/privado/gabarito`), u = await ler(`users/${s.uid}`), pv = await ler(`provas/${s.provaId}`);
+// Opcional: --pad 25 estende a prova real até N questões (acertando as extras) e inclui as métricas novas,
+// para conferir que a correção continua abaixo do limite de 1000 expressões
+const pad = process.argv.indexOf("--pad") > 0 ? +process.argv[process.argv.indexOf("--pad")+1] : 0;
+if(pad > g.c.length){ while(g.c.length < pad){ g.c.push(1); s.respostas.push(1); } s.nQuestoes = pad; s.tempos = Array(pad).fill(20); s.trocas = Array(pad).fill(0); s.saidas = 1; }
 const acertos = g.c.map((c,i) => s.respostas[i] === c), acertosQtd = acertos.filter(Boolean).length, aprovado = acertosQtd*100 >= s.notaMinima*s.nQuestoes;
 const depois = { ...s, status:"corrigida", acertos, acertosQtd, aprovado, temasErro:{}, temasTotal:{}, corrigidoEm:"agora" };
 const h = sid.toUpperCase().replace(/[^A-Z0-9]/g,""), cod = `GIP-${h.slice(0,4)}-${h.slice(4,8)}-${h.slice(8,12)}`;
