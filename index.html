@@ -824,6 +824,7 @@ function acadIniciarListeners(){
   // Minhas solicitações
   S.unsub.push(onSnapshot(query(collection(db,"solicitacoes"), where("uid","==",auth.currentUser.uid)), snap => {
     S.acad.minhas = snap.docs.map(d => ({id:d.id, ...d.data()})).sort((a,z) => tsMs(z.criadoEm)-tsMs(a.criadoEm));
+    corrigirPendentes();
     rer();
   }, e => console.warn("minhas solicitações", e)));
 
@@ -1578,6 +1579,7 @@ async function provaAbrir(s, local){
     if(enviado) return; enviado = true; clearInterval(relogio); clearTimeout(salvando);
     if(local){ ov.remove(); document.body.style.overflow = ""; provaResultado(corrigirLocal(s, local, resp)); return; }
     ov.innerHTML = `<div class="exam-end"><div class="spin"></div><h3>${auto?"Tempo esgotado. ":""}Enviando e corrigindo a prova…</h3></div>`;
+    (S.acad._corrigindo ||= new Set()).add(s.id);   // esta tela corrige; a correção automática não entra junto
     try{
       if(Date.now() < fim + 45000) await updateDoc(doc(db,"solicitacoes",s.id), { status:"enviada", respostas:resp, enviadoEm:serverTimestamp() });
     }catch(e){ console.warn("envio", e); }
@@ -1586,6 +1588,18 @@ async function provaAbrir(s, local){
     provaResultado({id:s.id, ...snap.data()});
   };
   desenhar();
+}
+
+// Prova feita que ficou sem nota (falha de rede, aba fechada etc.): corrige sozinho ao abrir o sistema
+async function corrigirPendentes(){
+  const f = (S.acad._corrigindo ||= new Set());
+  for(const s of S.acad.minhas){
+    const feita = s.status==="enviada" || (s.status==="em_andamento" && Date.now() > prazoMs(s) + 60000);
+    if(!feita || f.has(s.id) || document.querySelector(".exam")) continue;
+    f.add(s.id);
+    try{ const r = await provaCorrigir(s); toast(`Sua ${r.provaTitulo} foi corrigida: ${r.aprovado ? "aprovado" : "não aprovado"} (${notaPct(r)}%). Veja em Academia → Provas.`); }
+    catch(e){ console.warn("correção automática", e); }
+  }
 }
 
 // Correção: o gabarito só fica legível depois do envio (ou do fim do tempo); as regras do banco conferem cada acerto
@@ -1810,28 +1824,38 @@ async function certificado(s){
    SOLICITAÇÕES — Instrutor para cima
    ===================================================================== */
 function acadRenderSolicitacoes(body){
+  // Prova feita mas ainda sem nota (enviada, ou tempo acabou sem envio) já conta como resultado
+  const feita = s => s.status==="enviada" || (s.status==="em_andamento" && Date.now() > prazoMs(s));
   const grupos = {
     pendente:  ["Pendentes", s => s.status==="pendente"],
-    agendada:  ["Agendadas", s => ["aprovada","em_andamento","enviada"].includes(stSol(s))],
-    resultado: ["Resultados", s => s.status==="corrigida"],
-    outras:    ["Outras", s => ["recusada","cancelada","expirada"].includes(stSol(s))]
+    agendada:  ["Agendadas", s => stSol(s)==="aprovada" || (s.status==="em_andamento" && !feita(s))],
+    resultado: ["Resultados", s => s.status==="corrigida" || feita(s)],
+    outras:    ["Outras", s => ["recusada","cancelada","expirada"].includes(stSol(s))],
+    todas:     ["Todas", () => true]
   };
   const sub = S.acad.solTab in grupos ? S.acad.solTab : "pendente";
-  const lista = S.acad.solic.filter(grupos[sub][1]).sort((a,z) => sub==="pendente" ? tsMs(a.horario)-tsMs(z.horario) : tsMs(z.horario)-tsMs(a.horario));
+  const q = (S.acad.solBusca||"").trim().toLowerCase();
+  const bate = s => !q || `${s.nome} ${s.passaporte} ${s.provaTitulo}`.toLowerCase().includes(q);
+  const quando = s => tsMs(s.corrigidoEm) || tsMs(s.enviadoEm) || tsMs(s.horario) || tsMs(s.criadoEm);
+  const lista = S.acad.solic.filter(x => grupos[sub][1](x) && bate(x)).sort((a,z) => sub==="pendente" ? tsMs(a.horario)-tsMs(z.horario) : quando(z)-quando(a));
   body.innerHTML = `
-    <div class="tabs" id="solTabs" style="margin-bottom:12px">${Object.entries(grupos).map(([k,[n,f]])=>`<button data-k="${k}" class="${sub===k?"active":""}">${n}<span class="n">${S.acad.solic.filter(f).length}</span></button>`).join("")}</div>
-    ${!lista.length ? `<div class="card empty">Nada por aqui.</div>` : `<div class="card" style="padding:0;overflow:auto"><table class="tbl"><thead><tr>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+      <div class="tabs" id="solTabs">${Object.entries(grupos).map(([k,[n,f]])=>`<button data-k="${k}" class="${sub===k?"active":""}">${n}<span class="n">${S.acad.solic.filter(f).length}</span></button>`).join("")}</div>
+      <input class="input" id="solBusca" placeholder="🔎 Buscar por nome, ID ou prova" value="${esc(S.acad.solBusca||"")}" style="max-width:280px;margin-left:auto">
+    </div>
+    ${!lista.length ? `<div class="card empty">${q ? "Nenhuma solicitação encontrada para essa busca." : "Nada por aqui."}</div>` : `<div class="card" style="padding:0;overflow:auto"><table class="tbl"><thead><tr>
       <th>Oficial</th><th>Prova</th><th>Horário</th><th>Situação</th><th></th></tr></thead><tbody>
       ${lista.map(s => `<tr>
         <td><b>${esc(s.nome)}</b><div class="muted" style="font-size:11px">${esc(s.cargo||"")} · ID ${esc(s.passaporte)}</div></td>
         <td>${esc(s.provaTitulo)}${s.obs?`<div class="muted" style="font-size:11px">“${esc(s.obs)}”</div>`:""}</td>
         <td>${fmtHora(s.horario)}${s.aprovadoPor?`<div class="muted" style="font-size:11px">Aprovada por ${esc(s.aprovadoPor)}</div>`:""}</td>
-        <td>${badgeSol(s)}${s.status==="corrigida"?`<div class="muted" style="font-size:11px">${s.acertosQtd}/${s.nQuestoes} acertos</div>`:""}</td>
+        <td>${feita(s) ? `<span class="badge warn">Feita · aguardando correção</span><div class="muted" style="font-size:11px">${s.enviadoEm?`Enviada ${fmtHora(s.enviadoEm)} · `:""}corrige quando o oficial abrir o sistema</div>` : badgeSol(s)}${s.status==="corrigida"?`<div class="muted" style="font-size:11px">${s.acertosQtd}/${s.nQuestoes} acertos${s.corrigidoEm?` · ${fmtHora(s.corrigidoEm)}`:""}</div>`:""}</td>
         <td class="actions">${s.status==="pendente" ? `<button class="btn sm ok" data-apr="${esc(s.id)}">Aprovar</button><button class="btn sm bad" data-rec="${esc(s.id)}">Recusar</button>` : ""}
           ${s.status==="corrigida" ? `<button class="btn sm" data-det="${esc(s.id)}">Detalhes</button>` : ""}
           ${s.status==="corrigida" && !s.aprovado ? `<button class="btn sm" data-lib="${esc(s.id)}" title="Remove a espera para uma nova tentativa">Liberar nova tentativa</button>` : ""}</td></tr>`).join("")}
     </tbody></table></div>`}`;
   $("#solTabs").onclick = e => { const b=e.target.closest("[data-k]"); if(!b) return; S.acad.solTab=b.dataset.k; render(); };
+  $("#solBusca").oninput = e => { S.acad.solBusca = e.target.value; const pos = e.target.selectionStart; render(); const i = $("#solBusca"); if(i){ i.focus(); i.setSelectionRange(pos,pos); } };
   const ach = id => S.acad.solic.find(x=>x.id===id);
   body.querySelectorAll("[data-apr]").forEach(b => b.onclick = () => solAprovar(ach(b.dataset.apr)));
   body.querySelectorAll("[data-rec]").forEach(b => b.onclick = () => solRecusar(ach(b.dataset.rec)));

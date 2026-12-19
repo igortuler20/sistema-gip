@@ -69,5 +69,6 @@ if(!r.ok || !j.testResults){ console.log("ERRO DA API:", JSON.stringify(j).slice
 let falhas = 0;
 j.testResults.forEach((t, i) => { const ok = t.state === "SUCCESS"; if(!ok) falhas++;
   console.log(`${ok ? "OK  " : "FALHOU"} ${casos[i].nome}${ok ? "" : "  -> " + (t.debugMessages||[]).join(" | ").slice(0, 300)}`); });
+// (a correção com dados reais é conferida por test-rules/depurar-correcao.mjs <id>)
 console.log(`\nRESULTADO: ${casos.length - falhas} de ${casos.length} ok`);
 process.exit(falhas ? 1 : 0);

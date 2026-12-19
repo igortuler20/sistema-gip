@@ -250,13 +250,22 @@ service cloud.firestore {
         // respeita a espera depois de uma reprovação
         && (!exists(tentPath(request.resource.data.provaId)) || get(tentPath(request.resource.data.provaId)).data.ate <= request.time)
         && get(/databases/$(database)/documents/provas/$(request.resource.data.provaId)).data.ativa == true;
+      // Atenção ao limite de 1000 expressões por avaliação: a correção (a mais cara) vem primeiro,
+      // e os outros caminhos testam campos baratos antes de consultar o perfil (prof()).
       allow update: if logado() && (
+        // Dono: correção conferida contra o gabarito, depois do envio ou do fim do tempo
+        (resource.data.uid == request.auth.uid
+          && (resource.data.status == 'enviada' || (resource.data.status == 'em_andamento' && request.time > prazo(resource.data)))
+          && request.resource.data.status == 'corrigida'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','acertos','acertosQtd','aprovado','temasErro','temasTotal','corrigidoEm'])
+          && correcaoOk(id, resource.data, request.resource.data))
+        ||
         // Instrutor para cima: marca que o aviso do Discord já foi enviado (evita aviso repetido)
-        (prof() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avisoPedido','avisoResultado'])
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avisoPedido','avisoResultado']) && prof()
           && request.resource.data.get('avisoPedido', true) == true && request.resource.data.get('avisoResultado', true) == true)
         ||
         // Instrutor para cima: aprova (com a prova já sorteada) ou recusa
-        (prof() && resource.data.status == 'pendente'
+        (resource.data.status == 'pendente' && prof()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','horario','janelaMin','duracaoMin','notaMinima','nQuestoes','qids','aprovadoPor','aprovadoPorUid','aprovadoEm','motivo'])
           && request.resource.data.aprovadoPorUid == request.auth.uid
           && (request.resource.data.status == 'recusada'
@@ -289,13 +298,6 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','respostas','enviadoEm'])
           && request.resource.data.respostas is list && request.resource.data.respostas.size() == resource.data.nQuestoes
           && request.time <= prazo(resource.data))
-        ||
-        // Dono: correção conferida contra o gabarito, depois do envio ou do fim do tempo
-        (resource.data.uid == request.auth.uid
-          && (resource.data.status == 'enviada' || (resource.data.status == 'em_andamento' && request.time > prazo(resource.data)))
-          && request.resource.data.status == 'corrigida'
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','acertos','acertosQtd','aprovado','temasErro','temasTotal','corrigidoEm'])
-          && correcaoOk(id, resource.data, request.resource.data))
       );
       allow delete: if false;
 
