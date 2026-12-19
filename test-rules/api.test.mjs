@@ -33,7 +33,27 @@ const pend = { uid:"mil", nome:"Joao", passaporte:"10", provaId:"livre", provaTi
 
 const emAnd = { uid:"mil", nome:"Joao", passaporte:"10", provaId:"cfo", status:"em_andamento", nQuestoes:3, respostas:[-1,-1,-1] };
 const salva = o => ({ ...emAnd, respostas:[1,2,-1], ...o });
+const aula = { titulo:"CFO ao vivo", instrutorUid:"inst", instrutorNome:"Instrutor", status:"ao_vivo", comAudio:false };
+const aulaMock = mock("get", "aulas/a1", { data:aula });
+const pres = { nome:"Joao", passaporte:"10", cargo:"Soldado", entrouEm:"x", ultimoSinal:"y", segundos:60 };
 const casos = [
+  caso("aula: instrutor abre aula", "ALLOW", "inst", "create", "aulas/a1", { novo:aula }),
+  caso("aula: militar NÃO abre aula", "DENY", "mil", "create", "aulas/a1", { novo:{ ...aula, instrutorUid:"mil" } }),
+  caso("aula: NÃO abre em nome de outro", "DENY", "inst", "create", "aulas/a1", { novo:{ ...aula, instrutorUid:"sub" } }),
+  caso("aula: militar vê a aula", "ALLOW", "mil", "get", "aulas/a1", { atual:aula }),
+  caso("aula: instrutor encerra a própria", "ALLOW", "inst", "update", "aulas/a1", { novo:{ ...aula, status:"encerrada", presentes:3 }, atual:aula }),
+  caso("aula: Sub Comando encerra aula de outro", "ALLOW", "sub", "update", "aulas/a1", { novo:{ ...aula, status:"encerrada" }, atual:aula }),
+  caso("aula: militar NÃO encerra", "DENY", "mil", "update", "aulas/a1", { novo:{ ...aula, status:"encerrada" }, atual:aula }),
+  caso("presença: soma 30 s ao próprio tempo", "ALLOW", "mil", "update", "aulas/a1/presenca/mil", { novo:{ ...pres, segundos:90 }, atual:pres }),
+  caso("presença: NÃO soma 10 min de uma vez", "DENY", "mil", "update", "aulas/a1/presenca/mil", { novo:{ ...pres, segundos:660 }, atual:pres }),
+  caso("presença: NÃO diminui o tempo", "DENY", "mil", "update", "aulas/a1/presenca/mil", { novo:{ ...pres, segundos:10 }, atual:pres }),
+  caso("presença: NÃO grava a de outro", "DENY", "mil2", "update", "aulas/a1/presenca/mil", { novo:{ ...pres, segundos:90 }, atual:pres }),
+  caso("conexão: aluno pede a transmissão", "ALLOW", "mil", "create", "aulas/a1/conexoes/mil", { novo:{ pedido:"p1", nome:"Joao" }, mocks:[aulaMock] }),
+  caso("conexão: instrutor responde com a oferta", "ALLOW", "inst", "update", "aulas/a1/conexoes/mil", { novo:{ pedido:"p1", oferta:{ id:"o1" } }, atual:{ pedido:"p1" }, mocks:[aulaMock] }),
+  caso("conexão: outro aluno NÃO lê", "DENY", "mil2", "get", "aulas/a1/conexoes/mil", { atual:{ pedido:"p1" }, mocks:[aulaMock] }),
+  caso("conexão: outro aluno NÃO grava caminho de rede", "DENY", "mil2", "create", "aulas/a1/conexoes/mil/ice/x", { novo:{ de:"aluno" }, mocks:[aulaMock] }),
+  caso("chat: militar NÃO apaga mensagem", "DENY", "mil", "delete", "aulas/a1/chat/m1", { atual:{ uid:"mil2", texto:"oi" } }),
+  caso("chat: instrutor apaga mensagem", "ALLOW", "inst", "delete", "aulas/a1/chat/m1", { atual:{ uid:"mil2", texto:"oi" } }),
   caso("prova: salva respostas com tempo, trocas e saídas", "ALLOW", "mil", "update", "solicitacoes/e1", { novo:salva({ tempos:[12,30,0], trocas:[0,1,0], saidas:1 }), atual:emAnd }),
   caso("prova: envia com as métricas", "ALLOW", "mil", "update", "solicitacoes/e1", { novo:salva({ status:"enviada", tempos:[12,30,4], trocas:[0,1,0], saidas:0 }), atual:emAnd }),
   caso("prova: salva só respostas (versão antiga)", "ALLOW", "mil", "update", "solicitacoes/e1", { novo:salva({}), atual:emAnd }),

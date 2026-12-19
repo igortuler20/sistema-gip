@@ -54,6 +54,7 @@ a:hover{text-decoration:underline}
 .msg.err{background:rgba(229,72,77,.12);border:1px solid rgba(229,72,77,.35);color:#FFB3B5}
 .msg.ok{background:rgba(31,184,106,.12);border:1px solid rgba(31,184,106,.35);color:#8EF0BC}
 .msg.info{background:rgba(0,102,255,.1);border:1px solid rgba(0,102,255,.3);color:#A9C8FF}
+.msg.warn{background:rgba(224,162,30,.1);border:1px solid rgba(224,162,30,.35);color:#f3cf7a}
 .status-icon{font-size:44px;text-align:center;margin-bottom:8px}
 .center{text-align:center}
 .muted{color:var(--muted)}
@@ -178,6 +179,35 @@ tr:hover td{background:rgba(255,255,255,.015)}
 .det-temas{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.det-temas span{font-size:12px;border:1px solid var(--line);border-radius:20px;padding:3px 10px}
 .det-tbl td{vertical-align:top}.det-tbl tr.err td{background:rgba(229,72,77,.04)}
 @media (max-width:760px){.det-top{grid-template-columns:1fr}.det-kpis{grid-template-columns:repeat(2,1fr)}}
+/* Sala de aula ao vivo */
+.ao-vivo{display:inline-flex;align-items:center;gap:6px;background:#e5484d;color:#fff;font:700 11px/1 Rajdhani,Inter,sans-serif;letter-spacing:.08em;padding:5px 8px;border-radius:6px;white-space:nowrap}
+.ao-vivo::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;animation:pisca 1.2s infinite}
+@keyframes pisca{50%{opacity:.25}}
+.aula-intro{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.aula-card{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:10px;border-color:rgba(229,72,77,.45)}
+.aula-faixa{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:rgba(229,72,77,.1);border:1px solid rgba(229,72,77,.4);border-radius:12px;padding:10px 14px;margin-bottom:14px}
+.aula-faixa span:nth-child(2){flex:1}
+.aula-ov{position:fixed;inset:0;z-index:85;background:#050a16;display:flex;flex-direction:column}
+.aula-top{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.aula-tit{font-size:16px}.aula-acoes{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.aula-corpo{flex:1;display:flex;min-height:0}
+.aula-palco{flex:1;position:relative;background:#000;display:flex;align-items:center;justify-content:center;min-width:0}
+.aula-palco video{width:100%;height:100%;object-fit:contain;background:#000}
+.aula-aviso{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(5,10,22,.82);text-align:center;padding:20px}
+.aula-aviso p{max-width:440px;margin:0;line-height:1.5}
+.aula-lado{width:320px;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:var(--bg2)}
+.aula-tabs{margin:10px}.aula-lista{overflow:auto;padding:0 10px 10px}
+.aula-al{display:flex;gap:8px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line);font-size:13px}
+.aula-al .dot{width:9px;height:9px;border-radius:50%;background:#e0a21e}.aula-al .dot.connected{background:#1fb86a}.aula-al .dot.failed,.aula-al .dot.closed{background:#e5484d}
+.aula-chat{flex:1;display:flex;flex-direction:column;min-height:0}
+.chat-msgs{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+.chat-m{font-size:13px;line-height:1.4;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:7px 10px;overflow-wrap:anywhere}
+.chat-m.eu{border-color:rgba(0,102,255,.45);background:rgba(0,102,255,.08)}
+.chat-q{font-size:12px;margin-bottom:2px}.chat-q span{color:var(--muted);font-size:11px}
+.chat-form{display:flex;gap:6px;padding:10px;border-top:1px solid var(--line)}
+.aula-pill{position:fixed;right:18px;bottom:18px;z-index:84;display:flex;gap:10px;align-items:center;background:#0d1730;color:#fff;border:1px solid rgba(229,72,77,.5);border-radius:30px;padding:10px 16px;font:600 13px Inter,sans-serif;cursor:pointer;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+.aula-pill small{color:var(--muted);font-weight:400}
+@media (max-width:820px){.aula-corpo{flex-direction:column}.aula-lado{width:auto;height:40%;border-left:0;border-top:1px solid var(--line)}}
 .exam-aviso{background:rgba(224,162,30,.12);border-bottom:1px solid rgba(224,162,30,.35);color:#f3cf7a;font-size:12px;text-align:center;padding:6px 10px}
 .exam-timer{font:700 34px Rajdhani;letter-spacing:.06em;padding:2px 16px;border-radius:10px;background:#0a1a38;border:1px solid #1d3a74;min-width:120px;text-align:center}.exam-timer.low{color:#ff8a8a;border-color:#e03030;animation:pz 1s ease-in-out infinite}
 @keyframes pz{50%{opacity:.6}}
@@ -860,6 +890,13 @@ function acadIniciarListeners(){
     S.unsub.push(onSnapshot(doc(db,"config","discord"), snap => { S.acad.discord = snap.exists() ? snap.data() : {}; discordVarrer(); if(S.acad.tab==="gerir") rer(); }, e => console.warn("discord", e)));
   }
 
+  // Sala de aula: a equipe vê as aulas recentes (histórico e presença); militares, só as ao vivo
+  S.unsub.push(onSnapshot(prof ? query(collection(db,"aulas"), orderBy("iniciadaEm","desc"), limit(40)) : query(collection(db,"aulas"), where("status","==","ao_vivo")), snap => {
+    S.acad.aulas = snap.docs.map(d => ({ id:d.id, ...d.data({ serverTimestamps:"estimate" }) }));
+    rer();
+  }, e => console.warn("aulas", e)));
+  S.unsub.push(() => S.aulaAtual?.fechar(false));
+
   // Todas as solicitações (Instrutor para cima)
   if(prof){
     S.unsub.push(onSnapshot(query(collection(db,"solicitacoes"), orderBy("criadoEm","desc"), limit(300)), snap => {
@@ -871,7 +908,7 @@ function acadIniciarListeners(){
     }, e => console.warn("solicitações", e)));
   }
   // Atualiza contagens regressivas da tela de provas
-  const t = setInterval(() => { if(S.page==="academia" && ["provas","solicitacoes"].includes(S.acad.tab) && !document.querySelector(".modal-bg,.viewer,.exam")) render(); }, 30000);
+  const t = setInterval(() => { if(S.page==="academia" && ["provas","solicitacoes","aula"].includes(S.acad.tab) && !document.querySelector(".modal-bg,.viewer,.exam")) render(); }, 30000);
   S.unsub.push(() => clearInterval(t));
 }
 
@@ -990,7 +1027,7 @@ function discordVarrer(){
 }
 function discordConfigCard(){
   const c = S.acad.discord || {};
-  const ev = [["pedido","📥 Nova solicitação de prova"],["agendada","📅 Prova aprovada/agendada"],["resultado","🎓 Resultado (aprovado ou reprovado)"],["conteudo","📘 Novo conteúdo publicado"]];
+  const ev = [["pedido","📥 Nova solicitação de prova"],["agendada","📅 Prova aprovada/agendada"],["resultado","🎓 Resultado (aprovado ou reprovado)"],["conteudo","📘 Novo conteúdo publicado"],["aula","🔴 Aula ao vivo iniciada"]];
   return `<div class="card" style="margin-bottom:14px" id="dcCard">
     <h3 class="est-h" style="margin-bottom:4px">🔔 Avisos no Discord</h3>
     <p class="muted" style="font-size:13px;margin-bottom:10px">No Discord: Configurações do canal → Integrações → Webhooks → Novo webhook → Copiar URL. Cole abaixo.</p>
@@ -1019,12 +1056,420 @@ function discordConfigLigar(el){
   };
 }
 
+/* =====================================================================
+   SALA DE AULA AO VIVO — o instrutor compartilha a tela e os alunos assistem no sistema.
+   A imagem vai direto do navegador do instrutor para o de cada aluno (WebRTC);
+   o Firestore só faz a ponte inicial (oferta, resposta e caminhos de rede) e guarda presença e chat.
+   ===================================================================== */
+const AULA_SINAL_MS = 60000;   // o instrutor renova o sinal da aula a cada minuto
+const aulaViva = a => a.status === "ao_vivo" && Date.now() - tsMs(a.ultimoSinal || a.iniciadaEm || Date.now()) < 3 * AULA_SINAL_MS;
+const novoId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+const fmtAula = s => { s = Math.max(0, Math.round(s || 0)); const h = Math.floor(s/3600), m = Math.floor(s%3600/60); return h ? `${h}h${String(m).padStart(2,"0")}` : (m ? `${m} min` : `${s}s`); };
+async function aulaIce(){
+  if(S.aulaIce) return S.aulaIce;
+  const ice = [{ urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"] }];
+  // Servidor de retransmissão opcional (config/aula.turn) para quem está atrás de rede que bloqueia a conexão direta
+  try{ const c = (await getDoc(doc(db,"config","aula"))).data(); if(c?.turn?.urls) ice.push(c.turn); }catch(e){}
+  return S.aulaIce = ice;
+}
+async function aulaCapturarTela(){
+  const s = await navigator.mediaDevices.getDisplayMedia({ video:{ frameRate:{ ideal:15, max:24 }, width:{ max:1920 }, height:{ max:1080 } }, audio:false });
+  try{ s.getVideoTracks()[0].contentHint = "detail"; }catch(e){}
+  return s;
+}
+
+/* ---------- Aba "Sala de aula" ---------- */
+function acadRenderAula(body){
+  const p = S.perfil, prof = !ehMilitar(p) && PERMS_ACAD.aplicar(p.cargo), eu = auth.currentUser.uid;
+  const todas = S.acad.aulas || [], vivas = todas.filter(aulaViva), hist = todas.filter(a => !aulaViva(a));
+  const dur = a => a.encerradaEm ? fmtAula((tsMs(a.encerradaEm)-tsMs(a.iniciadaEm))/1000) : (a.ultimoSinal ? fmtAula((tsMs(a.ultimoSinal)-tsMs(a.iniciadaEm))/1000) : "—");
+  body.innerHTML = `
+    <div class="card aula-intro">
+      <div style="flex:1;min-width:240px"><h3 style="margin:0 0 4px">🎥 Sala de aula ao vivo</h3>
+        <p class="muted" style="margin:0;font-size:13px">${prof ? "Compartilhe sua tela (apostila, slides ou o jogo) e os alunos assistem aqui no sistema. A presença e o tempo assistido ficam registrados." : "Quando um instrutor iniciar uma aula, ela aparece aqui. É só clicar em Entrar na aula."}</p></div>
+      ${prof ? `<button class="btn primary" id="aulaNova">▶ Iniciar aula</button>` : ""}
+    </div>
+    ${vivas.length ? vivas.map(a => `<div class="card aula-card"><span class="ao-vivo">AO VIVO</span>
+        <div style="flex:1;min-width:200px"><b style="font-size:16px">${esc(a.titulo)}</b>
+          <div class="muted" style="font-size:12px">com ${esc(a.instrutorNome)} · começou ${fmtHora(a.iniciadaEm)} · ${a.comAudio ? "🎙️ voz pelo sistema" : "🎧 voz pelo Discord"}</div></div>
+        ${a.instrutorUid === eu
+          ? (S.aulaAtual?.id === a.id ? `<button class="btn primary" data-aulaver="${a.id}">Voltar à transmissão</button>`
+             : `<button class="btn primary" data-aularet="${a.id}">Retomar transmissão</button><button class="btn bad" data-aulafim="${a.id}">Encerrar</button>`)
+          : `<button class="btn primary" data-aulaent="${a.id}">Entrar na aula</button>`}</div>`).join("")
+      : `<div class="card empty">Nenhuma aula ao vivo agora.</div>`}
+    ${prof ? `<h3 style="margin:22px 0 10px">Aulas anteriores</h3>${hist.length ? `<div class="card" style="padding:0;overflow:auto"><table class="tbl"><thead><tr><th>Aula</th><th>Instrutor</th><th>Início</th><th>Duração</th><th>Presentes</th><th></th></tr></thead><tbody>
+      ${hist.map(a => `<tr><td><b>${esc(a.titulo)}</b>${a.status==="ao_vivo" ? `<div class="muted" style="font-size:11px">sem sinal do instrutor</div>` : ""}</td>
+        <td>${esc(a.instrutorNome)}</td><td>${fmtHora(a.iniciadaEm)}</td><td>${dur(a)}</td><td>${a.presentes ?? "—"}</td>
+        <td class="actions"><button class="btn sm" data-aulapres="${a.id}">Presença</button>${a.status==="ao_vivo" && (a.instrutorUid===eu || rankOf(p.cargo)>=6) ? `<button class="btn sm" data-aulafim="${a.id}">Marcar encerrada</button>` : ""}</td></tr>`).join("")}
+      </tbody></table></div>` : `<div class="card empty">Nenhuma aula registrada ainda.</div>`}` : ""}`;
+  const ach = id => todas.find(a => a.id === id);
+  if($("#aulaNova")) $("#aulaNova").onclick = aulaNova;
+  body.querySelectorAll("[data-aulaent]").forEach(b => b.onclick = () => aulaEntrar(ach(b.dataset.aulaent)));
+  body.querySelectorAll("[data-aulaver]").forEach(b => b.onclick = () => S.aulaAtual?.mostrar());
+  body.querySelectorAll("[data-aulapres]").forEach(b => b.onclick = () => aulaPresenca(ach(b.dataset.aulapres)));
+  body.querySelectorAll("[data-aularet]").forEach(b => b.onclick = async () => {
+    const a = ach(b.dataset.aularet); if(S.aulaAtual){ toast("Você já está em uma aula.", true); return; }
+    let tela, mic;
+    try{ tela = await aulaCapturarTela(); }catch(e){ return; }
+    if(a.comAudio){ try{ mic = await navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:true, noiseSuppression:true } }); }catch(e){ toast("Microfone indisponível: a aula segue sem voz pelo sistema.", true); } }
+    aulaTransmitir(a, tela, mic);
+  });
+  body.querySelectorAll("[data-aulafim]").forEach(b => b.onclick = async () => {
+    if(!confirm("Encerrar esta aula?")) return;
+    try{ await aulaFinalizar(b.dataset.aulafim); toast("Aula encerrada."); }catch(e){ toast(errMsg(e), true); }
+  });
+}
+
+// Faixa "ao vivo" no topo da Academia, em qualquer aba
+function aulaFaixa(){
+  const eu = auth.currentUser?.uid, v = (S.acad.aulas || []).filter(a => aulaViva(a) && a.instrutorUid !== eu);
+  if(!v.length || S.acad.tab === "aula" || S.aulaAtual) return "";
+  const a = v[0];
+  return `<div class="aula-faixa"><span class="ao-vivo">AO VIVO</span><span><b>${esc(a.titulo)}</b> com ${esc(a.instrutorNome)}</span><button class="btn sm primary" data-aulaent="${a.id}">Entrar na aula</button></div>`;
+}
+
+async function aulaFinalizar(aid){
+  let presentes = null;
+  try{ presentes = (await getDocs(collection(db,"aulas",aid,"presenca"))).size; }catch(e){}
+  await updateDoc(doc(db,"aulas",aid), { status:"encerrada", encerradaEm:serverTimestamp(), ...(presentes != null ? { presentes } : {}) });
+  // Limpa a ponte de conexão (ofertas, respostas e caminhos de rede), que não serve mais
+  try{
+    const cs = await getDocs(collection(db,"aulas",aid,"conexoes"));
+    for(const d of cs.docs){
+      const ic = await getDocs(collection(db,"aulas",aid,"conexoes",d.id,"ice"));
+      const b = writeBatch(db);
+      ic.docs.forEach(x => b.delete(doc(db,"aulas",aid,"conexoes",d.id,"ice",x.id)));
+      b.delete(doc(db,"aulas",aid,"conexoes",d.id));
+      await b.commit();
+    }
+  }catch(e){ console.warn("limpeza da aula", e); }
+}
+
+function aulaNova(){
+  const m = modal(`
+    <h3>▶ Iniciar aula ao vivo</h3>
+    <div class="field" style="margin-top:12px"><label>Título da aula</label><input class="input" id="auT" maxlength="80" placeholder="Ex.: CFO · Abordagem e Código 5"></div>
+    <label class="check"><input type="checkbox" id="auVoz"> <span>Transmitir minha voz pelo microfone</span></label>
+    <p class="muted" style="font-size:12px;margin:4px 0 0 26px">Deixe desmarcado se a voz vai continuar no Discord.</p>
+    <div class="msg info" style="font-size:12px;margin-top:14px">O navegador vai perguntar o que compartilhar: escolha a <b>janela</b> (apostila, slides, jogo) ou a tela inteira.
+      Funciona melhor no Chrome ou no Edge, no computador. A sala aguenta bem até uns 15 alunos ao mesmo tempo.</div>
+    <div id="auMsg"></div>
+    <div class="foot"><button class="btn" id="cancel">Cancelar</button><button class="btn primary" id="conf">Escolher tela e iniciar</button></div>`);
+  const msg = t => { $("#auMsg",m).innerHTML = `<div class="msg err" style="margin-top:10px">${esc(t)}</div>`; };
+  $("#cancel",m).onclick = () => m.remove();
+  setTimeout(() => $("#auT",m)?.focus(), 50);
+  $("#conf",m).onclick = async () => {
+    const titulo = $("#auT",m).value.trim();
+    if(!titulo) return msg("Dê um título para a aula.");
+    if(S.aulaAtual) return msg("Você já está em uma aula.");
+    if(!navigator.mediaDevices?.getDisplayMedia) return msg("Este navegador não permite compartilhar a tela. Use o Chrome ou o Edge no computador.");
+    let tela, mic;
+    try{ tela = await aulaCapturarTela(); }catch(e){ return msg(e?.name === "NotAllowedError" ? "Compartilhamento cancelado. Clique de novo e escolha a tela ou janela." : errMsg(e)); }
+    if($("#auVoz",m).checked){
+      try{ mic = await navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:true, noiseSuppression:true } }); }
+      catch(e){ tela.getTracks().forEach(t => t.stop()); return msg("Não foi possível usar o microfone. Libere o acesso no navegador ou desmarque a opção de voz."); }
+    }
+    const bt = $("#conf",m); bt.disabled = true; bt.textContent = "Abrindo a sala…";
+    try{
+      const p = S.perfil, eu = auth.currentUser.uid;
+      const dados = { titulo, instrutorUid:eu, instrutorNome:p.nome, instrutorCargo:p.cargo, status:"ao_vivo", comAudio:!!mic, presentes:0, iniciadaEm:serverTimestamp(), ultimoSinal:serverTimestamp() };
+      const ref = await addDoc(collection(db,"aulas"), dados);
+      m.remove();
+      aulaTransmitir({ id:ref.id, ...dados, iniciadaEm:Timestamp.now() }, tela, mic);
+      discordEnviar("aula", { title:"🔴 Aula ao vivo agora", description:`**${titulo}**\ncom ${p.nome}\n\nEntre pela Academia → Sala de aula:\n${location.origin}` });
+    }catch(e){ tela.getTracks().forEach(t => t.stop()); mic?.getTracks().forEach(t => t.stop()); bt.disabled = false; bt.textContent = "Escolher tela e iniciar"; msg(errMsg(e)); }
+  };
+}
+
+// Chat da aula (instrutor e alunos)
+function aulaChat(el, aid, onNova){
+  el.innerHTML = `<div class="chat-msgs"></div><form class="chat-form"><input class="input" maxlength="300" placeholder="Escreva uma dúvida…"><button class="btn primary sm">Enviar</button></form>`;
+  const box = el.querySelector(".chat-msgs"), inp = el.querySelector("input");
+  el.querySelector("form").onsubmit = async e => {
+    e.preventDefault(); const t = inp.value.trim(); if(!t) return; inp.value = "";
+    try{ await addDoc(collection(db,"aulas",aid,"chat"), { uid:auth.currentUser.uid, nome:S.perfil.nome, cargo:cargoExibido(S.perfil), texto:t, em:serverTimestamp() }); }
+    catch(er){ toast(errMsg(er), true); inp.value = t; }
+  };
+  let n0 = -1;
+  return onSnapshot(query(collection(db,"aulas",aid,"chat"), orderBy("em"), limit(300)), snap => {
+    const msgs = snap.docs.map(d => d.data({ serverTimestamps:"estimate" })).sort((a,b) => (tsMs(a.em)||Date.now()) - (tsMs(b.em)||Date.now()));
+    const fim = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+    box.innerHTML = msgs.length ? msgs.map(x => `<div class="chat-m ${x.uid===auth.currentUser.uid?"eu":""}"><div class="chat-q"><b>${esc(x.nome)}</b> <span>${esc(x.cargo||"")}</span></div><div>${esc(x.texto)}</div></div>`).join("")
+      : `<div class="muted" style="font-size:12px;padding:12px">Nenhuma mensagem ainda. Dúvidas podem ser escritas aqui.</div>`;
+    if(fim || n0 < 0) box.scrollTop = box.scrollHeight;
+    if(n0 >= 0 && msgs.length > n0 && onNova) onNova(msgs.length - n0);
+    n0 = msgs.length;
+  }, e => console.warn("chat da aula", e));
+}
+
+/* ---------- Instrutor: transmite a tela ---------- */
+async function aulaTransmitir(a, tela, mic){
+  const ice = await aulaIce();
+  const peers = new Map();   // uid do aluno → { pc, pedido, oferta, nome, estado, ... }
+  const subs = [], ROT = { new:"conectando…", connecting:"conectando…", connected:"assistindo", disconnected:"instável", failed:"não conectou", closed:"saiu" };
+  let video = tela.getVideoTracks()[0];
+  const audio = mic?.getAudioTracks()[0] || null;
+  const saida = new MediaStream([video, ...(audio ? [audio] : [])]);
+  const inicio = tsMs(a.iniciadaEm) || Date.now();
+  let chatNovas = 0, ladoAtual = "alunos", pill = null;
+  const ov = document.createElement("div"); ov.className = "aula-ov"; document.body.appendChild(ov);
+  ov.innerHTML = `
+    <div class="aula-top"><span class="ao-vivo">AO VIVO</span><b class="aula-tit">${esc(a.titulo)}</b><span class="muted" id="auTempo"></span>
+      <div class="aula-acoes">
+        <button class="btn sm" id="auTroca">🖥️ Trocar tela</button>
+        ${audio ? `<button class="btn sm" id="auMic">🎙️ Microfone ligado</button>` : ""}
+        <button class="btn sm" id="auMin" title="Volta ao sistema; a transmissão continua">⤓ Minimizar</button>
+        <button class="btn sm bad" id="auFim">■ Encerrar aula</button></div></div>
+    <div class="aula-corpo">
+      <div class="aula-palco"><video id="auVid" autoplay playsinline muted></video>
+        <div class="aula-aviso hidden" id="auParado"><p>O compartilhamento de tela foi interrompido. Os alunos estão vendo a imagem parada.</p><button class="btn primary" id="auVolta">Escolher tela de novo</button></div></div>
+      <div class="aula-lado">
+        <div class="tabs aula-tabs" id="auLado"><button class="active" data-lado="alunos">Alunos <span class="n" id="auN">0</span></button><button data-lado="chat">Chat <span class="n alert hidden" id="auChatN"></span></button></div>
+        <div id="auAlunos" class="aula-lista"></div>
+        <div id="auChat" class="aula-chat hidden"></div>
+      </div></div>`;
+  const vid = $("#auVid",ov); vid.srcObject = tela;
+
+  const desenharAlunos = () => {
+    const l = [...peers.values()].sort((x,y) => (x.estado==="connected"?0:1) - (y.estado==="connected"?0:1) || x.nome.localeCompare(y.nome));
+    const on = l.filter(x => x.estado === "connected").length;
+    $("#auN",ov).textContent = on;
+    if(pill) pill.querySelector("small").textContent = `${on} assistindo`;
+    $("#auAlunos",ov).innerHTML = (on > 15 ? `<div class="msg warn" style="font-size:12px;margin-bottom:8px">Muitos alunos conectados. Se a imagem travar, peça para alguns assistirem juntos.</div>` : "")
+      + (l.length ? l.map(x => `<div class="aula-al"><span class="dot ${x.estado}"></span><span style="flex:1">${esc(x.nome)}</span><small class="muted">${ROT[x.estado] || x.estado}</small></div>`).join("")
+        : `<div class="muted" style="font-size:13px;padding:12px">Aguardando alunos. Eles entram pela Academia → 🎥 Sala de aula.</div>`);
+  };
+  const fecharPeer = x => { try{ x.unsubIce?.(); x.pc.close(); }catch(e){} };
+  const limitar = async x => { try{ const prm = x.sender.getParameters(); if(!prm.encodings?.length) prm.encodings = [{}]; prm.encodings[0].maxBitrate = 1500000; prm.encodings[0].maxFramerate = 15; await x.sender.setParameters(prm); }catch(e){} };
+  const criarPeer = (uid, c) => {
+    const pc = new RTCPeerConnection({ iceServers:ice });
+    const x = { pc, pedido:c.pedido, oferta:novoId(), nome:c.nome || "Aluno", estado:"new", resp:false, fila:[], vistos:new Set() };
+    x.sender = pc.addTrack(video, saida);
+    if(audio) pc.addTrack(audio, saida);
+    pc.onicecandidate = e => { if(e.candidate) addDoc(collection(db,"aulas",a.id,"conexoes",uid,"ice"), { de:"prof", oferta:x.oferta, c:e.candidate.toJSON() }).catch(() => {}); };
+    pc.onconnectionstatechange = () => { x.estado = pc.connectionState; if(x.estado === "connected") limitar(x); desenharAlunos(); };
+    x.unsubIce = onSnapshot(query(collection(db,"aulas",a.id,"conexoes",uid,"ice"), where("oferta","==",x.oferta)), s => s.docs.forEach(d => {
+      if(x.vistos.has(d.id)) return; const k = d.data(); if(k.de !== "aluno") return; x.vistos.add(d.id);
+      if(pc.remoteDescription) pc.addIceCandidate(k.c).catch(() => {}); else x.fila.push(k.c);
+    }), e => console.warn("ice", e));
+    (async () => {
+      const of = await pc.createOffer();
+      await pc.setLocalDescription(of);
+      await setDoc(doc(db,"aulas",a.id,"conexoes",uid), { oferta:{ id:x.oferta, type:of.type, sdp:of.sdp } }, { merge:true });
+    })().catch(e => { x.estado = "failed"; desenharAlunos(); console.warn("oferta", e); });
+    return x;
+  };
+  subs.push(onSnapshot(collection(db,"aulas",a.id,"conexoes"), snap => {
+    const ids = new Set();
+    snap.docs.forEach(d => {
+      const c = d.data(), uid = d.id; if(!c.pedido) return; ids.add(uid);
+      let x = peers.get(uid);
+      if(!x || x.pedido !== c.pedido){ if(x) fecharPeer(x); x = criarPeer(uid, c); peers.set(uid, x); }
+      if(c.resposta && c.resposta.id === x.oferta && !x.resp){
+        x.resp = true;
+        x.pc.setRemoteDescription({ type:c.resposta.type, sdp:c.resposta.sdp })
+          .then(() => { x.fila.forEach(k => x.pc.addIceCandidate(k).catch(() => {})); x.fila = []; })
+          .catch(e => console.warn("resposta", e));
+      }
+    });
+    peers.forEach((x, uid) => { if(!ids.has(uid)){ fecharPeer(x); peers.delete(uid); } });
+    desenharAlunos();
+  }, e => console.warn("conexões", e)));
+
+  // Chat
+  subs.push(aulaChat($("#auChat",ov), a.id, n => { if(ladoAtual !== "chat"){ chatNovas += n; const b = $("#auChatN",ov); b.textContent = chatNovas; b.classList.remove("hidden"); } }));
+  $("#auLado",ov).onclick = e => { const b = e.target.closest("[data-lado]"); if(!b) return; ladoAtual = b.dataset.lado;
+    ov.querySelectorAll("#auLado button").forEach(x => x.classList.toggle("active", x === b));
+    $("#auAlunos",ov).classList.toggle("hidden", ladoAtual !== "alunos"); $("#auChat",ov).classList.toggle("hidden", ladoAtual !== "chat");
+    if(ladoAtual === "chat"){ chatNovas = 0; $("#auChatN",ov).classList.add("hidden"); const bx = ov.querySelector(".chat-msgs"); bx.scrollTop = bx.scrollHeight; } };
+
+  // Tela: trocar e aviso quando o navegador interrompe o compartilhamento
+  const parado = () => $("#auParado",ov).classList.remove("hidden");
+  video.onended = parado;
+  const trocarTela = async () => {
+    let nova; try{ nova = await aulaCapturarTela(); }catch(e){ return; }
+    const nv = nova.getVideoTracks()[0];
+    for(const x of peers.values()) await x.sender.replaceTrack(nv).catch(() => {});
+    saida.removeTrack(video); saida.addTrack(nv); video.onended = null; video.stop(); video = nv; tela = nova;
+    vid.srcObject = nova; nv.onended = parado; $("#auParado",ov).classList.add("hidden");
+  };
+  $("#auTroca",ov).onclick = trocarTela; $("#auVolta",ov).onclick = trocarTela;
+  if($("#auMic",ov)) $("#auMic",ov).onclick = () => { audio.enabled = !audio.enabled; $("#auMic",ov).textContent = audio.enabled ? "🎙️ Microfone ligado" : "🔇 Microfone desligado"; $("#auMic",ov).classList.toggle("bad", !audio.enabled); };
+
+  // Minimizar: volta ao sistema com um botão flutuante
+  const mostrar = () => { ov.classList.remove("hidden"); pill?.remove(); pill = null; };
+  $("#auMin",ov).onclick = () => {
+    ov.classList.add("hidden");
+    pill = document.createElement("button"); pill.className = "aula-pill";
+    pill.innerHTML = `<span class="ao-vivo">AO VIVO</span> Voltar à aula <small>${$("#auN",ov).textContent} assistindo</small>`;
+    pill.onclick = mostrar; document.body.appendChild(pill);
+  };
+
+  // Sinal de vida da aula e relógio
+  const sinal = () => updateDoc(doc(db,"aulas",a.id), { ultimoSinal:serverTimestamp(), status:"ao_vivo" }).catch(e => console.warn("sinal da aula", e));
+  if(a.ultimoSinal && !aulaViva(a)) sinal();
+  const tSinal = setInterval(sinal, AULA_SINAL_MS);
+  const relogio = () => { const el = $("#auTempo",ov); if(el) el.textContent = fmtAula((Date.now() - inicio)/1000); };
+  relogio(); const tRel = setInterval(relogio, 1000);
+  const aoSair = e => { e.preventDefault(); e.returnValue = ""; };
+  window.addEventListener("beforeunload", aoSair);
+
+  const fechar = async encerrar => {
+    clearInterval(tSinal); clearInterval(tRel); window.removeEventListener("beforeunload", aoSair);
+    subs.forEach(u => u()); peers.forEach(fecharPeer); peers.clear();
+    tela.getTracks().forEach(t => t.stop()); mic?.getTracks().forEach(t => t.stop());
+    ov.remove(); pill?.remove(); S.aulaAtual = null;
+    if(encerrar){ try{ await aulaFinalizar(a.id); toast("Aula encerrada. A presença ficou registrada em Aulas anteriores."); }catch(e){ toast(errMsg(e), true); } }
+    render();
+  };
+  $("#auFim",ov).onclick = () => { if(confirm("Encerrar a aula para todos os alunos?")) fechar(true); };
+  S.aulaAtual = { id:a.id, instrutor:true, mostrar, fechar };
+  desenharAlunos(); render();
+}
+
+/* ---------- Aluno: assiste à aula ---------- */
+async function aulaEntrar(a){
+  if(!a) return;
+  if(S.aulaAtual){ if(S.aulaAtual.id === a.id) S.aulaAtual.mostrar(); else toast("Saia da aula atual primeiro.", true); return; }
+  if(!window.RTCPeerConnection){ toast("Este navegador não suporta a sala de aula. Use Chrome, Edge ou Firefox atualizados.", true); return; }
+  const ice = await aulaIce();
+  const eu = auth.currentUser.uid, p = S.perfil;
+  const cRef = doc(db,"aulas",a.id,"conexoes",eu), pRef = doc(db,"aulas",a.id,"presenca",eu);
+  const subs = [];
+  let pc = null, oferta = null, pedido = null, unsubIce = null, fila = [], vistos = new Set();
+  let tentativas = 0, conectado = false, seg = 0, ultimo = Date.now(), tQueda = null, tEspera = null, chatNovas = 0, chatAberto = true, saiu = false;
+
+  const ov = document.createElement("div"); ov.className = "aula-ov aluno"; document.body.appendChild(ov);
+  ov.innerHTML = `
+    <div class="aula-top"><span class="ao-vivo">AO VIVO</span><b class="aula-tit">${esc(a.titulo)}</b><span class="muted">com ${esc(a.instrutorNome)}</span>
+      <div class="aula-acoes">
+        ${a.comAudio ? `<button class="btn sm" id="alSom">🔊 Som ligado</button>` : `<span class="muted" style="font-size:12px">🎧 Voz pelo Discord</span>`}
+        <button class="btn sm" id="alChatBt">💬 Chat <span class="n alert hidden" id="alChatN"></span></button>
+        <button class="btn sm" id="alCheia">⛶ Tela cheia</button>
+        <button class="btn sm bad" id="alSair">Sair da aula</button></div></div>
+    <div class="aula-corpo">
+      <div class="aula-palco"><video id="alVid" autoplay playsinline></video>
+        <div class="aula-aviso" id="alStatus"><div class="spin"></div><p>Conectando à transmissão…</p></div></div>
+      <div class="aula-lado" id="alLado"><div class="aula-chat" id="alChat"></div></div></div>`;
+  const vid = $("#alVid",ov);
+  const status = (t, botao) => { const el = $("#alStatus",ov); if(!t){ el.classList.add("hidden"); return; }
+    el.classList.remove("hidden"); el.innerHTML = `${botao ? "" : `<div class="spin"></div>`}<p>${t}</p>${botao ? `<button class="btn primary" id="alTenta">${botao}</button>` : ""}`;
+    if(botao) $("#alTenta",ov).onclick = () => { tentativas = 0; pedir(); }; };
+
+  // Presença: guarda quando entrou e quanto tempo assistiu (somado a cada 30 s com a imagem chegando)
+  try{
+    const ant = await getDoc(pRef);
+    const d0 = ant.exists() ? ant.data() : null; seg = d0?.segundos || 0;
+    await setDoc(pRef, { nome:p.nome, passaporte:p.passaporte || "", cargo:cargoExibido(p), entrouEm: d0?.entrouEm || serverTimestamp(), ultimoSinal:serverTimestamp(), segundos:seg });
+  }catch(e){ ov.remove(); toast("Não foi possível entrar na aula: " + errMsg(e), true); return; }
+  const marcar = () => { const agora = Date.now(); if(conectado) seg += Math.min(45, (agora - ultimo)/1000); ultimo = agora;
+    return updateDoc(pRef, { ultimoSinal:serverTimestamp(), segundos:Math.round(seg) }).catch(e => console.warn("presença", e)); };
+  const tPres = setInterval(marcar, 30000);
+
+  const limparPc = () => { unsubIce?.(); unsubIce = null; try{ pc?.close(); }catch(e){} pc = null; fila = []; vistos = new Set(); };
+  const estado = s => {
+    clearTimeout(tQueda);
+    if(s === "connected"){ if(!conectado){ conectado = true; ultimo = Date.now(); } tentativas = 0; clearTimeout(tEspera); status(""); return; }
+    if(conectado){ marcar(); conectado = false; }
+    if(s === "disconnected"){ status("Conexão instável, tentando recuperar…"); tQueda = setTimeout(pedir, 10000); }
+    else if(s === "failed"){
+      if(tentativas < 3){ status("Reconectando…"); tQueda = setTimeout(pedir, 2000); }
+      else status("Não foi possível receber a transmissão. A sua rede pode estar bloqueando a conexão direta. Tente outra rede (ou o 4G) ou avise a GIP.", "Tentar de novo");
+    }
+  };
+  async function pedir(){
+    if(saiu) return;
+    tentativas++; pedido = novoId(); oferta = null; limparPc();
+    status("Conectando à transmissão…");
+    clearTimeout(tEspera);
+    tEspera = setTimeout(() => { if(!conectado && !saiu) status("O instrutor ainda não respondeu. Se demorar, ele pode ter fechado a transmissão.", "Tentar de novo"); }, 45000);
+    try{ await setDoc(cRef, { pedido, nome:p.nome, criadoEm:serverTimestamp() }); }catch(e){ status("Falha ao pedir a transmissão: " + errMsg(e), "Tentar de novo"); }
+  }
+  subs.push(onSnapshot(cRef, async snap => {
+    const c = snap.exists() ? snap.data() : null;
+    if(!c?.oferta || c.pedido !== pedido || c.oferta.id === oferta) return;
+    const id = oferta = c.oferta.id;
+    unsubIce?.(); try{ pc?.close(); }catch(e){} fila = []; vistos = new Set();
+    const meu = pc = new RTCPeerConnection({ iceServers:ice });
+    meu.ontrack = e => { const st = e.streams[0] || new MediaStream([e.track]); if(vid.srcObject !== st){ vid.srcObject = st; vid.play().catch(() => { if(a.comAudio){ vid.muted = true; vid.play().catch(()=>{}); somBotao(false); } }); } };
+    meu.onicecandidate = e => { if(e.candidate) addDoc(collection(db,"aulas",a.id,"conexoes",eu,"ice"), { de:"aluno", oferta:id, c:e.candidate.toJSON() }).catch(() => {}); };
+    meu.onconnectionstatechange = () => { if(pc === meu) estado(meu.connectionState); };
+    unsubIce = onSnapshot(query(collection(db,"aulas",a.id,"conexoes",eu,"ice"), where("oferta","==",id)), s => s.docs.forEach(d => {
+      if(vistos.has(d.id)) return; const k = d.data(); if(k.de !== "prof") return; vistos.add(d.id);
+      if(meu.remoteDescription) meu.addIceCandidate(k.c).catch(() => {}); else fila.push(k.c);
+    }), e => console.warn("ice", e));
+    try{
+      await meu.setRemoteDescription({ type:c.oferta.type, sdp:c.oferta.sdp });
+      fila.forEach(k => meu.addIceCandidate(k).catch(() => {})); fila = [];
+      const resp = await meu.createAnswer(); await meu.setLocalDescription(resp);
+      await setDoc(cRef, { resposta:{ id, type:resp.type, sdp:resp.sdp } }, { merge:true });
+    }catch(e){ console.warn("resposta", e); estado("failed"); }
+  }, e => console.warn("conexão", e)));
+
+  // Som (quando a voz vem pelo sistema)
+  const somBotao = ligado => { const b = $("#alSom",ov); if(!b) return; b.textContent = ligado ? "🔊 Som ligado" : "🔇 Ativar som"; b.classList.toggle("primary", !ligado); };
+  if($("#alSom",ov)) $("#alSom",ov).onclick = () => { vid.muted = !vid.muted; if(!vid.muted) vid.play().catch(()=>{}); somBotao(!vid.muted); };
+  $("#alCheia",ov).onclick = () => { const el = ov.querySelector(".aula-palco"); (document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen?.())?.catch?.(() => {}); };
+  $("#alChatBt",ov).onclick = () => { chatAberto = !chatAberto; $("#alLado",ov).classList.toggle("hidden", !chatAberto);
+    if(chatAberto){ chatNovas = 0; $("#alChatN",ov).classList.add("hidden"); } };
+  subs.push(aulaChat($("#alChat",ov), a.id, n => { if(!chatAberto){ chatNovas += n; const b = $("#alChatN",ov); b.textContent = chatNovas; b.classList.remove("hidden"); } }));
+
+  // Fim da aula pelo instrutor
+  subs.push(onSnapshot(doc(db,"aulas",a.id), snap => {
+    const d = snap.data(); if(!d || d.status !== "encerrada" || saiu) return;
+    fechar(false).then(() => { const m = modal(`<h3>Aula encerrada</h3><p style="margin:10px 0">A aula <b>${esc(a.titulo)}</b> foi encerrada pelo instrutor.</p>
+      <p class="muted">Sua presença ficou registrada: <b>${fmtAula(seg)}</b> assistidos.</p><div class="foot"><button class="btn primary" id="cancel">Fechar</button></div>`);
+      $("#cancel",m).onclick = () => m.remove(); });
+  }));
+
+  const fechar = async (avisar = true) => {
+    if(saiu) return; saiu = true;
+    clearInterval(tPres); clearTimeout(tQueda); clearTimeout(tEspera);
+    await marcar();
+    subs.forEach(u => u()); limparPc();
+    deleteDoc(cRef).catch(() => {});
+    if(document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    ov.remove(); S.aulaAtual = null; if(avisar) render();
+  };
+  $("#alSair",ov).onclick = () => fechar();
+  S.aulaAtual = { id:a.id, instrutor:false, mostrar:() => {}, fechar };
+  pedir();
+}
+
+/* ---------- Presença de uma aula (GIP) ---------- */
+async function aulaPresenca(a){
+  if(!a) return;
+  let lista = [];
+  try{ lista = (await getDocs(collection(db,"aulas",a.id,"presenca"))).docs.map(d => ({ uid:d.id, ...d.data() })); }catch(e){ toast(errMsg(e), true); return; }
+  lista.sort((x,y) => (y.segundos||0) - (x.segundos||0));
+  const total = a.encerradaEm ? (tsMs(a.encerradaEm) - tsMs(a.iniciadaEm))/1000 : (a.ultimoSinal ? (tsMs(a.ultimoSinal) - tsMs(a.iniciadaEm))/1000 : 0);
+  const pct = s => total > 0 ? Math.min(100, Math.round((s||0) * 100 / total)) : null;
+  const m = modal(`
+    <h3>Presença · ${esc(a.titulo)}</h3>
+    <p class="muted" style="margin-bottom:12px">${fmtHora(a.iniciadaEm)} · com ${esc(a.instrutorNome)} · duração ${fmtAula(total)} · ${lista.length} aluno(s)</p>
+    ${lista.length ? `<div style="overflow:auto"><table class="tbl"><thead><tr><th>Nome</th><th>ID</th><th>Cargo</th><th>Entrou</th><th>Tempo assistido</th></tr></thead><tbody>
+      ${lista.map(x => `<tr><td><b>${esc(x.nome)}</b></td><td>${esc(x.passaporte||"")}</td><td>${esc(x.cargo||"")}</td><td>${x.entrouEm ? fmtHora(x.entrouEm) : "—"}</td>
+        <td>${fmtAula(x.segundos)}${pct(x.segundos) != null ? ` <span class="muted">(${pct(x.segundos)}%)</span>` : ""}</td></tr>`).join("")}</tbody></table></div>`
+      : `<div class="card empty">Ninguém entrou nesta aula.</div>`}
+    <div class="foot"><button class="btn" id="cancel">Fechar</button>${lista.length ? `<button class="btn" id="pCsv">⬇ Exportar CSV</button>` : ""}</div>`);
+  m.querySelector(".modal").style.maxWidth = "820px";
+  $("#cancel",m).onclick = () => m.remove();
+  if($("#pCsv",m)) $("#pCsv",m).onclick = () => {
+    const linhas = [["Nome","ID","Cargo","Entrou","Minutos assistidos","% da aula"]].concat(lista.map(x => [x.nome, x.passaporte, x.cargo, x.entrouEm ? fmtHora(x.entrouEm) : "", Math.round((x.segundos||0)/60), pct(x.segundos) ?? ""]));
+    const csv = "\ufeff" + linhas.map(l => l.map(v => `"${String(v ?? "").replace(/"/g,'""')}"`).join(";")).join("\n");
+    const el = document.createElement("a"); el.href = URL.createObjectURL(new Blob([csv], { type:"text/csv" }));
+    el.download = `presenca-${a.titulo.replace(/[^\w]+/g,"-")}.csv`; el.click();
+  };
+}
+
 /* ---------- Tela principal ---------- */
 function renderAcademia(c){
   const p = S.perfil, mil = ehMilitar(p), gerir = !mil && PERMS_ACAD.gerir(p.cargo), prof = !mil && PERMS_ACAD.aplicar(p.cargo);
   const pend = S.acad.solic.filter(s => s.status==="pendente").length;
   const tabs = [["conteudo","📘 Conteúdos de estudo", S.acad.lista.filter(x => gerir || x.publicado).length],
                 ["provas","📝 Provas", S.acad.provas.filter(x => x.ativa || gerir).length]];
+  const vivas = (S.acad.aulas || []).filter(aulaViva).length;
+  tabs.push(["aula","🎥 Sala de aula", vivas || undefined, vivas ? "alert" : ""]);
   if(prof) tabs.push(["solicitacoes","📥 Solicitações", pend, pend?"alert":""]);
   if(prof) tabs.push(["estatisticas","📊 Estatísticas"]);
   if(gerir) tabs.push(["gerir","⚙️ Provas e questões"]);
@@ -1034,6 +1479,7 @@ function renderAcademia(c){
     ${mil ? `<div class="card hero" style="margin-bottom:16px"><img src="${LOGO}" alt="GIP"><div>
       <h3>Academia GIP</h3><div class="muted">Bem-vindo, ${esc(p.nome)} · <span class="badge cargo">${esc(cargoExibido(p))}</span><br>Estude os conteúdos liberados e solicite a prova do curso no horário que preferir.
       ${badgesCursos(auth.currentUser.uid) ? `<div style="margin-top:8px">${badgesCursos(auth.currentUser.uid)}</div>` : ""}</div></div></div>` : ""}
+    ${aulaFaixa()}
     <div class="toolbar">
       <div class="tabs" id="acTabs">${tabs.map(([k,n,q,cl])=>`<button data-t="${k}" class="${S.acad.tab===k?"active":""}">${n}${q!==undefined?`<span class="n ${cl||""}">${q}</span>`:""}</button>`).join("")}</div>
       ${S.acad.tab==="conteudo" ? `<input class="input" id="acBusca" placeholder="Buscar…" value="${esc(S.acad.busca)}">` : ""}
@@ -1043,11 +1489,12 @@ function renderAcademia(c){
     <div id="acBody"></div>`;
   $("#acTabs").onclick = e => { const t=e.target.closest("[data-t]"); if(!t) return; S.acad.tab=t.dataset.t; render(); };
   if($("#acNovo")) $("#acNovo").onclick = () => acadEditar(null);
+  c.querySelectorAll(".aula-faixa [data-aulaent]").forEach(b => b.onclick = () => aulaEntrar((S.acad.aulas||[]).find(a => a.id === b.dataset.aulaent)));
   if($("#acNovaProva")) $("#acNovaProva").onclick = () => provaEditar(null);
   const bi = $("#acBusca");
   if(bi) bi.oninput = () => { S.acad.busca = bi.value; const pos = bi.selectionStart; render(); const nb=$("#acBusca"); nb.focus(); nb.setSelectionRange(pos,pos); };
   const body = $("#acBody");
-  ({conteudo:acadRenderConteudos, provas:acadRenderProvas, solicitacoes:acadRenderSolicitacoes, estatisticas:acadRenderEstatisticas, gerir:acadRenderGerir, cargos:acadRenderCargos})[S.acad.tab](body);
+  ({conteudo:acadRenderConteudos, provas:acadRenderProvas, solicitacoes:acadRenderSolicitacoes, aula:acadRenderAula, estatisticas:acadRenderEstatisticas, gerir:acadRenderGerir, cargos:acadRenderCargos})[S.acad.tab](body);
 }
 
 const visTexto = c => !c.publicado ? "Oculto" : (c.paraTodas ? "Todos os cargos" : (c.patentes||[]).join(", ") || "Ninguém");

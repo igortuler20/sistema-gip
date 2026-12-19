@@ -396,6 +396,54 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // ---------- Sala de aula ao vivo ----------
+    // A imagem vai direto entre navegadores; aqui ficam a aula, a ponte de conexão, a presença e o chat
+    function aulaPath(aid) { return /databases/$(database)/documents/aulas/$(aid); }
+    function souInstrutor(aid) { return get(aulaPath(aid)).data.instrutorUid == request.auth.uid; }
+    match /config/aula {
+      allow read: if ativo();
+      allow write: if equipe() && meuRank() >= 6;
+    }
+    match /aulas/{aid} {
+      allow read: if ativo();
+      allow create: if prof() && request.resource.data.instrutorUid == request.auth.uid
+        && request.resource.data.status == 'ao_vivo'
+        && request.resource.data.titulo is string && request.resource.data.titulo.size() > 0 && request.resource.data.titulo.size() <= 80;
+      allow update: if prof() && (resource.data.instrutorUid == request.auth.uid || meuRank() >= 6)
+        && request.resource.data.instrutorUid == resource.data.instrutorUid
+        && request.resource.data.status in ['ao_vivo','encerrada'];
+      allow delete: if equipe() && meuRank() >= 6;
+
+      // Presença: cada um grava só a sua; o tempo assistido só cresce, no máximo 2 min por gravação
+      match /presenca/{uid} {
+        allow read: if ativo();
+        allow create: if ativo() && uid == request.auth.uid
+          && get(aulaPath(aid)).data.status == 'ao_vivo'
+          && request.resource.data.keys().hasOnly(['nome','passaporte','cargo','entrouEm','ultimoSinal','segundos'])
+          && request.resource.data.segundos == 0 && request.resource.data.entrouEm == request.time;
+        allow update: if ativo() && uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['nome','passaporte','cargo','entrouEm','ultimoSinal','segundos'])
+          && request.resource.data.entrouEm == resource.data.entrouEm
+          && request.resource.data.segundos is int
+          && request.resource.data.segundos >= resource.data.segundos
+          && request.resource.data.segundos <= resource.data.segundos + 120;
+      }
+      // Ponte de conexão: só o aluno e o instrutor daquela aula
+      match /conexoes/{uid} {
+        allow read, write: if logado() && (uid == request.auth.uid || souInstrutor(aid));
+        match /ice/{x} {
+          allow read, create, delete: if logado() && (uid == request.auth.uid || souInstrutor(aid));
+        }
+      }
+      match /chat/{mid} {
+        allow read: if ativo();
+        allow create: if ativo() && request.resource.data.uid == request.auth.uid
+          && request.resource.data.texto is string && request.resource.data.texto.size() > 0 && request.resource.data.texto.size() <= 300
+          && request.resource.data.em == request.time;
+        allow delete: if prof();
+      }
+    }
+
     // Qualquer outra coleção fica bloqueada até os próximos módulos
     match /{document=**} {
       allow read, write: if false;
