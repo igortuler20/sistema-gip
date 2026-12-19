@@ -15,7 +15,8 @@ const s = await ler(`solicitacoes/${sid}`), g = await ler(`solicitacoes/${sid}/p
 // Opcional: --pad 25 estende a prova real até N questões (acertando as extras) e inclui as métricas novas,
 // para conferir que a correção continua abaixo do limite de 1000 expressões
 const pad = process.argv.indexOf("--pad") > 0 ? +process.argv[process.argv.indexOf("--pad")+1] : 0;
-if(pad > g.c.length){ while(g.c.length < pad){ g.c.push(1); s.respostas.push(1); } s.nQuestoes = pad; s.tempos = Array(pad).fill(20); s.trocas = Array(pad).fill(0); s.saidas = 1; }
+if(pad > g.c.length){ while(g.c.length < pad){ g.c.push(1); s.respostas.push(1); } s.nQuestoes = pad; s.tempos = Array(pad).fill(20); s.trocas = Array(pad).fill(0); s.saidas = 1;
+  if(s.status === "corrigida"){ s.status = "enviada"; ["acertos","acertosQtd","aprovado","temasErro","temasTotal","corrigidoEm","avisoResultado"].forEach(k => delete s[k]); } }
 const acertos = g.c.map((c,i) => s.respostas[i] === c), acertosQtd = acertos.filter(Boolean).length, aprovado = acertosQtd*100 >= s.notaMinima*s.nQuestoes;
 const depois = { ...s, status:"corrigida", acertos, acertosQtd, aprovado, temasErro:{}, temasTotal:{}, corrigidoEm:"agora" };
 const h = sid.toUpperCase().replace(/[^A-Z0-9]/g,""), cod = `GIP-${h.slice(0,4)}-${h.slice(4,8)}-${h.slice(8,12)}`;
