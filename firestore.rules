@@ -295,9 +295,13 @@ service cloud.firestore {
         // Dono: salva respostas e envia, só dentro do tempo
         (resource.data.uid == request.auth.uid && resource.data.status == 'em_andamento'
           && request.resource.data.status in ['em_andamento','enviada']
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','respostas','enviadoEm'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','respostas','enviadoEm','tempos','trocas','saidas'])
           && request.resource.data.respostas is list && request.resource.data.respostas.size() == resource.data.nQuestoes
-          && request.time <= prazo(resource.data))
+          && request.time <= prazo(resource.data)
+          // métricas para a GIP: tempo por questão, trocas de resposta e saídas da tela
+          && (!('tempos' in request.resource.data) || (request.resource.data.tempos is list && request.resource.data.tempos.size() == resource.data.nQuestoes))
+          && (!('trocas' in request.resource.data) || (request.resource.data.trocas is list && request.resource.data.trocas.size() == resource.data.nQuestoes))
+          && (!('saidas' in request.resource.data) || request.resource.data.saidas is int))
       );
       allow delete: if false;
 

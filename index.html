@@ -167,6 +167,18 @@ tr:hover td{background:rgba(255,255,255,.015)}
 .exam{position:fixed;inset:0;z-index:80;background:radial-gradient(ellipse at 50% -20%,#10224a,#050a16 70%);display:flex;flex-direction:column;overflow:auto}
 .exam-bar{display:flex;align-items:center;gap:12px;padding:10px 18px;border-bottom:1px solid var(--line);background:rgba(6,14,28,.9);position:sticky;top:0;z-index:2}.exam-bar img{height:40px}
 .exam-tit{flex:1;min-width:0}.exam-tit b{display:block;font:700 20px Rajdhani;letter-spacing:.04em}.exam-tit small{color:var(--muted,#8fa0bd);font-size:12px}
+.res-tema.rev{display:grid;gap:4px}
+.rev-l{font-size:13px;padding:4px 8px;border-radius:7px;margin-top:4px}.rev-l.bad{color:#ffb3b3;background:rgba(229,72,77,.1)}.rev-l.ok{color:#9ff5c6;background:rgba(31,184,106,.1)}
+.rev-exp{font-size:13px;line-height:1.45;margin-top:4px;padding:8px 10px;border-left:3px solid #3a7bff;background:rgba(0,102,255,.08);border-radius:6px}
+.det-top{display:grid;grid-template-columns:minmax(260px,1fr) 2fr;gap:12px;align-items:stretch;margin-bottom:10px}
+.det-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.det-kpis div{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid;gap:2px}
+.det-kpis span{font-size:11px;color:var(--muted)}.det-kpis b{font-size:14px}.det-kpis b.alerta{color:#ff9d9d}
+.det-obs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}.det-obs span{font-size:12px;background:rgba(224,162,30,.1);border:1px solid rgba(224,162,30,.3);border-radius:20px;padding:3px 10px}
+.det-temas{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.det-temas span{font-size:12px;border:1px solid var(--line);border-radius:20px;padding:3px 10px}
+.det-tbl td{vertical-align:top}.det-tbl tr.err td{background:rgba(229,72,77,.04)}
+@media (max-width:760px){.det-top{grid-template-columns:1fr}.det-kpis{grid-template-columns:repeat(2,1fr)}}
+.exam-aviso{background:rgba(224,162,30,.12);border-bottom:1px solid rgba(224,162,30,.35);color:#f3cf7a;font-size:12px;text-align:center;padding:6px 10px}
 .exam-timer{font:700 34px Rajdhani;letter-spacing:.06em;padding:2px 16px;border-radius:10px;background:#0a1a38;border:1px solid #1d3a74;min-width:120px;text-align:center}.exam-timer.low{color:#ff8a8a;border-color:#e03030;animation:pz 1s ease-in-out infinite}
 @keyframes pz{50%{opacity:.6}}
 .exam-prog{height:4px;background:#12264a}.exam-prog b{display:block;height:100%;background:linear-gradient(90deg,#1252C5,#0066FF);transition:width .3s}
@@ -1533,10 +1545,18 @@ async function provaAbrir(s, local){
   const fim = prazoMs(s);
   let atual = Math.max(0, resp.findIndex(r => r < 0)); if(atual < 0) atual = 0;
   let salvando = null, enviado = false;
+  // Métricas para a GIP: segundos em cada questão, trocas de resposta e saídas da tela
+  const ok_ = (a, v) => Array.isArray(a) && a.length===n ? a.map(x => +x||0) : Array(n).fill(v);
+  const tempos = ok_(s.tempos, 0), trocas = ok_(s.trocas, 0);
+  let saidas = +s.saidas || 0, tIni = Date.now();
+  const acumular = () => { const agora = Date.now(); if(!document.hidden) tempos[atual] += (agora - tIni)/1000; tIni = agora; };
+  const metricas = () => ({ tempos: tempos.map(t => Math.round(t)), trocas:[...trocas], saidas });
+  const aoSair = () => { if(enviado) return; if(document.hidden){ acumular(); saidas++; salvar(); } else tIni = Date.now(); };
+  document.addEventListener("visibilitychange", aoSair);
   const ov = document.createElement("div"); ov.className = "exam";
   document.body.appendChild(ov); document.body.style.overflow = "hidden";
   const salvar = () => { if(local) return; clearTimeout(salvando); salvando = setTimeout(() => {
-    updateDoc(doc(db,"solicitacoes",s.id), { respostas:resp }).catch(e => { if(!enviado) toast("Falha ao salvar a resposta: "+errMsg(e), true); });
+    acumular(); updateDoc(doc(db,"solicitacoes",s.id), { respostas:resp, ...metricas() }).catch(e => { if(!enviado) toast("Falha ao salvar a resposta: "+errMsg(e), true); });
   }, 400); };
   const desenhar = () => {
     const q = Q[atual], resp_ = resp.filter(r=>r>=0).length;
@@ -1545,6 +1565,7 @@ async function provaAbrir(s, local){
         <img src="${LOGO}" alt=""><div class="exam-tit"><b>${esc(s.provaTitulo)}${local?` <span class="badge warn">🧪 MODO TESTE</span>`:""}</b><small>${esc(S.perfil.nome)} · ID ${esc(S.perfil.passaporte)}</small></div>
         <div class="exam-timer" id="exTimer">--:--</div>
       </div>
+      ${local ? "" : `<div class="exam-aviso">O tempo em cada questão e as saídas desta tela ficam registrados para a GIP.</div>`}
       <div class="exam-prog"><b style="width:${resp_*100/n}%"></b></div>
       <div class="exam-wrap">
         <div class="exam-nav">${Q.map((_,i)=>`<button data-q="${i}" class="${i===atual?"cur":""} ${resp[i]>=0?"done":""}">${i+1}</button>`).join("")}</div>
@@ -1559,10 +1580,13 @@ async function provaAbrir(s, local){
           </div>
         </div>
       </div>`;
-    ov.querySelector(".exam-nav").onclick = e => { const b=e.target.closest("[data-q]"); if(!b) return; atual=+b.dataset.q; desenhar(); };
-    ov.querySelectorAll("[data-op]").forEach(b => b.onclick = () => { resp[atual] = +b.dataset.op; salvar(); if(atual<n-1){ atual++; } desenhar(); });
-    if($("#exAnt",ov)) $("#exAnt",ov).onclick = () => { atual--; desenhar(); };
-    if($("#exProx",ov)) $("#exProx",ov).onclick = () => { atual++; desenhar(); };
+    const ir = i => { acumular(); atual = i; desenhar(); };
+    ov.querySelector(".exam-nav").onclick = e => { const b=e.target.closest("[data-q]"); if(!b) return; ir(+b.dataset.q); };
+    ov.querySelectorAll("[data-op]").forEach(b => b.onclick = () => { const v = +b.dataset.op;
+      if(resp[atual] >= 0 && resp[atual] !== v) trocas[atual]++;
+      resp[atual] = v; salvar(); if(atual<n-1) ir(atual+1); else desenhar(); });
+    if($("#exAnt",ov)) $("#exAnt",ov).onclick = () => ir(atual-1);
+    if($("#exProx",ov)) $("#exProx",ov).onclick = () => ir(atual+1);
     if($("#exEnviar",ov)) $("#exEnviar",ov).onclick = () => {
       const falt = resp.filter(r=>r<0).length;
       if(confirm(falt ? `Ainda faltam ${falt} questão(ões) sem resposta. Enviar mesmo assim?` : "Enviar a prova agora? Não será possível alterar as respostas.")) enviar();
@@ -1576,12 +1600,12 @@ async function provaAbrir(s, local){
   };
   const relogio = setInterval(tick, 1000);
   const enviar = async (auto=false) => {
-    if(enviado) return; enviado = true; clearInterval(relogio); clearTimeout(salvando);
+    if(enviado) return; acumular(); enviado = true; clearInterval(relogio); clearTimeout(salvando); document.removeEventListener("visibilitychange", aoSair);
     if(local){ ov.remove(); document.body.style.overflow = ""; provaResultado(corrigirLocal(s, local, resp)); return; }
     ov.innerHTML = `<div class="exam-end"><div class="spin"></div><h3>${auto?"Tempo esgotado. ":""}Enviando e corrigindo a prova…</h3></div>`;
     (S.acad._corrigindo ||= new Set()).add(s.id);   // esta tela corrige; a correção automática não entra junto
     try{
-      if(Date.now() < fim + 45000) await updateDoc(doc(db,"solicitacoes",s.id), { status:"enviada", respostas:resp, enviadoEm:serverTimestamp() });
+      if(Date.now() < fim + 45000) await updateDoc(doc(db,"solicitacoes",s.id), { status:"enviada", respostas:resp, ...metricas(), enviadoEm:serverTimestamp() });
     }catch(e){ console.warn("envio", e); }
     ov.remove(); document.body.style.overflow = "";
     const snap = await getDoc(doc(db,"solicitacoes",s.id));
@@ -1640,7 +1664,7 @@ function corrigirLocal(s, local, resp){
   const acertosQtd = acertos.filter(Boolean).length;
   const temasErro = {}, temasTotal = {};
   local.temas.forEach((t,i) => { temasTotal[t] = (temasTotal[t]||0) + 1; if(!acertos[i]) temasErro[t] = (temasErro[t]||0) + 1; });
-  const revisao = local.questoes.map((q,i) => ({ n:i+1, q:q.q, tema:local.temas[i], ok:acertos[i], correta:q.op[local.c[i]], marcada: resp[i] >= 0 ? q.op[resp[i]] : "" }));
+  const revisao = local.questoes.map((q,i) => ({ n:i+1, q:q.q, tema:local.temas[i], ok:acertos[i], correta:q.op[local.c[i]], marcada: resp[i] >= 0 ? q.op[resp[i]] : "", exp:(local.exp||[])[i]||"", pega:!!(local.pega||[])[i] }));
   return { ...s, status:"corrigida", acertos, acertosQtd, aprovado: acertosQtd*100 >= s.notaMinima*s.nQuestoes, temasErro, temasTotal, revisao, corrigidoEm:Date.now() };
 }
 async function provaTestar(pv){
@@ -1668,11 +1692,8 @@ async function provaTestar(pv){
     try{
       const banco = await carregarBanco(pv.id);
       if(banco.length < qtd) throw new Error(`O banco tem só ${banco.length} questões.`);
-      const sorteio = embaralhar(banco).slice(0, qtd).map(q => {
-        const ordem = embaralhar(q.op.map((_,i)=>i));
-        return { q:q.q, op:ordem.map(i => q.op[i]), c:ordem.indexOf(q.c), tema:q.tema||"Geral" };
-      });
-      const local = { questoes: sorteio.map(x => ({q:x.q, op:x.op})), c: sorteio.map(x=>x.c), temas: sorteio.map(x=>x.tema) };
+      const sorteio = sortearProva(banco, qtd);
+      const local = { questoes: sorteio.map(x => ({q:x.q, op:x.op})), c: sorteio.map(x=>x.c), temas: sorteio.map(x=>x.tema), exp: sorteio.map(x=>x.exp), pega: sorteio.map(x=>x.pega) };
       const p = S.perfil;
       const sTeste = { id:"TESTE", teste:true, provaId:pv.id, provaTitulo:pv.titulo, nome:p.nome, passaporte:p.passaporte, cargo:cargoExibido(p),
         nQuestoes:qtd, notaMinima:pv.notaMinima||65, duracaoMin:dur, iniciadoEm:Date.now(), aprovadoPor:p.nome };
@@ -1680,6 +1701,29 @@ async function provaTestar(pv){
       provaAbrir(sTeste, local);
     }catch(e){ toast(errMsg(e), true); bt.disabled = false; bt.textContent = "Começar teste"; }
   };
+}
+
+const fmtSeg = x => { x = Math.round(+x||0); return x >= 60 ? `${Math.floor(x/60)}min ${String(x%60).padStart(2,"0")}s` : `${x}s`; };
+// Junta caderno + gabarito numa revisão questão a questão (aluno depois da correção; GIP sempre)
+async function revisaoDaProva(s){
+  const [cad, gab] = await Promise.all([getDoc(doc(db,"solicitacoes",s.id,"privado","caderno")), getDoc(doc(db,"solicitacoes",s.id,"privado","gabarito"))]);
+  const Q = cad.data()?.questoes || [], g = gab.data() || {}, resp = s.respostas || [];
+  return Q.map((q,i) => ({ n:i+1, q:q.q, op:q.op, tema:(g.temas||[])[i]||"Geral", c:(g.c||[])[i], r: resp[i] ?? -1,
+    ok: resp[i] === (g.c||[])[i], correta:q.op[(g.c||[])[i]], marcada: resp[i] >= 0 ? q.op[resp[i]] : "",
+    exp:(g.exp||[])[i]||"", pega:!!(g.pega||[])[i], tempo:(s.tempos||[])[i], trocas:(s.trocas||[])[i] }));
+}
+// Bloco de feedback das erradas: o que marcou, a correta, por que e o que compreender
+function htmlRevisao(lista){
+  const erradas = lista.filter(r => !r.ok);
+  if(!erradas.length) return "";
+  return `<h4 style="margin:18px 0 4px">Revisão das questões que você errou (${erradas.length})</h4>
+    <p class="muted" style="font-size:12px;margin-bottom:8px">Leia com calma: aqui está o que a questão cobrava e o que você precisa compreender.</p>
+    <div class="res-temas">${erradas.map(r => `<div class="res-tema rev">
+      <div class="muted" style="font-size:11px">Questão ${r.n} · ${esc(r.tema)}${r.pega?` · <span style="color:#f3cf7a">⚠ pegadinha</span>`:""}</div>
+      <b style="font-size:14px;line-height:1.35">${esc(r.q)}</b>
+      <div class="rev-l bad">✗ Sua resposta: ${r.marcada ? esc(r.marcada) : "<i>em branco</i>"}</div>
+      <div class="rev-l ok">✓ Resposta correta: ${esc(r.correta||"")}</div>
+      ${r.exp ? `<div class="rev-exp"><b>O que compreender:</b> ${esc(r.exp)}</div>` : ""}</div>`).join("")}</div>`;
 }
 
 // Orientação de estudo por assunto
@@ -1703,6 +1747,8 @@ async function provaResultado(s){
     catch(e){ toast("Não foi possível corrigir agora: "+errMsg(e), true); return; }
   }
   const pct = notaPct(s), temas = Object.entries(s.temasErro||{}).sort((a,b)=>b[1]-a[1]);
+  let revisao = s.revisao || null;
+  if(!revisao && !s.teste){ try{ revisao = await revisaoDaProva(s); }catch(e){ console.warn("revisão", e); } }
   const m = modal(`
     <div class="res-head ${s.aprovado?"ok":"bad"}">
       <div class="res-ring" style="--p:${pct}"><b>${pct}%</b></div>
@@ -1717,11 +1763,8 @@ async function provaResultado(s){
     : `<div class="msg ok" style="margin-top:14px">Gabaritou! Nenhum assunto precisa de reforço.</div>`}
     ${!s.aprovado && !s.teste ? `<div class="msg info" style="font-size:12px;margin-top:12px">Estude os pontos acima nos Conteúdos de estudo. ${(s.bloqueioAte||bloqueioAte(s.provaId)) ? `Você poderá solicitar uma nova prova a partir de <b>${fmtHora(s.bloqueioAte||bloqueioAte(s.provaId))}</b>.` : "Solicite uma nova prova quando estiver pronto."}</div>` : ""}
     ${s.aprovado && !s.teste ? `<div class="msg ok" style="font-size:12px;margin-top:12px">🎓 <b>${esc(siglaPorId(s.provaId))} concluído!</b> O selo já aparece no seu cadastro.</div>` : ""}
-    ${s.teste ? `<div class="msg info" style="font-size:12px;margin-top:12px">🧪 <b>Modo teste:</b> nada foi registrado no sistema. É assim que o oficial vê o resultado.</div>
-      ${s.revisao.filter(r=>!r.ok).length ? `<h4 style="margin:16px 0 8px">Revisão das questões erradas</h4><div class="res-temas">${s.revisao.filter(r=>!r.ok).map(r=>`
-        <div class="res-tema"><div class="muted" style="font-size:11px">Questão ${r.n} · ${esc(r.tema)}</div><b style="font-size:14px">${esc(r.q)}</b>
-        <p style="font-size:13px;margin-top:6px;color:#ff9d9d">Sua resposta: ${r.marcada ? esc(r.marcada) : "<i>em branco</i>"}</p>
-        <p style="font-size:13px;color:#7FF0B4">Correta: ${esc(r.correta)}</p></div>`).join("")}</div>` : ""}` : ""}
+    ${s.teste ? `<div class="msg info" style="font-size:12px;margin-top:12px">🧪 <b>Modo teste:</b> nada foi registrado no sistema. É assim que o oficial vê o resultado.</div>` : ""}
+    ${revisao ? htmlRevisao(revisao) : ""}
     <div class="foot"><button class="btn" id="cancel">Fechar</button>${s.aprovado?`<button class="btn ok" id="conf">🏅 Emitir certificado</button>`:""}</div>`);
   m.querySelector(".modal").style.maxWidth = "620px";
   $("#cancel",m).onclick = () => m.remove();
@@ -1867,6 +1910,18 @@ function acadRenderSolicitacoes(body){
   });
 }
 
+// Sorteio equilibrado: reveza os assuntos para toda prova cobrir todos os temas
+function sortearProva(banco, n){
+  const grupos = {};
+  embaralhar(banco).forEach(q => (grupos[q.tema||"Geral"] ||= []).push(q));
+  const temas = embaralhar(Object.keys(grupos)), escolhidas = [];
+  while(escolhidas.length < n && temas.some(t => grupos[t].length))
+    for(const t of temas){ if(escolhidas.length >= n) break; const q = grupos[t].shift(); if(q) escolhidas.push(q); }
+  return embaralhar(escolhidas).map(q => {
+    const ordem = embaralhar(q.op.map((_,i)=>i));
+    return { q:q.q, op:ordem.map(i => q.op[i]), c:ordem.indexOf(q.c), tema:q.tema||"Geral", exp:q.exp||"", pega:!!q.pega };
+  });
+}
 async function carregarBanco(provaId){
   const snap = await getDocs(collection(db,"provas",provaId,"banco"));
   return snap.docs.sort((a,b) => (+a.id)-(+b.id)).flatMap(d => d.data().questoes || []);
@@ -1884,7 +1939,7 @@ function solAprovar(s){
       <div class="field"><label>Tolerância para iniciar (min)</label><input class="input" type="number" id="aJan" min="5" max="180" value="${pv.janelaMin||20}"></div>
       <div class="field"><label>Duração da prova (min)</label><input class="input" type="number" id="aDur" min="5" max="180" value="${pv.duracaoMin||30}"></div>
     </div>
-    <div class="msg info" style="font-size:12px">Ao aprovar, o sistema sorteia ${pv.nQuestoes} questões entre as ${pv.totalQuestoes||0} do banco, embaralha a ordem das questões e das alternativas e guarda a prova fechada até o horário.</div>
+    <div class="msg info" style="font-size:12px">Ao aprovar, o sistema sorteia ${pv.nQuestoes} questões entre as ${pv.totalQuestoes||0} do banco, revezando os assuntos para cobrir todos, embaralha a ordem das questões e das alternativas e guarda a prova fechada até o horário.</div>
     <div id="aMsg"></div>
     <div class="foot"><button class="btn" id="cancel">Cancelar</button><button class="btn ok" id="conf">Aprovar e agendar</button></div>`);
   $("#cancel",m).onclick = () => m.remove();
@@ -1894,19 +1949,18 @@ function solAprovar(s){
     if(isNaN(d)) return err("Informe o horário.");
     if(!(jan>=5 && jan<=180) || !(dur>=5 && dur<=180)) return err("Tolerância e duração devem ficar entre 5 e 180 minutos.");
     if(d.getTime() + jan*60000 < Date.now()) return err("Esse horário já passou. Escolha um novo.");
+    const padrao = pv.duracaoMin || 30;
+    if(dur < padrao && !confirm(`A duração padrão desta prova é ${padrao} minutos e você colocou ${dur}. Confirmar ${dur} minutos para ${s.nome}?`)) return;
     const bt = $("#conf",m); bt.disabled = true; bt.textContent = "Sorteando questões…";
     try{
       const banco = await carregarBanco(pv.id);
       const n = pv.nQuestoes || 20;
       if(banco.length < n) throw new Error(`O banco tem só ${banco.length} questões; a prova pede ${n}.`);
-      const sorteio = embaralhar(banco).slice(0, n).map(q => {
-        const ordem = embaralhar(q.op.map((_,i)=>i));
-        return { q:q.q, op:ordem.map(i => q.op[i]), c:ordem.indexOf(q.c), tema:q.tema||"Geral" };
-      });
+      const sorteio = sortearProva(banco, n);
       const qids = sorteio.map(x => qHash(x.q));
       const b = writeBatch(db);
       b.set(doc(db,"solicitacoes",s.id,"privado","caderno"), { questoes: sorteio.map(x => ({q:x.q, op:x.op})) });
-      b.set(doc(db,"solicitacoes",s.id,"privado","gabarito"), { c: sorteio.map(x=>x.c), temas: sorteio.map(x=>x.tema) });
+      b.set(doc(db,"solicitacoes",s.id,"privado","gabarito"), { c: sorteio.map(x=>x.c), temas: sorteio.map(x=>x.tema), exp: sorteio.map(x=>x.exp), pega: sorteio.map(x=>x.pega) });
       b.update(doc(db,"solicitacoes",s.id), { status:"aprovada", horario:Timestamp.fromDate(d), janelaMin:jan, duracaoMin:dur,
         notaMinima:pv.notaMinima||65, nQuestoes:n, qids, aprovadoPor:S.perfil.nome, aprovadoPorUid:auth.currentUser.uid, aprovadoEm:serverTimestamp() });
       await b.commit();
@@ -1936,18 +1990,69 @@ function solRecusar(s){
     }catch(e){ toast(errMsg(e), true); $("#conf",m).disabled = false; }
   };
 }
-function solDetalhes(s){
+async function solDetalhes(s){
+  if(!s) return;
+  const m = modal(`<div style="padding:30px;text-align:center"><div class="spin"></div><p class="muted">Carregando a prova…</p></div>`);
+  m.querySelector(".modal").style.maxWidth = "980px";
+  let rev = [];
+  try{ rev = await revisaoDaProva(s); }catch(e){ m.querySelector(".modal").innerHTML = `<div class="msg err">${esc(errMsg(e))}</div><div class="foot"><button class="btn" id="cancel">Fechar</button></div>`; $("#cancel",m).onclick = () => m.remove(); return; }
+  const temTempo = Array.isArray(s.tempos) && s.tempos.some(t => t > 0);
+  const total = s.iniciadoEm && (s.enviadoEm || s.corrigidoEm) ? Math.max(0, (tsMs(s.enviadoEm || s.corrigidoEm) - tsMs(s.iniciadoEm))/1000) : null;
   const temas = Object.entries(s.temasErro||{}).sort((a,b)=>b[1]-a[1]);
-  const m = modal(`
-    <h3>${esc(s.nome)} · ${esc(s.provaTitulo)}</h3>
-    <p class="muted" style="margin-bottom:12px">ID ${esc(s.passaporte)} · ${esc(s.cargo||"")} · prova em ${fmtHora(s.iniciadoEm||s.horario)}</p>
-    <div class="res-head ${s.aprovado?"ok":"bad"}" style="margin-bottom:12px"><div class="res-ring" style="--p:${notaPct(s)}"><b>${notaPct(s)}%</b></div>
-      <div><h3>${s.aprovado?"Aprovado":"Reprovado"}</h3><p class="muted">${s.acertosQtd} de ${s.nQuestoes} acertos · mínimo ${s.notaMinima}%</p></div></div>
-    <div class="exam-mini">${(s.acertos||[]).map((a,i)=>`<span class="${a?"ok":"bad"}">${i+1}</span>`).join("")}</div>
-    ${temas.length ? `<h4 style="margin:14px 0 6px">Assuntos com erro</h4>${temas.map(([t,q])=>`<div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0;border-bottom:1px solid var(--line)"><span>${esc(t)}</span><b>${q}</b></div>`).join("")}` : ""}
-    <div class="foot"><button class="btn" id="cancel">Fechar</button>${s.aprovado?`<button class="btn ok" id="conf">🏅 Ver certificado</button>`:""}</div>`);
+  const trocasT = (s.trocas||[]).reduce((a,b)=>a+(+b||0),0), brancos = rev.filter(r => r.r < 0).length;
+  const lentas = temTempo ? [...rev].sort((a,b)=>(b.tempo||0)-(a.tempo||0)).slice(0,3) : [];
+  const rapidas = temTempo ? rev.filter(r => r.tempo > 0 && r.tempo < 4).length : 0;
+  let soErradas = false;
+  const tabela = () => `<table class="tbl det-tbl"><thead><tr><th>#</th><th>Assunto</th><th>Questão e respostas</th><th>Tempo</th><th>Trocas</th></tr></thead><tbody>
+    ${rev.filter(r => !soErradas || !r.ok).map(r => `<tr class="${r.ok?"":"err"}">
+      <td><b>${r.n}</b><div>${r.ok?"✅":(r.r<0?"⬜":"❌")}</div></td>
+      <td style="font-size:12px;max-width:130px">${esc(r.tema)}${r.pega?`<div style="color:#f3cf7a;font-size:11px">⚠ pegadinha</div>`:""}</td>
+      <td style="font-size:12.5px"><b>${esc(r.q)}</b>
+        <div class="rev-l ${r.ok?"ok":"bad"}">${r.ok?"✓":"✗"} Marcou: ${r.marcada ? esc(r.marcada) : "<i>em branco</i>"}</div>
+        ${r.ok ? "" : `<div class="rev-l ok">✓ Correta: ${esc(r.correta||"")}</div>`}
+        ${!r.ok && r.exp ? `<div class="muted" style="font-size:11.5px;margin-top:3px">${esc(r.exp)}</div>` : ""}</td>
+      <td style="white-space:nowrap">${r.tempo!=null && temTempo ? fmtSeg(r.tempo) : "—"}</td>
+      <td style="text-align:center">${r.trocas!=null && temTempo ? (r.trocas||0) : "—"}</td></tr>`).join("")}</tbody></table>`;
+  m.querySelector(".modal").innerHTML = `
+    <h3>🔍 ${esc(s.nome)} · ${esc(s.provaTitulo)}</h3>
+    <p class="muted" style="margin-bottom:12px">ID ${esc(s.passaporte)} · ${esc(s.cargo||"")} · aprovada por ${esc(s.aprovadoPor||"—")}</p>
+    <div class="det-top">
+      <div class="res-head ${s.aprovado?"ok":"bad"}" style="margin:0"><div class="res-ring" style="--p:${notaPct(s)}"><b>${notaPct(s)}%</b></div>
+        <div><h3>${s.aprovado?"Aprovado":"Reprovado"}</h3><p class="muted">${s.acertosQtd} de ${s.nQuestoes} acertos · mínimo ${s.notaMinima}%</p>
+        ${s.aprovado ? `<p style="font-size:12px;margin-top:4px">Certificado <b style="font-family:ui-monospace,Consolas,monospace">${codigoCert(s)}</b></p>` : ""}</div></div>
+      <div class="det-kpis">
+        <div><span>Horário marcado</span><b>${fmtHora(s.horario)}</b></div>
+        <div><span>Iniciou</span><b>${s.iniciadoEm ? fmtHora(s.iniciadoEm) : "—"}</b></div>
+        <div><span>Enviou</span><b>${s.enviadoEm ? fmtHora(s.enviadoEm) : (s.corrigidoEm ? "tempo esgotado" : "—")}</b></div>
+        <div><span>Tempo total</span><b>${total!=null ? fmtSeg(total) : "—"} <small class="muted">de ${s.duracaoMin||"?"} min</small></b></div>
+        <div><span>Média por questão</span><b>${total!=null && s.nQuestoes ? fmtSeg(total/s.nQuestoes) : "—"}</b></div>
+        <div><span>Trocas de resposta</span><b>${temTempo ? trocasT : "—"}</b></div>
+        <div><span>Saídas da tela</span><b class="${(s.saidas||0)>2?"alerta":""}">${s.saidas!=null ? s.saidas : "—"}</b></div>
+        <div><span>Em branco</span><b>${brancos}</b></div>
+      </div>
+    </div>
+    ${temTempo ? `<div class="det-obs">
+      ${lentas.length ? `<span>⏱ Mais demoradas: ${lentas.map(r => `Q${r.n} (${fmtSeg(r.tempo)}${r.ok?"":" ✗"})`).join(", ")}</span>` : ""}
+      ${rapidas ? `<span>⚡ ${rapidas} questão(ões) respondida(s) em menos de 4 s</span>` : ""}
+      ${(s.saidas||0) > 0 ? `<span>👁 Saiu da tela da prova ${s.saidas} vez(es)</span>` : ""}
+    </div>` : `<div class="msg info" style="font-size:12px">Tempo por questão, trocas e saídas da tela são registrados nas provas feitas a partir de 19/12/2026.</div>`}
+    ${temas.length ? `<div class="det-temas">${temas.map(([t,q]) => `<span>${esc(t)}: <b>${q} erro${q>1?"s":""}</b> de ${(s.temasTotal||{})[t]||q}</span>`).join("")}</div>` : ""}
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0 6px;gap:8px;flex-wrap:wrap">
+      <h4 style="margin:0">Questão por questão</h4>
+      <label class="check" style="margin:0"><input type="checkbox" id="dErr"> <span>Mostrar só as erradas</span></label>
+    </div>
+    <div id="dTab" style="overflow:auto">${tabela()}</div>
+    <div class="foot"><button class="btn" id="cancel">Fechar</button><button class="btn" id="dCsv">⬇ Exportar CSV</button>${s.aprovado?`<button class="btn ok" id="conf">🏅 Ver certificado</button>`:""}</div>`;
   $("#cancel",m).onclick = () => m.remove();
-  if($("#conf",m)) $("#conf",m).onclick = () => { m.remove(); certificado(s); };
+  $("#dErr",m).onchange = e => { soErradas = e.target.checked; $("#dTab",m).innerHTML = tabela(); };
+  if($("#conf",m)) $("#conf",m).onclick = () => certificado(s);
+  $("#dCsv",m).onclick = () => {
+    const linhas = [["Questão","Assunto","Pegadinha","Acertou","Marcou","Correta","Tempo (s)","Trocas","Enunciado"]].concat(
+      rev.map(r => [r.n, r.tema, r.pega?"sim":"não", r.ok?"sim":"não", r.marcada, r.correta, r.tempo??"", r.trocas??"", r.q]));
+    const csv = "\ufeff" + linhas.map(l => l.map(v => `"${String(v??"").replace(/"/g,'""')}"`).join(";")).join("\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+    a.download = `prova-${(s.nome||"oficial").replace(/[^\w]+/g,"-")}-${s.id}.csv`; a.click();
+  };
 }
 
 
@@ -2159,7 +2264,7 @@ async function bancoAbrir(pv){
       <div class="bnc-list">${lst.slice(0,300).map(([q,i])=>`
         <div class="bnc-q"><div class="bnc-n">${i+1}</div><div style="flex:1;min-width:0">
           <div class="muted" style="font-size:11px">${esc(q.tema||"Geral")}</div><b>${esc(q.q)}</b>
-          <ol type="A">${q.op.map((o,j)=>`<li class="${j===q.c?"cert":""}">${esc(o)}</li>`).join("")}</ol></div>
+          <ol type="A">${q.op.map((o,j)=>`<li class="${j===q.c?"cert":""}">${esc(o)}</li>`).join("")}</ol>${q.pega?`<div style="color:#f3cf7a;font-size:11px">⚠ pegadinha</div>`:""}${q.exp?`<div class="muted" style="font-size:12px;margin-top:4px">💡 ${esc(q.exp)}</div>`:`<div style="font-size:11px;color:#ff9d9d;margin-top:4px">Sem explicação para o aluno</div>`}</div>
           <div style="display:flex;flex-direction:column;gap:6px"><button class="btn sm" data-ed="${i}">Editar</button><button class="btn sm bad" data-del="${i}">Excluir</button></div></div>`).join("") || `<div class="card empty">Nenhuma questão.</div>`}</div>
       <input type="file" id="bArq" accept=".json,application/json" class="hidden">
       <div class="foot"><button class="btn" id="cancel">Fechar</button></div>`;
@@ -2177,7 +2282,7 @@ async function bancoAbrir(pv){
       const f = e.target.files[0]; if(!f) return;
       let lista; try{ lista = JSON.parse(await f.text()); if(lista.questoes) lista = lista.questoes; }catch(er){ toast("Arquivo JSON inválido.", true); return; }
       if(!Array.isArray(lista)){ toast("O JSON deve ser uma lista de questões.", true); return; }
-      const ok = lista.filter(validarQuestao).map(q => ({q:q.q.trim(), op:q.op.map(o=>o.trim()), c:q.c, tema:(q.tema||"Geral").trim()}));
+      const ok = lista.filter(validarQuestao).map(q => ({q:q.q.trim(), op:q.op.map(o=>o.trim()), c:q.c, tema:(q.tema||"Geral").trim(), exp:String(q.exp||"").trim().slice(0,600), pega:!!q.pega}));
       const subst = confirm(`${ok.length} questões válidas (${lista.length-ok.length} ignoradas).\n\nOK = substituir todo o banco\nCancelar = adicionar ao banco atual`);
       banco = subst ? ok : banco.concat(ok);
       try{ await bancoSalvar(pv, banco); await log("Banco de questões importado", null, `${pv.titulo} · ${ok.length} questões${subst?" (substituiu)":""}`); toast(`Banco atualizado: ${banco.length} questões.`); }
@@ -2196,13 +2301,15 @@ function questaoEditar(q, temaSug, salvar){
     <div class="field"><label>Enunciado</label><textarea class="input" id="qQ" rows="3" maxlength="400">${esc(q?.q||"")}</textarea></div>
     <div class="field"><label>Alternativas (marque a correta)</label>
       ${op.map((o,j)=>`<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><input type="radio" name="qc" value="${j}" ${q&&q.c===j?"checked":""}><input class="input" data-o="${j}" maxlength="200" value="${esc(o)}" placeholder="Alternativa ${"ABCD"[j]}"></div>`).join("")}</div>
+    <div class="field"><label>Explicação para o aluno (aparece quando ele erra)</label><textarea class="input" id="qExp" rows="3" maxlength="600" placeholder="Por que a correta é a correta e o que ele precisa compreender">${esc(q?.exp||"")}</textarea></div>
+    <label class="check"><input type="checkbox" id="qPega" ${q?.pega?"checked":""}> <span>É uma pegadinha (exige atenção a um detalhe)</span></label>
     <div id="qMsg"></div>
     <div class="foot"><button class="btn" id="cancel">Cancelar</button><button class="btn primary" id="conf">Salvar</button></div>`);
   $("#cancel",m).onclick = () => m.remove();
   $("#conf",m).onclick = async () => {
     const ops = [...m.querySelectorAll("[data-o]")].map(i=>i.value.trim());
     const marc = m.querySelector("[name=qc]:checked");
-    const nq = { q:$("#qQ",m).value.trim(), tema:$("#qTema",m).value.trim()||"Geral", op:[], c:-1 };
+    const nq = { q:$("#qQ",m).value.trim(), tema:$("#qTema",m).value.trim()||"Geral", op:[], c:-1, exp:$("#qExp",m).value.trim(), pega:$("#qPega",m).checked };
     ops.forEach((o,j) => { if(o){ if(marc && +marc.value===j) nq.c = nq.op.length; nq.op.push(o); } });
     if(!validarQuestao(nq)){ $("#qMsg",m).innerHTML = `<div class="msg err">Preencha o enunciado, pelo menos 2 alternativas e marque a correta.</div>`; return; }
     $("#conf",m).disabled = true;

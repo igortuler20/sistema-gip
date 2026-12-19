@@ -8,6 +8,8 @@ let src = readFileSync(new URL("../firestore.rules", import.meta.url), "utf8");
 // Rota só de teste para exercitar a função da trilha isoladamente (o create real exige timestamps,
 // que a API de testes não representa)
 src = src.replace("    // Qualquer outra coleção fica bloqueada", "    match /teste_trilha/{x} { allow create: if trilhaOk(request.resource.data.provaId); }\n    // Qualquer outra coleção fica bloqueada");
+// O prazo depende de timestamps, que a API de testes não representa: neste teste o prazo é dado como cumprido
+src = src.replace("&& request.time <= prazo(resource.data)\n          // métricas", "&& true\n          // métricas");
 const D = p => `/databases/(default)/documents/${p}`;
 const U = { mil:{nome:"Joao",passaporte:"10",status:"ativo",cargo:"Soldado",tipo:"militar"}, mil2:{nome:"Ana",passaporte:"11",status:"ativo",cargo:"Soldado",tipo:"militar"},
   inst:{nome:"Instrutor",passaporte:"20",status:"ativo",cargo:"Instrutor",tipo:"equipe"}, sub:{nome:"Sub",passaporte:"30",status:"ativo",cargo:"Sub Comando",tipo:"equipe"},
@@ -29,7 +31,16 @@ const solMock = mock("getAfter", `solicitacoes/${sid}`, { data:sol });
 const recr = { aplicadorUid:"rec", candidatoNome:"Fulano", candidatoId:"10", notaFinal:40, aprovado:false, excluido:false, numero:1 };
 const pend = { uid:"mil", nome:"Joao", passaporte:"10", provaId:"livre", provaTitulo:"Prova Livre", status:"pendente" };
 
+const emAnd = { uid:"mil", nome:"Joao", passaporte:"10", provaId:"cfo", status:"em_andamento", nQuestoes:3, respostas:[-1,-1,-1] };
+const salva = o => ({ ...emAnd, respostas:[1,2,-1], ...o });
 const casos = [
+  caso("prova: salva respostas com tempo, trocas e saídas", "ALLOW", "mil", "update", "solicitacoes/e1", { novo:salva({ tempos:[12,30,0], trocas:[0,1,0], saidas:1 }), atual:emAnd }),
+  caso("prova: envia com as métricas", "ALLOW", "mil", "update", "solicitacoes/e1", { novo:salva({ status:"enviada", tempos:[12,30,4], trocas:[0,1,0], saidas:0 }), atual:emAnd }),
+  caso("prova: salva só respostas (versão antiga)", "ALLOW", "mil", "update", "solicitacoes/e1", { novo:salva({}), atual:emAnd }),
+  caso("prova: NÃO aceita tempos com tamanho errado", "DENY", "mil", "update", "solicitacoes/e1", { novo:salva({ tempos:[1,2] }), atual:emAnd }),
+  caso("prova: NÃO aceita saídas como texto", "DENY", "mil", "update", "solicitacoes/e1", { novo:salva({ saidas:"0" }), atual:emAnd }),
+  caso("prova: NÃO aceita campo estranho", "DENY", "mil", "update", "solicitacoes/e1", { novo:salva({ acertosQtd:3 }), atual:emAnd }),
+  caso("prova: outro militar NÃO grava métricas", "DENY", "mil2", "update", "solicitacoes/e1", { novo:salva({ tempos:[1,1,1] }), atual:emAnd }),
   caso("trilha: sem progresso, NÃO pode pedir", "DENY", "mil", "create", "teste_trilha/a", { novo:{ provaId:"cfo" }, mocks:[provaTrilha, mock("exists","progresso/mil",false)] }),
   caso("trilha: 1 de 2 concluídos, NÃO pode pedir", "DENY", "mil", "create", "teste_trilha/a", { novo:{ provaId:"cfo" }, mocks:[provaTrilha, mock("exists","progresso/mil",true), mock("get","progresso/mil",{ data:{ vistos:{ v1:"x" } } })] }),
   caso("trilha: 2 de 2 concluídos, pode pedir", "ALLOW", "mil", "create", "teste_trilha/a", { novo:{ provaId:"cfo" }, mocks:[provaTrilha, mock("exists","progresso/mil",true), mock("get","progresso/mil",{ data:{ vistos:{ v1:"x", v2:"y", v3:"z" } } })] }),
