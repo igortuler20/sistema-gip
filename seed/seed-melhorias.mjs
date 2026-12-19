@@ -27,8 +27,8 @@ const patch = (p, obj) => writes.push({ update: { name: nome(p), fields: Object.
 // 1) Simulados
 const SIM = JSON.parse(readFileSync(new URL("./simulados-cfo.json", import.meta.url)));
 for(const [n, l] of Object.entries(SIM)) patch(`cursos/video-cfo-${n}`, { simulado: l });
-// 2) Trilha: os 5 vídeos são obrigatórios antes de pedir a prova do CFO
-patch("provas/cfo", { requisitos: Object.keys(SIM).map(n => `video-cfo-${n}`) });
+// 2) Trilha: desativada a pedido do Sub Comando (a prova do CFO não exige assistir os vídeos).
+//    Para voltar a exigir, marque os conteúdos em Academia → Provas e questões → Configurar.
 
 // 3) Certificados de quem já foi aprovado
 const r = await fetch(`${BASE}:runQuery`, { method: "POST", headers: H, body: JSON.stringify({ structuredQuery: {
@@ -52,4 +52,4 @@ for(let i = 0; i < writes.length; i += 400){
   const c = await fetch(`${BASE}:commit`, { method: "POST", headers: H, body: JSON.stringify({ writes: writes.slice(i, i+400) }) });
   if(!c.ok) throw new Error(`${c.status} ${await c.text()}`);
 }
-console.log(`OK: ${Object.keys(SIM).length} simulados, trilha do CFO com ${Object.keys(SIM).length} vídeos, ${nCert} certificado(s) já emitido(s) liberado(s) para validação.`);
+console.log(`OK: ${Object.keys(SIM).length} simulados, ${nCert} certificado(s) já emitido(s) liberado(s) para validação.`);
