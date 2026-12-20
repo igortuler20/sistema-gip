@@ -1,0 +1,10 @@
+{
+  "name": "espelho-sistema-gip",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cópia espelho do banco do Sistema GIP (Firestore → SQLite) com versões e backups diários",
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": { "start": "node --no-warnings espelho.mjs", "resumo": "node --no-warnings consultar.mjs" },
+  "dependencies": { "firebase-admin": "^13.0.0" }
+}

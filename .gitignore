@@ -1,3 +1,6 @@
 node_modules/
 public/
 test-rules/firestore.rules
+espelho/chave.json
+espelho/dados/
+espelho/node_modules/
