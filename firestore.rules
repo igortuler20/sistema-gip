@@ -418,6 +418,33 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // ---------- Saúde do sistema ----------
+    // Uso estimado da cota: cada sessão soma o que gastou no total do dia (só pode somar, e pouco de cada vez)
+    function cresce(k, max) {
+      let antes = resource == null ? 0 : resource.data.get(k, 0);
+      let depois = request.resource.data.get(k, 0);
+      return depois is int && depois >= antes && depois - antes <= max;
+    }
+    match /metricas/{dia} {
+      allow read: if equipe() && meuRank() >= 6;
+      allow create, update: if ativo() && dia.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.keys().hasOnly(['leituras','escritas','bytes','sessoes','atualizadoEm'])
+        && cresce('leituras', 20000) && cresce('escritas', 2000) && cresce('bytes', 500000000) && cresce('sessoes', 1)
+        && request.resource.data.atualizadoEm == request.time;
+      allow delete: if false;
+    }
+    // Erros que aconteceram com os usuários: qualquer um logado registra o seu; Comando e Sub Comando veem e limpam
+    match /erros/{id} {
+      allow read, delete: if equipe() && meuRank() >= 6;
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['msg','tipo','detalhe','pagina','uid','nome','cargo','navegador','versao','em'])
+        && request.resource.data.msg is string && request.resource.data.msg.size() <= 300
+        && request.resource.data.detalhe is string && request.resource.data.detalhe.size() <= 1500
+        && request.resource.data.navegador is string && request.resource.data.navegador.size() <= 200
+        && request.resource.data.em == request.time;
+      allow update: if false;
+    }
+
     // ---------- Sala de aula ao vivo ----------
     // A imagem vai direto entre navegadores; aqui ficam a aula, a ponte de conexão, a presença e o chat
     function aulaPath(aid) { return /databases/$(database)/documents/aulas/$(aid); }

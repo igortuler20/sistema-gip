@@ -39,7 +39,19 @@ const pres = { nome:"Joao", passaporte:"10", cargo:"Soldado", entrouEm:"x", ulti
 const recNovo = { aplicadorUid:"rec", excluido:false, candidatoNome:"Fulano", candidatoId:"55", modo:"direto", candidatoSexo:"M", notaFinal:80, observacao:"bom", numero:7 };
 const cont = mock("getAfter", "meta/contadores", { data:{ recrutamento:7 } });
 const blNovo = { nome:"Fulano", motivo:"desrespeito na prova", ate:null, ativo:true, incluidoPor:"Sub", incluidoPorUid:"sub" };
+const met = { leituras:100, escritas:10, bytes:5000, sessoes:2 };
+const erro = { msg:"permission-denied: x", tipo:"firebase", detalhe:"", pagina:"academia", uid:"mil", nome:"Joao", cargo:"Soldado", navegador:"Chrome", versao:"v" };
 const casos = [
+  caso("métricas: militar soma o uso do dia", "ALLOW", "mil", "update", "metricas/2026-12-20", { novo:{ ...met, leituras:400, escritas:11 }, atual:met }),
+  caso("métricas: NÃO diminui o uso", "DENY", "mil", "update", "metricas/2026-12-20", { novo:{ ...met, leituras:50 }, atual:met }),
+  caso("métricas: NÃO soma 1 milhão de uma vez", "DENY", "mil", "update", "metricas/2026-12-20", { novo:{ ...met, leituras:1000100 }, atual:met }),
+  caso("métricas: NÃO aceita campo estranho", "DENY", "mil", "update", "metricas/2026-12-20", { novo:{ ...met, hack:1 }, atual:met }),
+  caso("métricas: Sub Comando lê", "ALLOW", "sub", "get", "metricas/2026-12-20", { atual:met }),
+  caso("métricas: instrutor NÃO lê", "DENY", "inst", "get", "metricas/2026-12-20", { atual:met }),
+  caso("erros: militar NÃO lê", "DENY", "mil", "get", "erros/e1", { atual:erro }),
+  caso("erros: Sub Comando lê", "ALLOW", "sub", "get", "erros/e1", { atual:erro }),
+  caso("erros: Sub Comando limpa", "ALLOW", "sub", "delete", "erros/e1", { atual:erro }),
+  caso("erros: militar NÃO apaga", "DENY", "mil", "delete", "erros/e1", { atual:erro }),
   caso("blacklist: recrutador vê a lista", "ALLOW", "rec", "get", "blacklist/55", { atual:blNovo }),
   caso("blacklist: militar NÃO vê a lista", "DENY", "mil", "get", "blacklist/55", { atual:blNovo }),
   caso("blacklist: Sub Comando adiciona ID", "ALLOW", "sub", "create", "blacklist/55", { novo:blNovo }),
