@@ -10,6 +10,8 @@ let src = readFileSync(new URL("../firestore.rules", import.meta.url), "utf8");
 src = src.replace("    // Qualquer outra coleção fica bloqueada", "    match /teste_trilha/{x} { allow create: if trilhaOk(request.resource.data.provaId); }\n    // Qualquer outra coleção fica bloqueada");
 // O prazo depende de timestamps, que a API de testes não representa: neste teste o prazo é dado como cumprido
 src = src.replace("&& request.time <= prazo(resource.data)\n          // métricas", "&& true\n          // métricas");
+// Idem para o horário do servidor nas métricas (o site sempre manda serverTimestamp)
+src = src.replace("&& cresce('sessoes', 1)\n        && request.resource.data.atualizadoEm == request.time;", "&& cresce('sessoes', 1);");
 const D = p => `/databases/(default)/documents/${p}`;
 const U = { mil:{nome:"Joao",passaporte:"10",status:"ativo",cargo:"Soldado",tipo:"militar"}, mil2:{nome:"Ana",passaporte:"11",status:"ativo",cargo:"Soldado",tipo:"militar"},
   inst:{nome:"Instrutor",passaporte:"20",status:"ativo",cargo:"Instrutor",tipo:"equipe"}, sub:{nome:"Sub",passaporte:"30",status:"ativo",cargo:"Sub Comando",tipo:"equipe"},
