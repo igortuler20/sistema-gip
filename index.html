@@ -208,6 +208,9 @@ tr:hover td{background:rgba(255,255,255,.015)}
 .aula-pill{position:fixed;right:18px;bottom:18px;z-index:84;display:flex;gap:10px;align-items:center;background:#0d1730;color:#fff;border:1px solid rgba(229,72,77,.5);border-radius:30px;padding:10px 16px;font:600 13px Inter,sans-serif;cursor:pointer;box-shadow:0 8px 30px rgba(0,0,0,.45)}
 .aula-pill small{color:var(--muted);font-weight:400}
 @media (max-width:820px){.aula-corpo{flex-direction:column}.aula-lado{width:auto;height:40%;border-left:0;border-top:1px solid var(--line)}}
+.bl-aviso{font-size:13px;border-width:2px}
+.bl-travado{opacity:.35;pointer-events:none;filter:grayscale(1)}
+tr.bl-off td{opacity:.55}
 .exam-aviso{background:rgba(224,162,30,.12);border-bottom:1px solid rgba(224,162,30,.35);color:#f3cf7a;font-size:12px;text-align:center;padding:6px 10px}
 .exam-timer{font:700 34px Rajdhani;letter-spacing:.06em;padding:2px 16px;border-radius:10px;background:#0a1a38;border:1px solid #1d3a74;min-width:120px;text-align:center}.exam-timer.low{color:#ff8a8a;border-color:#e03030;animation:pz 1s ease-in-out infinite}
 @keyframes pz{50%{opacity:.6}}
@@ -3104,6 +3107,7 @@ const PERMS_REC = {
   excluirTodos: c => rankOf(c) >= 5,
   verExcluidos: c => rankOf(c) >= 5,
   editarQuestoes: c => rankOf(c) >= 6,
+  blacklist: c => rankOf(c) >= 5,   // Supervisor, Sub Comando e Comando incluem e removem IDs da blacklist
 };
 const novoForm = () => ({ nome:"", id:"", sexo:"", roupaOk:false, modo:"guiado", resp:{}, bonus:false, obs:"", notaDireta:"" });
 S.rec = { lista:[], config:null, tab:"nova", form:novoForm(), busca:"", filtro:"todos", periodo:"30", verId:null, mostrarExcluidos:false };
@@ -3115,6 +3119,12 @@ const recAtivos = () => S.rec.lista.filter(r => !r.excluido);
 const SEXO = {M:"Masculino", F:"Feminino"};
 
 function recIniciarListeners(){
+  S.unsub.push(onSnapshot(collection(db,"blacklist"), snap => {
+    S.rec.blacklist = snap.docs.map(d => ({ id:d.id, ...d.data() }));
+    if(S.page !== "recrutamento" || S.rec.verId) return;
+    if(S.rec.tab === "nova"){ recAtualizarAvisoId(); recAtualizarScore(); }
+    else if(!document.querySelector(".modal-bg") && document.activeElement?.id !== "blBusca") render();
+  }, e => console.warn("blacklist", e)));
   S.unsub.push(onSnapshot(query(collection(db,"recrutamentos"), orderBy("criadoEm","desc"), limit(1000)), snap => {
     S.rec.lista = snap.docs.map(d => ({id:d.id, ...d.data()}));
     if(S.page==="inicio") render();
@@ -3146,13 +3156,155 @@ function recCalcular(f){
 }
 
 /* ---------- Página ---------- */
+/* ---------- Blacklist: IDs impedidos de fazer o recrutamento ---------- */
+const blAtiva = b => !!b && b.ativo === true && (!b.ate || tsMs(b.ate) > Date.now());
+const recBloqueio = id => { const b = (S.rec.blacklist || []).find(x => x.id === String(id)); return blAtiva(b) ? b : null; };
+const blPrazo = b => {
+  if(!b.ate) return "Permanente";
+  const ms = tsMs(b.ate), dias = Math.ceil((ms - Date.now()) / 86400000);
+  return `Até ${fmtData(b.ate)}` + (ms > Date.now() ? ` <span class="muted">(${dias} dia${dias === 1 ? "" : "s"})</span>` : ` <span class="muted">(venceu)</span>`);
+};
+const blAvisoHTML = b => `<div class="msg err bl-aviso"><b>⛔ ID ${esc(b.id)} está na BLACKLIST.</b> A avaliação não pode ser feita.
+  <div style="margin-top:6px"><b>Motivo:</b> ${esc(b.motivo)}</div>
+  <div class="muted" style="margin-top:4px;font-size:12px">${b.ate ? `Bloqueado até ${fmtData(b.ate)}` : "Bloqueio permanente"} · incluído por ${esc(b.incluidoPor || "—")} em ${fmtData(b.incluidoEm)}</div></div>`;
+
+function recRenderBlacklist(el){
+  const p = S.perfil, gerir = PERMS_REC.blacklist(p.cargo);
+  const todos = S.rec.blacklist || [];
+  const busca = (S.rec.blBusca || "").trim().toLowerCase();
+  const lista = todos.filter(b => (S.rec.blTodos ? true : blAtiva(b)))
+    .filter(b => !busca || b.id.includes(busca) || (b.nome || "").toLowerCase().includes(busca) || (b.motivo || "").toLowerCase().includes(busca))
+    .sort((a,b) => (blAtiva(b) - blAtiva(a)) || tsMs(b.incluidoEm) - tsMs(a.incluidoEm));
+  const inativos = todos.filter(b => !blAtiva(b)).length;
+  el.innerHTML = `
+    ${gerir ? `<div class="card" style="margin-bottom:16px">
+      <h3 style="margin-bottom:4px">⛔ Adicionar à blacklist</h3>
+      <p class="muted" style="font-size:12px;margin-bottom:12px">Quem estiver na blacklist não consegue ser avaliado no recrutamento enquanto o bloqueio valer. O sistema confere isso também no banco de dados.</p>
+      <div class="row2">
+        <div class="field"><label>ID (passaporte)</label><input class="input" id="blId" inputmode="numeric" maxlength="10" placeholder="Ex.: 663"></div>
+        <div class="field"><label>Nome</label><input class="input" id="blNome" maxlength="60" placeholder="Nome do indivíduo"></div>
+      </div>
+      <div id="blInfo"></div>
+      <div class="field"><label>Motivo</label><textarea class="input" id="blMotivo" rows="2" maxlength="400" placeholder="Ex.: desrespeito a oficial durante a prova, tentativa de fraude…"></textarea></div>
+      <div class="row2">
+        <div class="field"><label>Duração</label><select class="input" id="blDur">
+          <option value="0">Permanente</option><option value="7">7 dias</option><option value="15">15 dias</option><option value="30">30 dias</option>
+          <option value="60">60 dias</option><option value="90">90 dias</option><option value="data">Até uma data…</option></select></div>
+        <div class="field hidden" id="blDataBox"><label>Bloqueado até</label><input class="input" id="blData" type="date"></div>
+      </div>
+      <div id="blMsg"></div>
+      <button class="btn bad" id="blAdd">⛔ Adicionar à blacklist</button>
+    </div>` : `<div class="msg info" style="margin-bottom:14px;font-size:13px">Só Supervisor, Sub Comando e Comando alteram a blacklist. Se um ID abaixo for ao recrutamento, a avaliação fica bloqueada.</div>`}
+    <div class="toolbar" style="margin-bottom:10px">
+      <input class="input" id="blBusca" placeholder="Buscar por ID, nome ou motivo" value="${esc(S.rec.blBusca || "")}" style="max-width:320px">
+      <label class="check" style="margin:0"><input type="checkbox" id="blTodos" ${S.rec.blTodos ? "checked" : ""}> <span>Mostrar removidos e vencidos (${inativos})</span></label>
+    </div>
+    ${lista.length ? `<div class="card" style="padding:0;overflow:auto"><table class="tbl"><thead><tr><th>ID</th><th>Nome</th><th>Motivo</th><th>Bloqueio</th><th>Incluído por</th>${gerir ? "<th></th>" : ""}</tr></thead><tbody>
+      ${lista.map(b => { const at = blAtiva(b); return `<tr class="${at ? "" : "bl-off"}">
+        <td><b class="mono">${esc(b.id)}</b>${at ? "" : `<div><span class="badge">${b.ativo ? "vencido" : "removido"}</span></div>`}</td>
+        <td>${esc(b.nome || "—")}</td>
+        <td style="max-width:320px;font-size:13px">${esc(b.motivo)}${!b.ativo && b.motivoRemocao ? `<div class="muted" style="font-size:11px;margin-top:4px">Removido por ${esc(b.removidoPor || "—")} em ${fmtData(b.removidoEm)}: ${esc(b.motivoRemocao)}</div>` : ""}</td>
+        <td style="white-space:nowrap">${blPrazo(b)}</td>
+        <td style="font-size:12px">${esc(b.incluidoPor || "—")}<div class="muted">${fmtData(b.incluidoEm)}</div></td>
+        ${gerir ? `<td class="actions">${at ? `<button class="btn sm" data-bled="${esc(b.id)}">Editar</button><button class="btn sm bad" data-blrm="${esc(b.id)}">Remover</button>` : `<button class="btn sm" data-bled="${esc(b.id)}">Bloquear de novo</button>`}</td>` : ""}
+      </tr>`; }).join("")}</tbody></table></div>`
+      : `<div class="card empty">${busca ? "Nenhum resultado para a busca." : "Nenhum ID na blacklist."}</div>`}`;
+
+  const bb = $("#blBusca", el); bb.oninput = e => { S.rec.blBusca = e.target.value; const pos = e.target.selectionStart; recRenderBlacklist(el); const n = $("#blBusca", el); n.focus(); n.setSelectionRange(pos, pos); };
+  $("#blTodos", el).onchange = e => { S.rec.blTodos = e.target.checked; recRenderBlacklist(el); };
+  el.querySelectorAll("[data-bled]").forEach(b => b.onclick = () => blEditar(todos.find(x => x.id === b.dataset.bled)));
+  el.querySelectorAll("[data-blrm]").forEach(b => b.onclick = () => blRemover(todos.find(x => x.id === b.dataset.blrm)));
+  if(!gerir) return;
+  const info = () => {
+    const id = $("#blId", el).value, box = $("#blInfo", el);
+    const ja = (S.rec.blacklist || []).find(x => x.id === id), recs = recAtivos().filter(r => String(r.candidatoId) === id);
+    if(recs.length && !$("#blNome", el).value) $("#blNome", el).value = recs[0].candidatoNome || "";
+    box.innerHTML = !id ? "" : blAtiva(ja) ? `<div class="msg err" style="font-size:12px">Este ID já está na blacklist (${esc(ja.motivo)}). Use Editar na lista para mudar o motivo ou a duração.</div>`
+      : recs.length ? `<div class="msg info" style="font-size:12px">Este ID já fez o recrutamento ${recs.length}x. Último: ${recNum(recs[0].numero)} em ${fmtData(recs[0].criadoEm)}, ${recs[0].aprovado ? "APROVADO" : "REPROVADO"}. A blacklist impede só as próximas avaliações.</div>` : "";
+  };
+  $("#blId", el).oninput = e => { e.target.value = e.target.value.replace(/\D/g, "").replace(/^0+(?=\d)/, ""); info(); };
+  $("#blDur", el).onchange = e => $("#blDataBox", el).classList.toggle("hidden", e.target.value !== "data");
+  $("#blAdd", el).onclick = async () => {
+    const msg = t => $("#blMsg", el).innerHTML = `<div class="msg err" style="font-size:12px">${esc(t)}</div>`;
+    const id = $("#blId", el).value, nome = $("#blNome", el).value.trim(), motivo = $("#blMotivo", el).value.trim();
+    if(!/^\d{1,10}$/.test(id)) return msg("Informe o ID (só números).");
+    if(blAtiva((S.rec.blacklist || []).find(x => x.id === id))) return msg("Este ID já está na blacklist.");
+    if(motivo.length < 3) return msg("Escreva o motivo.");
+    const ate = blCalcularAte($("#blDur", el).value, $("#blData", el).value); if(ate === false) return msg("Escolha uma data futura.");
+    const bt = $("#blAdd", el); bt.disabled = true; bt.textContent = "Salvando…";
+    try{
+      await blGravar(id, { nome, motivo, ate }, true);
+      toast(`ID ${id} adicionado à blacklist.`);
+      S.rec.blBusca = ""; recRenderBlacklist(el);
+    }catch(e){ bt.disabled = false; bt.textContent = "⛔ Adicionar à blacklist"; msg(errMsg(e)); }
+  };
+}
+
+function blCalcularAte(dur, data){
+  if(dur === "0") return null;
+  if(dur === "data"){ if(!data) return false; const d = new Date(data + "T23:59:00"); return d.getTime() > Date.now() ? Timestamp.fromMillis(d.getTime()) : false; }
+  return Timestamp.fromMillis(Date.now() + (+dur) * 86400000);
+}
+async function blGravar(id, { nome, motivo, ate }, nova){
+  const p = S.perfil;
+  const dados = nova
+    ? { nome, motivo, ate, ativo:true, incluidoPor:p.nome, incluidoPorUid:S.user.uid, incluidoEm:serverTimestamp() }
+    : { nome, motivo, ate, ativo:true, atualizadoPor:p.nome, atualizadoPorUid:S.user.uid, atualizadoEm:serverTimestamp() };
+  await setDoc(doc(db,"blacklist",id), dados, { merge:!nova });
+  await log(nova ? "Blacklist: ID adicionado" : "Blacklist: bloqueio alterado", { id:null, nome: nome || ("ID " + id) }, `ID ${id} · ${ate ? "até " + fmtData(ate) : "permanente"} · ${motivo}`);
+}
+function blEditar(b){
+  if(!b) return;
+  const at = blAtiva(b);
+  const m = modal(`<h3>${at ? "Editar bloqueio" : "Bloquear de novo"} · ID ${esc(b.id)}</h3>
+    <div class="field" style="margin-top:12px"><label>Nome</label><input class="input" id="eNome" maxlength="60" value="${esc(b.nome || "")}"></div>
+    <div class="field"><label>Motivo</label><textarea class="input" id="eMot" rows="3" maxlength="400">${esc(at ? b.motivo : "")}</textarea></div>
+    <div class="row2"><div class="field"><label>Duração (a partir de hoje)</label><select class="input" id="eDur">
+      ${at ? `<option value="manter">Manter (${b.ate ? "até " + fmtData(b.ate) : "permanente"})</option>` : ""}
+      <option value="0">Permanente</option><option value="7">7 dias</option><option value="15">15 dias</option><option value="30">30 dias</option>
+      <option value="60">60 dias</option><option value="90">90 dias</option><option value="data">Até uma data…</option></select></div>
+      <div class="field hidden" id="eDataBox"><label>Bloqueado até</label><input class="input" id="eData" type="date"></div></div>
+    <div id="eMsg"></div>
+    <div class="foot"><button class="btn" id="cancel">Cancelar</button><button class="btn bad" id="conf">Salvar</button></div>`);
+  $("#cancel", m).onclick = () => m.remove();
+  $("#eDur", m).onchange = e => $("#eDataBox", m).classList.toggle("hidden", e.target.value !== "data");
+  $("#conf", m).onclick = async () => {
+    const motivo = $("#eMot", m).value.trim(), dur = $("#eDur", m).value;
+    const err = t => $("#eMsg", m).innerHTML = `<div class="msg err" style="font-size:12px">${esc(t)}</div>`;
+    if(motivo.length < 3) return err("Escreva o motivo.");
+    const ate = dur === "manter" ? (b.ate || null) : blCalcularAte(dur, $("#eData", m).value);
+    if(ate === false) return err("Escolha uma data futura.");
+    try{ await blGravar(b.id, { nome:$("#eNome", m).value.trim(), motivo, ate }, false); toast("Blacklist atualizada."); m.remove(); render(); }
+    catch(e){ err(errMsg(e)); }
+  };
+}
+function blRemover(b){
+  if(!b) return;
+  const m = modal(`<h3>Remover ID ${esc(b.id)} da blacklist</h3>
+    <p class="muted" style="margin:8px 0 12px">${esc(b.nome || "")} · ${esc(b.motivo)}</p>
+    <div class="field"><label>Motivo da remoção</label><textarea class="input" id="rMot" rows="2" maxlength="300" placeholder="Ex.: cumpriu o período, decisão do Comando…"></textarea></div>
+    <p class="muted" style="font-size:12px">O registro continua no histórico (Mostrar removidos e vencidos).</p>
+    <div id="rMsg"></div>
+    <div class="foot"><button class="btn" id="cancel">Cancelar</button><button class="btn primary" id="conf">Remover da blacklist</button></div>`);
+  $("#cancel", m).onclick = () => m.remove();
+  $("#conf", m).onclick = async () => {
+    const mot = $("#rMot", m).value.trim();
+    if(mot.length < 3){ $("#rMsg", m).innerHTML = `<div class="msg err" style="font-size:12px">Escreva o motivo da remoção.</div>`; return; }
+    try{
+      await updateDoc(doc(db,"blacklist",b.id), { ativo:false, motivoRemocao:mot, removidoPor:S.perfil.nome, removidoPorUid:S.user.uid, removidoEm:serverTimestamp() });
+      await log("Blacklist: ID removido", { id:null, nome:b.nome || ("ID " + b.id) }, `ID ${b.id} · ${mot}`);
+      toast(`ID ${b.id} removido da blacklist.`); m.remove(); render();
+    }catch(e){ $("#rMsg", m).innerHTML = `<div class="msg err" style="font-size:12px">${esc(errMsg(e))}</div>`; }
+  };
+}
+
 function renderRecrutamento(c){
   const p = S.perfil;
   if(S.rec.verId) return recRenderRelatorio(c, S.rec.lista.find(r=>r.id===S.rec.verId));
-  const tabs = [["nova","Nova avaliação"],["historico","Histórico"],["estatisticas","Estatísticas"]];
+  const tabs = [["nova","Nova avaliação"],["historico","Histórico"],["estatisticas","Estatísticas"],["blacklist","⛔ Blacklist"]];
   if(PERMS_REC.editarQuestoes(p.cargo)) tabs.push(["questoes","Configuração"]);
   c.innerHTML = `
-    <div class="toolbar"><div class="tabs" id="recTabs">${tabs.map(([k,n])=>`<button data-t="${k}" class="${S.rec.tab===k?"active":""}">${n}${k==="historico"?`<span class="n">${recAtivos().length}</span>`:""}</button>`).join("")}</div></div>
+    <div class="toolbar"><div class="tabs" id="recTabs">${tabs.map(([k,n])=>`<button data-t="${k}" class="${S.rec.tab===k?"active":""}">${n}${k==="historico"?`<span class="n">${recAtivos().length}</span>`:""}${k==="blacklist"?`<span class="n">${(S.rec.blacklist||[]).filter(blAtiva).length}</span>`:""}</button>`).join("")}</div></div>
     <div id="recBody"></div>`;
   $("#recTabs").onclick = e => { const t=e.target.closest("[data-t]"); if(!t) return; S.rec.tab=t.dataset.t; render(); };
   const body = $("#recBody");
@@ -3160,6 +3312,7 @@ function renderRecrutamento(c){
   if(S.rec.tab==="historico") return recRenderHistorico(body);
   if(S.rec.tab==="estatisticas") return recRenderEstatisticas(body);
   if(S.rec.tab==="questoes") return recRenderQuestoes(body);
+  if(S.rec.tab==="blacklist") return recRenderBlacklist(body);
 }
 
 /* ---------- Nova avaliação ---------- */
@@ -3233,7 +3386,7 @@ function recRenderNova(el){
 
   const upd = () => recAtualizarScore();
   $("#rNome").oninput = e => { f.nome = e.target.value; upd(); };
-  $("#rId").oninput = e => { f.id = e.target.value.replace(/\D/g,""); e.target.value = f.id; recAtualizarAvisoId(); upd(); };
+  $("#rId").oninput = e => { f.id = e.target.value.replace(/\D/g,"").replace(/^0+(?=\d)/,""); e.target.value = f.id; recAtualizarAvisoId(); upd(); };
   $("#rObs").oninput = e => { f.obs = e.target.value; upd(); };
   $("#rSexo").onclick = e => { const b=e.target.closest("[data-s]"); if(!b) return;
     if(f.sexo !== b.dataset.s){ f.sexo = b.dataset.s; f.roupaOk = false; recRenderNova(el); } };
@@ -3279,6 +3432,7 @@ function recAtualizarScore(){
   const pendencias = [];
   if(f.nome.trim().length < 2) pendencias.push("nome do conscrito");
   if(!/^\d{1,10}$/.test(f.id)) pendencias.push("ID");
+  const bloqueado = recBloqueio(f.id);
   if(!f.sexo) pendencias.push("sexo");
   else if(!f.roupaOk) pendencias.push("confirmar envio da roupa de conscrito");
   if(faltam) pendencias.push(`${faltam} questão(ões) sem marcar`);
@@ -3297,8 +3451,8 @@ function recAtualizarScore(){
       <div><span>Bônus comportamento</span><b>${r.bonus?"+"+r.bonus:"—"}</b></div>
     </div>
     <label class="check"><input type="checkbox" id="rBonus" ${f.bonus?"checked":""}> <span>+${cfg.bonus} pontos por <b>bom comportamento</b></span></label>
-    ${pendencias.length?`<div class="msg info" style="margin:12px 0 0;font-size:12px">Falta: ${pendencias.join(", ")}.</div>`:""}
-    <button class="btn primary block" id="rSalvar" style="margin-top:12px" ${pendencias.length?"disabled":""}>${r.aprovado?"Ir para o checklist final →":"Finalizar e gerar relatório"}</button>
+    ${bloqueado ? `<div class="msg err" style="margin:12px 0 0;font-size:12px">⛔ ID na blacklist: a avaliação não pode ser finalizada.</div>` : pendencias.length?`<div class="msg info" style="margin:12px 0 0;font-size:12px">Falta: ${pendencias.join(", ")}.</div>`:""}
+    <button class="btn primary block" id="rSalvar" style="margin-top:12px" ${pendencias.length||bloqueado?"disabled":""}>${r.aprovado?"Ir para o checklist final →":"Finalizar e gerar relatório"}</button>
     <div class="muted" style="font-size:11px;margin-top:8px;text-align:center">Aplicado por ${esc(S.perfil.nome)}</div>`;
   $("#rBonus").onchange = e => { f.bonus = e.target.checked; recAtualizarScore(); };
   $("#rSalvar").onclick = recChecklistFinal;
@@ -3307,6 +3461,9 @@ function recAtualizarScore(){
 function recAtualizarAvisoId(){
   const box = $("#avisoId"); if(!box) return;
   const id = S.rec.form.id;
+  const bl = id ? recBloqueio(id) : null;
+  $("#provaBloco")?.classList.toggle("bl-travado", !!bl);
+  if(bl){ box.innerHTML = blAvisoHTML(bl); return; }
   if(!id){ box.innerHTML = ""; return; }
   const ant = recAtivos().filter(r => String(r.candidatoId)===id);
   if(!ant.length){ box.innerHTML = ""; return; }
@@ -3342,6 +3499,7 @@ function recLigarCodigo(id, onChange, raiz=document){
 
 // Checklist antes de concluir: Discord da Brava Police e uniforme de recruta (só para aprovados)
 function recChecklistFinal(){
+  if(recBloqueio(S.rec.form.id)){ toast("ID na blacklist: a avaliação não pode ser finalizada.", true); return; }
   const f = S.rec.form, cfg = recCfg(), r = recCalcular(f);
   if(!r.aprovado) return recSalvar({ roupaConscrito:true, discord:null, uniformeRecruta:null });
   const st = { discord:false, uniforme:false };
@@ -3361,6 +3519,8 @@ function recChecklistFinal(){
 }
 
 async function recSalvar(checklist){
+  const blq = recBloqueio(S.rec.form.id);
+  if(blq){ toast(`ID ${blq.id} está na blacklist: a avaliação não pode ser registrada.`, true); render(); return false; }
   const btn = $("#rSalvar"); if(btn){ btn.disabled = true; btn.textContent = "Salvando…"; }
   const f = S.rec.form, cfg = recCfg(), r = recCalcular(f);
   const erros = f.modo==="guiado" ? cfg.questoes.map((q,i)=>({n:i+1, texto:q.texto})).filter(x=>f.resp[x.n-1]===false) : [];

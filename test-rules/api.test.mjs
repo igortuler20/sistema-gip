@@ -36,7 +36,21 @@ const salva = o => ({ ...emAnd, respostas:[1,2,-1], ...o });
 const aula = { titulo:"CFO ao vivo", instrutorUid:"inst", instrutorNome:"Instrutor", status:"ao_vivo", comAudio:false };
 const aulaMock = mock("get", "aulas/a1", { data:aula });
 const pres = { nome:"Joao", passaporte:"10", cargo:"Soldado", entrouEm:"x", ultimoSinal:"y", segundos:60 };
+const recNovo = { aplicadorUid:"rec", excluido:false, candidatoNome:"Fulano", candidatoId:"55", modo:"direto", candidatoSexo:"M", notaFinal:80, observacao:"bom", numero:7 };
+const cont = mock("getAfter", "meta/contadores", { data:{ recrutamento:7 } });
+const blNovo = { nome:"Fulano", motivo:"desrespeito na prova", ate:null, ativo:true, incluidoPor:"Sub", incluidoPorUid:"sub" };
 const casos = [
+  caso("blacklist: recrutador vê a lista", "ALLOW", "rec", "get", "blacklist/55", { atual:blNovo }),
+  caso("blacklist: militar NÃO vê a lista", "DENY", "mil", "get", "blacklist/55", { atual:blNovo }),
+  caso("blacklist: Sub Comando adiciona ID", "ALLOW", "sub", "create", "blacklist/55", { novo:blNovo }),
+  caso("blacklist: recrutador NÃO adiciona", "DENY", "rec", "create", "blacklist/55", { novo:{ ...blNovo, incluidoPorUid:"rec" } }),
+  caso("blacklist: instrutor NÃO adiciona", "DENY", "inst", "create", "blacklist/55", { novo:{ ...blNovo, incluidoPorUid:"inst" } }),
+  caso("blacklist: NÃO aceita ID com letras", "DENY", "sub", "create", "blacklist/5a", { novo:blNovo }),
+  caso("blacklist: Sub Comando remove (desativa)", "ALLOW", "sub", "update", "blacklist/55", { novo:{ ...blNovo, ativo:false, motivoRemocao:"cumpriu", removidoPor:"Sub", removidoPorUid:"sub" }, atual:blNovo }),
+  caso("blacklist: ninguém apaga o registro", "DENY", "sub", "delete", "blacklist/55", { atual:blNovo }),
+  caso("recrutamento: ID livre pode ser avaliado", "ALLOW", "rec", "create", "recrutamentos/r9", { novo:recNovo, mocks:[cont, mock("exists","blacklist/55",false)] }),
+  caso("recrutamento: ID na blacklist NÃO pode ser avaliado", "DENY", "rec", "create", "recrutamentos/r9", { novo:recNovo, mocks:[cont, mock("exists","blacklist/55",true), mock("get","blacklist/55",{ data:blNovo })] }),
+  caso("recrutamento: ID removido da blacklist pode ser avaliado", "ALLOW", "rec", "create", "recrutamentos/r9", { novo:recNovo, mocks:[cont, mock("exists","blacklist/55",true), mock("get","blacklist/55",{ data:{ ...blNovo, ativo:false } })] }),
   caso("aula: instrutor abre aula", "ALLOW", "inst", "create", "aulas/a1", { novo:aula }),
   caso("aula: militar NÃO abre aula", "DENY", "mil", "create", "aulas/a1", { novo:{ ...aula, instrutorUid:"mil" } }),
   caso("aula: NÃO abre em nome de outro", "DENY", "inst", "create", "aulas/a1", { novo:{ ...aula, instrutorUid:"sub" } }),
