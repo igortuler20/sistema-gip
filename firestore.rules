@@ -300,6 +300,16 @@ service cloud.firestore {
               && existsAfter(/databases/$(database)/documents/solicitacoes/$(id)/privado/gabarito)
               && getAfter(/databases/$(database)/documents/solicitacoes/$(id)/privado/gabarito).data.c.size() == request.resource.data.nQuestoes)))
         ||
+        // Instrutor para cima: reagenda uma prova aprovada que ainda não começou (inclusive horário perdido).
+        // As questões sorteadas continuam as mesmas; só mudam o horário e a tolerância.
+        (resource.data.status == 'aprovada' && request.resource.data.status == 'aprovada'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['horario','janelaMin','motivoReagendamento','reagendadoPor','reagendadoPorUid','reagendadoEm','reagendamentos'])
+          && request.resource.data.reagendadoPorUid == request.auth.uid
+          && request.resource.data.janelaMin is int && request.resource.data.janelaMin >= 5 && request.resource.data.janelaMin <= 180
+          && request.resource.data.get('motivoReagendamento', '') is string && request.resource.data.get('motivoReagendamento', '').size() <= 160
+          && request.resource.data.horario is timestamp && request.resource.data.horario > request.time // novo horário no futuro
+          && prof())
+        ||
         // Dono: cancela antes de começar
         (resource.data.uid == request.auth.uid && resource.data.status in ['pendente','aprovada']
           && request.resource.data.status == 'cancelada'

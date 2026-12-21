@@ -11,6 +11,8 @@ src = src.replace("    // Qualquer outra coleção fica bloqueada", "    match /
 // O prazo depende de timestamps, que a API de testes não representa: neste teste o prazo é dado como cumprido
 src = src.replace("&& request.time <= prazo(resource.data)\n          // métricas", "&& true\n          // métricas");
 // Idem para o horário do servidor nas métricas (o site sempre manda serverTimestamp)
+// Idem para o novo horário do reagendamento
+src = src.replace("&& request.resource.data.horario is timestamp && request.resource.data.horario > request.time // novo horário no futuro", "&& true");
 src = src.replace("&& cresce('sessoes', 1)\n        && request.resource.data.atualizadoEm == request.time;", "&& cresce('sessoes', 1);");
 const D = p => `/databases/(default)/documents/${p}`;
 const U = { mil:{nome:"Joao",passaporte:"10",status:"ativo",cargo:"Soldado",tipo:"militar"}, mil2:{nome:"Ana",passaporte:"11",status:"ativo",cargo:"Soldado",tipo:"militar"},
@@ -48,7 +50,15 @@ const rk = { uid:"mil", nome:"Joao", cargo:"Soldado", provaId:"cfo", provaTitulo
 const solM = d => mock("get", "solicitacoes/r1", { data:{ ...solRk, ...d } });
 const solCorr = { uid:"mil", nome:"Joao", provaId:"cfo", status:"corrigida", aprovado:true, acertosQtd:24, nQuestoes:25 };
 const anula = { ...solCorr, anulada:true, aprovado:false, motivoAnulacao:"cola comprovada", anuladaPor:"Sub", anuladaPorUid:"sub" };
+const agd = { uid:"mil", nome:"Joao", passaporte:"10", provaId:"cfo", status:"aprovada", janelaMin:20, nQuestoes:25 };
+const reag = { ...agd, janelaMin:30, motivoReagendamento:"sem instrutor", reagendadoPor:"Instrutor", reagendadoPorUid:"inst", reagendamentos:1 };
 const casos = [
+  caso("reagendar: instrutor reagenda prova aprovada", "ALLOW", "inst", "update", "solicitacoes/g1", { novo:reag, atual:agd }),
+  caso("reagendar: aluno NÃO reagenda", "DENY", "mil", "update", "solicitacoes/g1", { novo:{ ...reag, reagendadoPorUid:"mil" }, atual:agd }),
+  caso("reagendar: NÃO reagenda prova já iniciada", "DENY", "inst", "update", "solicitacoes/g1", { novo:{ ...reag, status:"em_andamento" }, atual:{ ...agd, status:"em_andamento" } }),
+  caso("reagendar: NÃO troca as questões junto", "DENY", "inst", "update", "solicitacoes/g1", { novo:{ ...reag, nQuestoes:5 }, atual:agd }),
+  caso("reagendar: NÃO assina por outro", "DENY", "inst", "update", "solicitacoes/g1", { novo:{ ...reag, reagendadoPorUid:"sub" }, atual:agd }),
+  caso("reagendar: tolerância fora do limite", "DENY", "inst", "update", "solicitacoes/g1", { novo:{ ...reag, janelaMin:500 }, atual:agd }),
   caso("anular: Sub Comando anula prova com motivo", "ALLOW", "sub", "update", "solicitacoes/a1", { novo:anula, atual:solCorr }),
   caso("anular: NÃO anula sem motivo", "DENY", "sub", "update", "solicitacoes/a1", { novo:{ ...anula, motivoAnulacao:"" }, atual:solCorr }),
   caso("anular: instrutor NÃO anula", "DENY", "inst", "update", "solicitacoes/a1", { novo:{ ...anula, anuladaPorUid:"inst" }, atual:solCorr }),

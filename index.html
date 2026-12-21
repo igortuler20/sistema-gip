@@ -2178,7 +2178,7 @@ function acadRenderProvas(body){
     `<div class="card" style="padding:0;overflow:auto"><table class="tbl"><thead><tr><th>Prova</th><th>Horário</th><th>Situação</th><th></th></tr></thead><tbody>
       ${S.acad.minhas.map(s => { const k = stSol(s); return `<tr>
         <td><b>${esc(s.provaTitulo||"")}</b><div class="muted" style="font-size:11px">Pedido em ${fmtData(s.criadoEm)}</div></td>
-        <td>${fmtHora(s.horario)}${k==="aprovada" ? `<div class="muted" style="font-size:11px">${solContagem(s)}</div>` : ""}</td>
+        <td>${fmtHora(s.horario)}${k==="aprovada" ? `<div class="muted" style="font-size:11px">${solContagem(s)}</div>` : ""}${s.reagendadoPor && ["aprovada","expirada"].includes(k) ? `<div style="font-size:11px;color:#f0c36b">🔁 Reagendada pela GIP${s.motivoReagendamento?`: ${esc(s.motivoReagendamento)}`:""}</div>` : ""}</td>
         <td>${badgeSol(s)}${s.status==="recusada"&&s.motivo?`<div class="muted" style="font-size:11px">${esc(s.motivo)}</div>`:""}</td>
         <td class="actions">${solAcoesAluno(s)}</td></tr>`; }).join("")}
     </tbody></table></div>`}`;
@@ -2684,9 +2684,10 @@ function acadRenderSolicitacoes(body){
       ${lista.map(s => `<tr>
         <td><b>${esc(s.nome)}</b><div class="muted" style="font-size:11px">${esc(s.cargo||"")} · ID ${esc(s.passaporte)}</div></td>
         <td>${esc(s.provaTitulo)}${s.obs?`<div class="muted" style="font-size:11px">“${esc(s.obs)}”</div>`:""}</td>
-        <td>${fmtHora(s.horario)}${s.aprovadoPor?`<div class="muted" style="font-size:11px">Aprovada por ${esc(s.aprovadoPor)}</div>`:""}</td>
+        <td>${fmtHora(s.horario)}${s.aprovadoPor?`<div class="muted" style="font-size:11px">Aprovada por ${esc(s.aprovadoPor)}</div>`:""}${s.reagendadoPor?`<div class="muted" style="font-size:11px">🔁 Reagendada por ${esc(s.reagendadoPor)}${s.reagendamentos>1?` (${s.reagendamentos}x)`:""}</div>`:""}</td>
         <td>${feita(s) ? `<span class="badge warn">Feita · aguardando correção</span><div class="muted" style="font-size:11px">${s.enviadoEm?`Enviada ${fmtHora(s.enviadoEm)} · `:""}corrige quando o oficial abrir o sistema</div>` : badgeSol(s)}${sinaisSuspeita(s).length && !s.anulada ? ` <span class="badge warn" title="${esc(sinaisSuspeita(s).join(" · "))}">⚠️ Revisar</span>` : ""}${s.status==="corrigida"?`<div class="muted" style="font-size:11px">${s.acertosQtd}/${s.nQuestoes} acertos${s.corrigidoEm?` · ${fmtHora(s.corrigidoEm)}`:""}</div>`:""}</td>
         <td class="actions">${s.status==="pendente" ? `<button class="btn sm ok" data-apr="${esc(s.id)}">Aprovar</button><button class="btn sm bad" data-rec="${esc(s.id)}">Recusar</button>` : ""}
+          ${s.status==="aprovada" ? `<button class="btn sm" data-reag="${esc(s.id)}" title="Muda o horário da prova (as questões sorteadas continuam as mesmas)">🔁 Reagendar</button>` : ""}
           ${s.status==="corrigida" ? `<button class="btn sm" data-det="${esc(s.id)}">Detalhes</button>` : ""}
           ${s.status==="corrigida" && !s.aprovado ? `<button class="btn sm" data-lib="${esc(s.id)}" title="Remove a espera para uma nova tentativa">Liberar nova tentativa</button>` : ""}</td></tr>`).join("")}
     </tbody></table></div>`}`;
@@ -2696,6 +2697,7 @@ function acadRenderSolicitacoes(body){
   body.querySelectorAll("[data-apr]").forEach(b => b.onclick = () => solAprovar(ach(b.dataset.apr)));
   body.querySelectorAll("[data-rec]").forEach(b => b.onclick = () => solRecusar(ach(b.dataset.rec)));
   body.querySelectorAll("[data-det]").forEach(b => b.onclick = () => solDetalhes(ach(b.dataset.det)));
+  body.querySelectorAll("[data-reag]").forEach(b => b.onclick = () => solReagendar(ach(b.dataset.reag)));
   body.querySelectorAll("[data-lib]").forEach(b => b.onclick = async () => {
     const s = ach(b.dataset.lib); if(!s || !confirm(`Liberar ${s.nome} para solicitar uma nova prova agora, sem esperar o intervalo?`)) return;
     try{ await deleteDoc(doc(db,"tentativas",`${s.provaId}_${s.uid}`)); await log("Nova tentativa liberada", null, `${s.nome} (${s.passaporte}) · ${s.provaTitulo}`); toast("Nova tentativa liberada."); }
@@ -2762,6 +2764,41 @@ function solAprovar(s){
         fields:[{name:"Prova", value:s.provaTitulo, inline:true}, {name:"Horário", value:dcHora(d), inline:true}, {name:"Aprovada por", value:S.perfil.nome, inline:true}] });
       toast(`Prova de ${s.nome} agendada para ${fmtHora(d)}.`); m.remove();
     }catch(e){ err(errMsg(e)); bt.disabled = false; bt.textContent = "Aprovar e agendar"; }
+  };
+}
+function solReagendar(s){
+  if(!s || s.status!=="aprovada") return;
+  const atual = new Date(tsMs(s.horario)), min = Date.now() + 5*60000;
+  const sug = atual.getTime() > min ? atual : new Date(Math.ceil((Date.now()+15*60000)/300000)*300000);
+  const perdido = stSol(s)==="expirada";
+  const m = modal(`
+    <h3>🔁 Reagendar prova</h3>
+    <p class="muted" style="margin-bottom:14px"><b>${esc(s.nome)}</b> (ID ${esc(s.passaporte)}) · ${esc(s.provaTitulo)}</p>
+    <div class="msg ${perdido?"warn":"info"}" style="font-size:12px">Horário atual: <b>${fmtHora(s.horario)}</b>${perdido?" · o oficial perdeu o horário":""}. As questões já sorteadas continuam as mesmas; só muda quando ele pode iniciar.</div>
+    <div class="row2" style="margin-top:12px">
+      <div class="field"><label>Novo horário</label><input class="input" type="datetime-local" id="rgHora" value="${dtLocal(sug)}"></div>
+      <div class="field"><label>Tolerância para iniciar (min)</label><input class="input" type="number" id="rgJan" min="5" max="180" value="${s.janelaMin||20}"></div>
+    </div>
+    <div class="field"><label>Motivo (opcional, o oficial verá)</label><input class="input" id="rgMot" maxlength="160" placeholder="Ex.: sem instrutor no horário, pedido do oficial"></div>
+    <div id="rgMsg"></div>
+    <div class="foot"><button class="btn" id="cancel">Cancelar</button><button class="btn primary" id="conf">Reagendar</button></div>`);
+  $("#cancel",m).onclick = () => m.remove();
+  $("#conf",m).onclick = async () => {
+    const d = new Date($("#rgHora",m).value), jan = parseInt($("#rgJan",m).value,10), mot = $("#rgMot",m).value.trim();
+    const err = t => { $("#rgMsg",m).innerHTML = `<div class="msg err" style="font-size:12px;margin-top:8px">${esc(t)}</div>`; };
+    if(isNaN(d)) return err("Informe o novo horário.");
+    if(d.getTime() < Date.now() + 60000) return err("Escolha um horário no futuro.");
+    if(!(jan>=5 && jan<=180)) return err("A tolerância deve ficar entre 5 e 180 minutos.");
+    const bt = $("#conf",m); bt.disabled = true; bt.textContent = "Salvando…";
+    try{
+      await updateDoc(doc(db,"solicitacoes",s.id), { horario:Timestamp.fromDate(d), janelaMin:jan, motivoReagendamento:mot,
+        reagendadoPor:S.perfil.nome, reagendadoPorUid:auth.currentUser.uid, reagendadoEm:serverTimestamp(), reagendamentos:(s.reagendamentos||0)+1 });
+      await log("Prova reagendada", null, `${s.nome} (${s.passaporte}) · ${s.provaTitulo} · ${fmtHora(s.horario)} → ${fmtHora(d)}${mot?` · ${mot}`:""}`);
+      discordEnviar("agendada", { title:"🔁 Prova reagendada", description:`**${s.nome}** · ${s.cargo||""} · ID ${s.passaporte}`,
+        fields:[{name:"Prova", value:s.provaTitulo, inline:true}, {name:"Novo horário", value:dcHora(d), inline:true}, {name:"Reagendada por", value:S.perfil.nome, inline:true},
+          ...(mot ? [{name:"Motivo", value:mot}] : [])] });
+      toast(`Prova de ${s.nome} reagendada para ${fmtHora(d)}.`); m.remove();
+    }catch(e){ err(errMsg(e)); bt.disabled = false; bt.textContent = "Reagendar"; }
   };
 }
 function solRecusar(s){
