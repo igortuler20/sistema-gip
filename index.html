@@ -224,6 +224,16 @@ tr.bl-off td{opacity:.55}
 .sd-bars i.l,.sd-leg.l{background:#3a7bff}.sd-bars i.t,.sd-leg.t{background:#e0a21e}.sd-col small{font-size:10px;color:var(--muted)}
 .sd-leg{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 3px 0 8px}
 tr.sd-err{cursor:pointer}.sd-det{white-space:pre-wrap;font-size:11px;background:rgba(0,0,0,.3);padding:8px;border-radius:6px;margin-top:6px;max-height:220px;overflow:auto}
+.rk-topo{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.rk-podio{display:flex;justify-content:center;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-top:6px}
+.rk-pd{width:220px;text-align:center;background:var(--bg2);border:1px solid var(--line);border-radius:16px 16px 10px 10px;padding:18px 14px 0;display:flex;flex-direction:column;align-items:center;gap:3px;overflow:hidden}
+.rk-pd.p1{border-color:rgba(245,184,46,.7);box-shadow:0 0 30px rgba(245,184,46,.18);padding-top:24px}.rk-pd.p2{border-color:rgba(200,210,230,.5)}.rk-pd.p3{border-color:rgba(205,127,50,.55)}
+.rk-pd.eu{outline:2px solid #3a7bff}
+.rk-med{font-size:44px;line-height:1}.rk-pd.p1 .rk-med{font-size:56px}
+.rk-nome{font:700 17px Inter;margin-top:6px}.rk-nota{font:800 34px Rajdhani,Inter,sans-serif;margin-top:6px}.rk-nota small{font-size:16px;color:var(--muted)}
+.rk-tempo{font-size:14px;color:#cfe0ff}.rk-base{margin-top:12px;width:calc(100% + 28px);padding:10px 0;font:800 22px Rajdhani,Inter,sans-serif;background:rgba(255,255,255,.04)}
+.rk-pd.p1 .rk-base{background:rgba(245,184,46,.18);color:#f5d48a;padding:22px 0}.rk-pd.p2 .rk-base{padding:14px 0}
+tr.rk-eu td{background:rgba(58,123,255,.1)}
 .exam-aviso{background:rgba(224,162,30,.12);border-bottom:1px solid rgba(224,162,30,.35);color:#f3cf7a;font-size:12px;text-align:center;padding:6px 10px}
 .exam-timer{font:700 34px Rajdhani;letter-spacing:.06em;padding:2px 16px;border-radius:10px;background:#0a1a38;border:1px solid #1d3a74;min-width:120px;text-align:center}.exam-timer.low{color:#ff8a8a;border-color:#e03030;animation:pz 1s ease-in-out infinite}
 @keyframes pz{50%{opacity:.6}}
@@ -1090,6 +1100,11 @@ function acadIniciarListeners(){
     rer();
   }, e => console.warn("aulas", e)));
   S.unsub.push(() => S.aulaAtual?.fechar(false));
+  // Ranking (todos veem)
+  S.unsub.push(onSnapshot(collection(db,"ranking"), snap => {
+    S.acad.ranking = snap.docs.map(d => ({ id:d.id, ...d.data() })); S.acad.rankOk = true;
+    rankingCompletar(); if(S.acad.tab === "ranking") rer();
+  }, e => { console.warn("ranking", e); S.acad.rankOk = true; }));
 
   // Todas as solicitações (Instrutor para cima)
   if(prof){
@@ -1097,7 +1112,7 @@ function acadIniciarListeners(){
       S.acad.solic = snap.docs.map(d => ({id:d.id, ...d.data()}));
       const pend = S.acad.solic.filter(s => s.status==="pendente").length;
       const pill = $("#pillAcad"); if(pill){ pill.textContent = pend; pill.classList.toggle("hidden", !pend); }
-      discordVarrer();
+      discordVarrer(); rankingCompletar();
       rer();
     }, e => console.warn("solicitações", e)));
   }
@@ -1656,6 +1671,67 @@ async function aulaPresenca(a){
   };
 }
 
+/* =====================================================================
+   RANKING — melhores alunos da prova nova (25 questões, desde 19/12/2026)
+   Mais acertos primeiro; empate: menor tempo. Conta a melhor prova de cada um; só aprovados.
+   ===================================================================== */
+const RANK_MIN_Q = 25;   // só entram provas no formato novo (25 questões)
+const fmtTempo = s => `${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,"0")}`;
+const segundosProva = s => {
+  const i = tsMs(s.iniciadoEm), e = tsMs(s.enviadoEm);
+  return i && e ? Math.max(0, Math.floor((e - i) / 1000)) : (s.duracaoMin || 0) * 60;   // sem envio = usou o tempo todo
+};
+const rankElegivel = s => s && s.status === "corrigida" && s.aprovado === true && (s.nQuestoes || 0) >= RANK_MIN_Q && s.iniciadoEm;
+// Publica a prova no ranking (o aluno ao terminar; a equipe completa o que faltar)
+async function rankingPublicar(s, fresco){
+  try{
+    if(!fresco){ const d = await getDoc(doc(db,"solicitacoes",s.id)); if(!d.exists()) return; s = { id:s.id, ...d.data() }; }
+    if(!rankElegivel(s)) return;
+    await setDoc(doc(db,"ranking",s.id), { uid:s.uid, nome:s.nome, cargo:s.cargo || "", provaId:s.provaId, provaTitulo:s.provaTitulo || "",
+      acertos:s.acertosQtd, total:s.nQuestoes, segundos:segundosProva(s), em:s.corrigidoEm || serverTimestamp() });
+  }catch(e){ console.warn("ranking", e); }
+}
+let rankSincronizado = false;
+function rankingCompletar(){
+  if(rankSincronizado || !S.acad.rankOk || !S.acad.solic.length) return;
+  rankSincronizado = true;
+  const ja = new Set((S.acad.ranking || []).map(r => r.id));
+  S.acad.solic.filter(s => rankElegivel(s) && !ja.has(s.id) && s.corrigidoEm).slice(0, 25).forEach(s => rankingPublicar(s, true));
+}
+function rankingLista(provaId){
+  const melhor = new Map();
+  for(const r of (S.acad.ranking || []).filter(r => r.provaId === provaId)){
+    const a = melhor.get(r.uid);
+    if(!a || r.acertos > a.acertos || (r.acertos === a.acertos && r.segundos < a.segundos)) melhor.set(r.uid, r);
+  }
+  return [...melhor.values()].sort((a,b) => b.acertos - a.acertos || a.segundos - b.segundos || tsMs(a.em) - tsMs(b.em));
+}
+function acadRenderRanking(body){
+  const provas = S.acad.provas.filter(p => p.ativa);
+  if(!S.acad.rankProva || !provas.find(p => p.id === S.acad.rankProva)) S.acad.rankProva = provas[0]?.id || "cfo";
+  const pv = provas.find(p => p.id === S.acad.rankProva) || {};
+  const lista = rankingLista(S.acad.rankProva), eu = auth.currentUser.uid;
+  const minhaPos = lista.findIndex(r => r.uid === eu);
+  const pod = lista.slice(0, 3), resto = lista.slice(3);
+  const MED = ["🥇","🥈","🥉"], ord = [1, 0, 2];   // pódio: 2º, 1º, 3º
+  body.innerHTML = `
+    <div class="card rk-topo">
+      <div style="flex:1;min-width:240px"><h3 style="margin:0 0 4px">🏆 Ranking · ${esc(pv.titulo || "Prova")}</h3>
+        <p class="muted" style="margin:0;font-size:13px">Mais acertos primeiro; no empate, quem fez em <b>menor tempo</b>. Conta a melhor prova de cada aluno aprovado, desde a prova nova de ${RANK_MIN_Q} questões (19/12/2026).</p></div>
+      ${provas.length > 1 ? `<select class="input" id="rkProva" style="max-width:240px">${provas.map(p => `<option value="${esc(p.id)}" ${p.id===S.acad.rankProva?"selected":""}>${esc(p.titulo)}</option>`).join("")}</select>` : ""}
+    </div>
+    ${minhaPos >= 0 ? `<div class="msg ok" style="margin-bottom:14px">Você está em <b>${minhaPos+1}º lugar</b> com ${lista[minhaPos].acertos}/${lista[minhaPos].total} em ${fmtTempo(lista[minhaPos].segundos)}.</div>` : ""}
+    ${!S.acad.rankOk ? `<div class="card empty">Carregando…</div>` : !lista.length ? `<div class="card placeholder"><div class="ico">🏆</div><h3>Ninguém no ranking ainda</h3><p class="muted">O primeiro aprovado na prova nova abre o pódio.</p></div>` : `
+    <div class="rk-podio">${ord.filter(i => pod[i]).map(i => { const r = pod[i]; return `
+      <div class="rk-pd p${i+1} ${r.uid===eu?"eu":""}"><div class="rk-med">${MED[i]}</div><div class="rk-nome">${esc(r.nome)}</div><div class="muted" style="font-size:12px">${esc(r.cargo)}</div>
+        <div class="rk-nota">${r.acertos}<small>/${r.total}</small></div><div class="rk-tempo">⏱️ ${fmtTempo(r.segundos)}</div><div class="rk-base">${i+1}º</div></div>`; }).join("")}</div>
+    ${resto.length ? `<div class="card" style="padding:0;overflow:auto;margin-top:16px"><table class="tbl"><thead><tr><th style="width:60px">#</th><th>Aluno</th><th>Acertos</th><th>Tempo</th><th>Data</th></tr></thead><tbody>
+      ${resto.map((r,k) => `<tr class="${r.uid===eu?"rk-eu":""}"><td><b>${k+4}º</b></td><td><b>${esc(r.nome)}</b> <span class="muted" style="font-size:12px">${esc(r.cargo)}</span></td>
+        <td>${r.acertos}/${r.total} <span class="muted">(${Math.round(r.acertos*100/r.total)}%)</span></td><td>${fmtTempo(r.segundos)}</td><td style="font-size:12px">${fmtData(r.em)}</td></tr>`).join("")}
+    </tbody></table></div>` : ""}`}`;
+  if($("#rkProva")) $("#rkProva").onchange = e => { S.acad.rankProva = e.target.value; render(); };
+}
+
 /* ---------- Tela principal ---------- */
 function renderAcademia(c){
   const p = S.perfil, mil = ehMilitar(p), gerir = !mil && PERMS_ACAD.gerir(p.cargo), prof = !mil && PERMS_ACAD.aplicar(p.cargo);
@@ -1664,6 +1740,7 @@ function renderAcademia(c){
                 ["provas","📝 Provas", S.acad.provas.filter(x => x.ativa || gerir).length]];
   const vivas = (S.acad.aulas || []).filter(aulaViva).length;
   tabs.push(["aula","🎥 Sala de aula", vivas || undefined, vivas ? "alert" : ""]);
+  tabs.push(["ranking","🏆 Ranking"]);
   if(prof) tabs.push(["solicitacoes","📥 Solicitações", pend, pend?"alert":""]);
   if(prof) tabs.push(["estatisticas","📊 Estatísticas"]);
   if(gerir) tabs.push(["gerir","⚙️ Provas e questões"]);
@@ -1688,7 +1765,7 @@ function renderAcademia(c){
   const bi = $("#acBusca");
   if(bi) bi.oninput = () => { S.acad.busca = bi.value; const pos = bi.selectionStart; render(); const nb=$("#acBusca"); nb.focus(); nb.setSelectionRange(pos,pos); };
   const body = $("#acBody");
-  ({conteudo:acadRenderConteudos, provas:acadRenderProvas, solicitacoes:acadRenderSolicitacoes, aula:acadRenderAula, estatisticas:acadRenderEstatisticas, gerir:acadRenderGerir, cargos:acadRenderCargos})[S.acad.tab](body);
+  ({conteudo:acadRenderConteudos, provas:acadRenderProvas, solicitacoes:acadRenderSolicitacoes, aula:acadRenderAula, ranking:acadRenderRanking, estatisticas:acadRenderEstatisticas, gerir:acadRenderGerir, cargos:acadRenderCargos})[S.acad.tab](body);
 }
 
 const visTexto = c => !c.publicado ? "Oculto" : (c.paraTodas ? "Todos os cargos" : (c.patentes||[]).join(", ") || "Ninguém");
@@ -2296,6 +2373,7 @@ async function provaCorrigir(s){
     b.set(doc(db,"tentativas",chave), { uid:auth.currentUser.uid, provaId:s.provaId, ate:Timestamp.fromDate(ate), solicitacaoId:s.id });
   }
   await b.commit();
+  if(aprovado) rankingPublicar(s);   // fora do lote, relendo a prova do banco: não pesa na correção
   return { ...s, status:"corrigida", acertos, acertosQtd, aprovado, temasErro, temasTotal, bloqueioAte: ate ? ate.getTime() : 0 };
 }
 

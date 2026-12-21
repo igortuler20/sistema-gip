@@ -43,7 +43,19 @@ const cont = mock("getAfter", "meta/contadores", { data:{ recrutamento:7 } });
 const blNovo = { nome:"Fulano", motivo:"desrespeito na prova", ate:null, ativo:true, incluidoPor:"Sub", incluidoPorUid:"sub" };
 const met = { leituras:100, escritas:10, bytes:5000, sessoes:2 };
 const erro = { msg:"permission-denied: x", tipo:"firebase", detalhe:"", pagina:"academia", uid:"mil", nome:"Joao", cargo:"Soldado", navegador:"Chrome", versao:"v" };
+const solRk = { uid:"mil", nome:"Joao", provaId:"cfo", status:"corrigida", aprovado:true, acertosQtd:23, nQuestoes:25, duracaoMin:10 };
+const rk = { uid:"mil", nome:"Joao", cargo:"Soldado", provaId:"cfo", provaTitulo:"Prova do Curso CFO", acertos:23, total:25, segundos:600 };
+const solM = d => mock("get", "solicitacoes/r1", { data:{ ...solRk, ...d } });
 const casos = [
+  caso("ranking: aluno publica a própria prova", "ALLOW", "mil", "create", "ranking/r1", { novo:rk, mocks:[solM({})] }),
+  caso("ranking: NÃO aceita tempo inventado", "DENY", "mil", "create", "ranking/r1", { novo:{ ...rk, segundos:95 }, mocks:[solM({})] }),
+  caso("ranking: NÃO aceita acertos inflados", "DENY", "mil", "create", "ranking/r1", { novo:{ ...rk, acertos:25 }, mocks:[solM({})] }),
+  caso("ranking: NÃO publica prova reprovada", "DENY", "mil", "create", "ranking/r1", { novo:rk, mocks:[solM({ aprovado:false })] }),
+  caso("ranking: NÃO entra prova antiga (20 questões)", "DENY", "mil", "create", "ranking/r1", { novo:{ ...rk, total:20 }, mocks:[solM({ nQuestoes:20 })] }),
+  caso("ranking: outro aluno NÃO publica a de alguém", "DENY", "mil2", "create", "ranking/r1", { novo:rk, mocks:[solM({})] }),
+  caso("ranking: instrutor completa o ranking", "ALLOW", "inst", "create", "ranking/r1", { novo:rk, mocks:[solM({})] }),
+  caso("ranking: militar vê", "ALLOW", "mil", "get", "ranking/r1", { atual:rk }),
+  caso("ranking: militar NÃO apaga", "DENY", "mil", "delete", "ranking/r1", { atual:rk }),
   caso("métricas: militar soma o uso do dia", "ALLOW", "mil", "update", "metricas/2026-12-20", { novo:{ ...met, leituras:400, escritas:11 }, atual:met }),
   caso("métricas: NÃO diminui o uso", "DENY", "mil", "update", "metricas/2026-12-20", { novo:{ ...met, leituras:50 }, atual:met }),
   caso("métricas: NÃO soma 1 milhão de uma vez", "DENY", "mil", "update", "metricas/2026-12-20", { novo:{ ...met, leituras:1000100 }, atual:met }),

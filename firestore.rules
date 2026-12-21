@@ -418,6 +418,26 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // ---------- Ranking da Academia ----------
+    // Cada entrada espelha uma prova corrigida e aprovada: o aluno publica a sua, a equipe completa as que faltarem.
+    // Os números têm de bater com a solicitação (acertos, total e o tempo entre início e envio).
+    function rankingOk(sid) {
+      let s = get(/databases/$(database)/documents/solicitacoes/$(sid)).data;
+      let d = request.resource.data;
+      let dur = ('enviadoEm' in s) ? (s.enviadoEm - s.iniciadoEm).seconds() : s.duracaoMin * 60;
+      return (s.uid == request.auth.uid || prof())
+        && s.status == 'corrigida' && s.aprovado == true && s.nQuestoes >= 25
+        && d.keys().hasOnly(['uid','nome','cargo','provaId','provaTitulo','acertos','total','segundos','em'])
+        && d.uid == s.uid && d.nome == s.nome && d.provaId == s.provaId
+        && d.acertos == s.acertosQtd && d.total == s.nQuestoes
+        && d.segundos is int && d.segundos >= dur - 1 && d.segundos <= dur + 1;
+    }
+    match /ranking/{sid} {
+      allow read: if ativo();
+      allow create, update: if ativo() && rankingOk(sid);
+      allow delete: if equipe() && meuRank() >= 6;
+    }
+
     // ---------- Saúde do sistema ----------
     // Uso estimado da cota: cada sessão soma o que gastou no total do dia (só pode somar, e pouco de cada vez)
     function cresce(k, max) {
