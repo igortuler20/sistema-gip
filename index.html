@@ -1000,7 +1000,7 @@ const ST_SOL = {
   corrigida:{t:"Corrigida", c:"ok"}, expirada:{t:"Horário perdido", c:"muted"}
 };
 S.acad = { lista:[], cargos:[...CARGOS_MIL_PADRAO], tab:"conteudo", busca:"", carregado:false,
-  provas:[], provasOk:false, minhas:[], solic:[], solTab:"pendente", conclusoes:[], tentativas:{}, estProva:"",
+  provas:[], provasOk:false, minhas:[], solic:[], solTab:"pendente", previa:{}, histFiltro:"todos", conclusoes:[], tentativas:{}, estProva:"",
   prog:{vistos:{}, simulados:{}}, progTodos:[], discord:null };
 // Sigla do curso da prova (ex.: CFO), usada nos selos de curso concluído
 const siglaProva = pv => (pv && (pv.sigla || (pv.titulo||"").replace(/^prova\s+(do|da|de)\s+(curso\s+)?/i,""))) || "Curso";
@@ -2665,7 +2665,7 @@ function acadRenderSolicitacoes(body){
   const grupos = {
     pendente:  ["Pendentes", s => s.status==="pendente"],
     agendada:  ["Agendadas", s => stSol(s)==="aprovada" || (s.status==="em_andamento" && !feita(s))],
-    resultado: ["Resultados", s => s.status==="corrigida" || feita(s)],
+    resultado: ["📜 Histórico de provas", s => s.status==="corrigida" || feita(s)],
     outras:    ["Outras", s => ["recusada","cancelada","expirada"].includes(stSol(s))],
     todas:     ["Todas", () => true]
   };
@@ -2680,7 +2680,7 @@ function acadRenderSolicitacoes(body){
       <input class="input" id="solBusca" placeholder="🔎 Buscar por nome, ID ou prova" value="${esc(S.acad.solBusca||"")}" style="max-width:280px;margin-left:auto">
       <button class="btn primary sm" id="solAgendar" title="Marcar a prova direto para um oficial, sem ele precisar pedir">➕ Agendar prova</button>
     </div>
-    ${!lista.length ? `<div class="card empty">${q ? "Nenhuma solicitação encontrada para essa busca." : "Nada por aqui."}</div>` : `<div class="card" style="padding:0;overflow:auto"><table class="tbl"><thead><tr>
+    ${sub==="resultado" ? histHTML(lista, q) : !lista.length ? `<div class="card empty">${q ? "Nenhuma solicitação encontrada para essa busca." : "Nada por aqui."}</div>` : `<div class="card" style="padding:0;overflow:auto"><table class="tbl"><thead><tr>
       <th>Oficial</th><th>Prova</th><th>Horário</th><th>Situação</th><th></th></tr></thead><tbody>
       ${lista.map(s => `<tr>
         <td><b>${esc(s.nome)}</b><div class="muted" style="font-size:11px">${esc(s.cargo||"")} · ID ${esc(s.passaporte)}</div></td>
@@ -2700,6 +2700,7 @@ function acadRenderSolicitacoes(body){
   body.querySelectorAll("[data-det]").forEach(b => b.onclick = () => solDetalhes(ach(b.dataset.det)));
   body.querySelectorAll("[data-reag]").forEach(b => b.onclick = () => solReagendar(ach(b.dataset.reag)));
   $("#solAgendar").onclick = () => solAgendarManual();
+  if(sub==="resultado") histLigar(body, lista);
   body.querySelectorAll("[data-lib]").forEach(b => b.onclick = async () => {
     const s = ach(b.dataset.lib); if(!s || !confirm(`Liberar ${s.nome} para solicitar uma nova prova agora, sem esperar o intervalo?`)) return;
     try{ await deleteDoc(doc(db,"tentativas",`${s.provaId}_${s.uid}`)); await log("Nova tentativa liberada", null, `${s.nome} (${s.passaporte}) · ${s.provaTitulo}`); toast("Nova tentativa liberada."); }
@@ -2707,6 +2708,92 @@ function acadRenderSolicitacoes(body){
   });
 }
 
+// ---- Histórico de provas: todas as provas feitas, com nota (a oficial ou a prévia pelo gabarito, quando o aluno ainda não abriu o sistema)
+
+const feitaSol = s => s.status==="enviada" || (s.status==="em_andamento" && Date.now() > prazoMs(s));
+function notaDe(s){
+  if(s.status==="corrigida") return { qtd:s.acertosQtd||0, n:s.nQuestoes||0, aprov:!!s.aprovado && !s.anulada, anulada:!!s.anulada, oficial:true };
+  const p = S.acad.previa[s.id];
+  return p ? { qtd:p.qtd, n:s.nQuestoes||0, aprov:p.aprov, oficial:false } : null;
+}
+const quandoFeita = s => tsMs(s.enviadoEm) || (s.iniciadoEm ? prazoMs(s) : 0) || tsMs(s.corrigidoEm) || tsMs(s.horario);
+const duracaoFeita = s => s.iniciadoEm ? Math.max(0, Math.min((tsMs(s.enviadoEm) || prazoMs(s)) - tsMs(s.iniciadoEm), (s.duracaoMin||30)*60000)/1000) : null;
+async function histCarregarPrevias(lista){
+  const falta = lista.filter(s => s.status!=="corrigida" && !(s.id in S.acad.previa)).slice(0, 30);
+  if(!falta.length) return false;
+  await Promise.all(falta.map(async s => {
+    S.acad.previa[s.id] = null;
+    try{
+      const g = (await getDoc(doc(db,"solicitacoes",s.id,"privado","gabarito"))).data() || {};
+      const c = g.c || [], r = s.respostas || [], qtd = c.filter((x,i) => r[i] === x).length, n = s.nQuestoes || c.length;
+      S.acad.previa[s.id] = { qtd, aprov: qtd*100 >= (s.notaMinima||65)*n };
+    }catch(e){ delete S.acad.previa[s.id]; }
+  }));
+  return true;
+}
+function histHTML(lista, q){
+  const f = S.acad.histFiltro || "todos";
+  const filtra = s => { const nt = notaDe(s);
+    return f==="todos" || (f==="aprov" && nt && nt.aprov) || (f==="reprov" && nt && !nt.aprov && !nt.anulada) || (f==="anul" && s.anulada) || (f==="pend" && s.status!=="corrigida"); };
+  const L = lista.filter(filtra).sort((a,b) => quandoFeita(b) - quandoFeita(a));
+  // Resumo por oficial quando a busca cai em uma pessoa só
+  const uids = [...new Set(L.map(s => s.uid))];
+  let resumo = "";
+  if(q && uids.length === 1){
+    const P = L.filter(s => s.uid === uids[0]), notas = P.map(notaDe).filter(Boolean);
+    const melhor = notas.length ? Math.max(...notas.map(x => x.n ? Math.round(x.qtd*100/x.n) : 0)) : null;
+    const ult = notaDe(P[0]);
+    resumo = `<div class="card" style="display:flex;gap:22px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+      <div><b style="font-size:16px">${esc(P[0].nome)}</b><div class="muted" style="font-size:12px">ID ${esc(P[0].passaporte)} · ${esc(P[0].cargo||"")}</div></div>
+      <div><span class="muted" style="font-size:11px">TENTATIVAS</span><div style="font-size:18px;font-weight:700">${P.length}</div></div>
+      <div><span class="muted" style="font-size:11px">ÚLTIMA NOTA</span><div style="font-size:18px;font-weight:700">${ult ? `${ult.qtd}/${ult.n} · ${Math.round(ult.qtd*100/(ult.n||1))}%` : "…"}</div></div>
+      <div><span class="muted" style="font-size:11px">MELHOR NOTA</span><div style="font-size:18px;font-weight:700">${melhor!=null ? `${melhor}%` : "—"}</div></div>
+      <div><span class="muted" style="font-size:11px">APROVADO</span><div style="font-size:18px;font-weight:700">${notas.some(x => x.aprov) ? "✅ Sim" : "❌ Não"}</div></div></div>`;
+  }
+  const tag = s => { const nt = notaDe(s);
+    if(s.anulada) return `<span class="badge bad" title="${esc(s.motivoAnulacao||"")}">⛔ Anulada</span>`;
+    if(!nt) return `<span class="badge muted">Calculando…</span>`;
+    return `<span class="badge ${nt.aprov?"ok":"bad"}">${nt.aprov?"Aprovado":"Reprovado"}</span>${nt.oficial?"":`<div class="muted" style="font-size:10.5px" title="O aluno ainda não abriu o sistema depois da prova; a nota foi calculada pelo gabarito">prévia · aguardando correção</div>`}`; };
+  const opt = (v,t) => `<option value="${v}" ${f===v?"selected":""}>${t}</option>`;
+  return `${resumo}
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap">
+      <select class="input" id="histFiltro" style="max-width:220px">${opt("todos","Todos os resultados")}${opt("aprov","Só aprovados")}${opt("reprov","Só reprovados")}${opt("anul","Só anuladas")}${opt("pend","Aguardando correção")}</select>
+      <span class="muted" style="font-size:12px">${L.length} prova(s) feita(s)${q?" para essa busca":""} · ${new Set(L.map(s=>s.uid)).size} oficial(is)</span>
+      <button class="btn sm" id="histCsv" style="margin-left:auto">⬇ Exportar CSV</button>
+    </div>
+    ${!L.length ? `<div class="card empty">${q ? "Nenhuma prova encontrada para essa busca." : "Nenhuma prova feita ainda."}</div>` : `<div class="card" style="padding:0;overflow:auto"><table class="tbl"><thead><tr>
+      <th>Oficial</th><th>Prova</th><th>Feita em</th><th>Nota</th><th>Resultado</th><th>Tempo</th><th>Saídas</th><th></th></tr></thead><tbody>
+      ${L.map(s => { const nt = notaDe(s), d = duracaoFeita(s); return `<tr>
+        <td><b>${esc(s.nome)}</b><div class="muted" style="font-size:11px">${esc(s.cargo||"")} · ID ${esc(s.passaporte)}</div></td>
+        <td>${esc(s.provaTitulo)}<div class="muted" style="font-size:11px">${s.agendadoPor?`agendada por ${esc(s.agendadoPor)}`:s.aprovadoPor?`aprovada por ${esc(s.aprovadoPor)}`:""}</div></td>
+        <td style="white-space:nowrap">${fmtHora(new Date(quandoFeita(s)))}</td>
+        <td style="white-space:nowrap"><b>${nt ? `${nt.qtd}/${nt.n}` : "…"}</b>${nt ? `<div class="muted" style="font-size:11px">${Math.round(nt.qtd*100/(nt.n||1))}%</div>` : ""}</td>
+        <td>${tag(s)}${sinaisSuspeita(s).length && !s.anulada ? ` <span class="badge warn" title="${esc(sinaisSuspeita(s).join(" · "))}">⚠️ Revisar</span>` : ""}</td>
+        <td style="white-space:nowrap">${d!=null ? fmtSeg(d) : "—"}<div class="muted" style="font-size:11px">de ${s.duracaoMin||"?"} min</div></td>
+        <td style="text-align:center">${s.saidas ?? "—"}</td>
+        <td class="actions"><button class="btn sm" data-hdet="${esc(s.id)}">Detalhes</button>
+          ${s.status==="corrigida" && !s.aprovado ? `<button class="btn sm" data-lib="${esc(s.id)}" title="Remove a espera para uma nova tentativa">Liberar nova tentativa</button>` : ""}</td></tr>`; }).join("")}
+    </tbody></table></div>`}`;
+}
+function histLigar(body, lista){
+  const ach = id => S.acad.solic.find(x => x.id===id);
+  const f = $("#histFiltro"); if(f) f.onchange = e => { S.acad.histFiltro = e.target.value; render(); };
+  body.querySelectorAll("[data-hdet]").forEach(b => b.onclick = () => { const s = ach(b.dataset.hdet), nt = s && notaDe(s);
+    if(!s) return;
+    solDetalhes(s.status==="corrigida" || !nt ? s : { ...s, acertosQtd:nt.qtd, aprovado:nt.aprov, previa:true }); });
+  const c = $("#histCsv"); if(c) c.onclick = () => {
+    const L = lista.slice().sort((a,b) => quandoFeita(b) - quandoFeita(a));
+    const linhas = [["Nome","ID","Cargo","Prova","Feita em","Acertos","Questões","Nota %","Resultado","Situação","Tempo (s)","Duração (min)","Saídas","Envio","Aprovada/agendada por"]].concat(L.map(s => {
+      const nt = notaDe(s), d = duracaoFeita(s);
+      return [s.nome, s.passaporte, s.cargo||"", s.provaTitulo, fmtHora(new Date(quandoFeita(s))), nt?nt.qtd:"", s.nQuestoes||"", nt?Math.round(nt.qtd*100/(nt.n||1)):"",
+        s.anulada ? "Anulada" : nt ? (nt.aprov?"Aprovado":"Reprovado") : "", s.status==="corrigida" ? "corrigida" : "aguardando correção (nota prévia)",
+        d!=null?Math.round(d):"", s.duracaoMin||"", s.saidas??"", s.motivoEnvio||"", s.agendadoPor||s.aprovadoPor||""]; }));
+    const csv = "\ufeff" + linhas.map(l => l.map(v => `"${String(v??"").replace(/"/g,'""')}"`).join(";")).join("\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+    a.download = `historico-provas-${new Date().toISOString().slice(0,10)}.csv`; a.click();
+  };
+  histCarregarPrevias(lista).then(mudou => { if(mudou && S.acad.tab==="solicitacoes" && S.acad.solTab==="resultado") render(); });
+}
 // Sorteio equilibrado: reveza os assuntos para toda prova cobrir todos os temas
 function sortearProva(banco, n){
   const grupos = {};
@@ -2947,8 +3034,9 @@ async function solDetalhes(s){
     <p class="muted" style="margin-bottom:12px">ID ${esc(s.passaporte)} · ${esc(s.cargo||"")} · aprovada por ${esc(s.aprovadoPor||"—")}</p>
     <div class="det-top">
       <div class="res-head ${s.aprovado?"ok":"bad"}" style="margin:0"><div class="res-ring" style="--p:${notaPct(s)}"><b>${notaPct(s)}%</b></div>
-        <div><h3>${s.aprovado?"Aprovado":"Reprovado"}</h3><p class="muted">${s.acertosQtd} de ${s.nQuestoes} acertos · mínimo ${s.notaMinima}%</p>
-        ${s.aprovado ? `<p style="font-size:12px;margin-top:4px">Certificado <b style="font-family:ui-monospace,Consolas,monospace">${codigoCert(s)}</b></p>` : ""}</div></div>
+        <div><h3>${s.aprovado?"Aprovado":"Reprovado"}${s.previa?` <small class="muted" style="font-size:12px">(prévia)</small>`:""}</h3><p class="muted">${s.acertosQtd} de ${s.nQuestoes} acertos · mínimo ${s.notaMinima}%</p>
+        ${s.previa ? `<p class="muted" style="font-size:11.5px;margin-top:4px">Ainda não corrigida: a nota oficial é gravada quando o aluno abrir o sistema.</p>` : ""}
+        ${s.aprovado && !s.previa ? `<p style="font-size:12px;margin-top:4px">Certificado <b style="font-family:ui-monospace,Consolas,monospace">${codigoCert(s)}</b></p>` : ""}</div></div>
       <div class="det-kpis">
         <div><span>Horário marcado</span><b>${fmtHora(s.horario)}</b></div>
         <div><span>Iniciou</span><b>${s.iniciadoEm ? fmtHora(s.iniciadoEm) : "—"}</b></div>
@@ -2974,7 +3062,7 @@ async function solDetalhes(s){
       <label class="check" style="margin:0"><input type="checkbox" id="dErr"> <span>Mostrar só as erradas</span></label>
     </div>
     <div id="dTab" style="overflow:auto">${tabela()}</div>
-    <div class="foot"><button class="btn" id="cancel">Fechar</button><button class="btn" id="dCsv">⬇ Exportar CSV</button>${s.aprovado && !s.anulada && rankOf(S.perfil.cargo) >= 6 ? `<button class="btn bad" id="dAnular">⛔ Anular prova</button>` : ""}${s.aprovado?`<button class="btn ok" id="conf">🏅 Ver certificado</button>`:""}</div>`;
+    <div class="foot"><button class="btn" id="cancel">Fechar</button><button class="btn" id="dCsv">⬇ Exportar CSV</button>${s.aprovado && !s.previa && !s.anulada && rankOf(S.perfil.cargo) >= 6 ? `<button class="btn bad" id="dAnular">⛔ Anular prova</button>` : ""}${s.aprovado && !s.previa?`<button class="btn ok" id="conf">🏅 Ver certificado</button>`:""}</div>`;
   $("#cancel",m).onclick = () => m.remove();
   $("#dErr",m).onchange = e => { soErradas = e.target.checked; $("#dTab",m).innerHTML = tabela(); };
   if($("#conf",m)) $("#conf",m).onclick = () => certificado(s);
