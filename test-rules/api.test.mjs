@@ -11,6 +11,8 @@ src = src.replace("    // Qualquer outra coleção fica bloqueada", "    match /
 // O prazo depende de timestamps, que a API de testes não representa: neste teste o prazo é dado como cumprido
 src = src.replace("&& request.time <= prazo(resource.data)\n          // métricas", "&& true\n          // métricas");
 // Idem para o horário do servidor nas métricas (o site sempre manda serverTimestamp)
+// Idem para o horário do agendamento manual
+src = src.replace("&& request.resource.data.horario is timestamp && request.resource.data.horario > request.time // agendar-manual", "&& true");
 // Idem para o novo horário do reagendamento
 src = src.replace("&& request.resource.data.horario is timestamp && request.resource.data.horario > request.time // novo horário no futuro", "&& true");
 src = src.replace("&& cresce('sessoes', 1)\n        && request.resource.data.atualizadoEm == request.time;", "&& cresce('sessoes', 1);");
@@ -52,7 +54,15 @@ const solCorr = { uid:"mil", nome:"Joao", provaId:"cfo", status:"corrigida", apr
 const anula = { ...solCorr, anulada:true, aprovado:false, motivoAnulacao:"cola comprovada", anuladaPor:"Sub", anuladaPorUid:"sub" };
 const agd = { uid:"mil", nome:"Joao", passaporte:"10", provaId:"cfo", status:"aprovada", janelaMin:20, nQuestoes:25 };
 const reag = { ...agd, janelaMin:30, motivoReagendamento:"sem instrutor", reagendadoPor:"Instrutor", reagendadoPorUid:"inst", reagendamentos:1 };
+const man = { uid:"mil", nome:"Joao", passaporte:"10", cargo:"Soldado", provaId:"cfo", provaTitulo:"Prova CFO", obs:"", status:"pendente", agendadoPor:"Instrutor", agendadoPorUid:"inst" };
+const pvAtiva = mock("get", "provas/cfo", { data:{ ativa:true } });
 const casos = [
+  caso("agendar: instrutor agenda prova para militar", "ALLOW", "inst", "create", "solicitacoes/n1", { novo:man, mocks:[pvAtiva] }),
+  caso("agendar: militar NÃO agenda para outro", "DENY", "mil2", "create", "solicitacoes/n1", { novo:{ ...man, agendadoPorUid:"mil2" }, mocks:[pvAtiva] }),
+  caso("agendar: NÃO assina por outro instrutor", "DENY", "sub", "create", "solicitacoes/n1", { novo:man, mocks:[pvAtiva] }),
+  caso("agendar: NÃO cria já aprovada", "DENY", "inst", "create", "solicitacoes/n1", { novo:{ ...man, status:"aprovada" }, mocks:[pvAtiva] }),
+  caso("agendar: ID tem que bater com o cadastro", "DENY", "inst", "create", "solicitacoes/n1", { novo:{ ...man, passaporte:"99" }, mocks:[pvAtiva] }),
+  caso("agendar: prova inativa", "DENY", "inst", "create", "solicitacoes/n1", { novo:man, mocks:[mock("get", "provas/cfo", { data:{ ativa:false } })] }),
   caso("reagendar: instrutor reagenda prova aprovada", "ALLOW", "inst", "update", "solicitacoes/g1", { novo:reag, atual:agd }),
   caso("reagendar: aluno NÃO reagenda", "DENY", "mil", "update", "solicitacoes/g1", { novo:{ ...reag, reagendadoPorUid:"mil" }, atual:agd }),
   caso("reagendar: NÃO reagenda prova já iniciada", "DENY", "inst", "update", "solicitacoes/g1", { novo:{ ...reag, status:"em_andamento" }, atual:{ ...agd, status:"em_andamento" } }),

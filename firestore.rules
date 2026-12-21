@@ -261,8 +261,21 @@ service cloud.firestore {
     }
     match /solicitacoes/{id} {
       allow read: if logado() && (resource.data.uid == request.auth.uid || prof());
-      allow create: if ativo()
-        && request.resource.data.uid == request.auth.uid
+      allow create: if ativo() && (
+        // Instrutor para cima: agenda manualmente a prova para outro oficial (sem trilha e sem espera).
+        // Entra como pendente e é aprovada logo em seguida pelo mesmo caminho da aprovação normal.
+        ('agendadoPorUid' in request.resource.data
+          && request.resource.data.agendadoPorUid == request.auth.uid
+          && request.resource.data.status == 'pendente'
+          && request.resource.data.keys().hasOnly(['uid','nome','passaporte','cargo','provaId','provaTitulo','horario','obs','status','criadoEm','agendadoPor','agendadoPorUid'])
+          && request.resource.data.horario is timestamp && request.resource.data.horario > request.time // agendar-manual
+          && request.resource.data.provaId is string && request.resource.data.uid is string
+          && prof()
+          && get(/databases/$(database)/documents/users/$(request.resource.data.uid)).data.status == 'ativo'
+          && get(/databases/$(database)/documents/users/$(request.resource.data.uid)).data.passaporte == request.resource.data.passaporte
+          && get(/databases/$(database)/documents/provas/$(request.resource.data.provaId)).data.ativa == true)
+        ||
+        (request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'pendente'
         && request.resource.data.keys().hasOnly(['uid','nome','passaporte','cargo','provaId','provaTitulo','horario','obs','status','criadoEm'])
         && request.resource.data.horario is timestamp && request.resource.data.horario > request.time
@@ -271,7 +284,7 @@ service cloud.firestore {
         && trilhaOk(request.resource.data.provaId)
         // respeita a espera depois de uma reprovação
         && (!exists(tentPath(request.resource.data.provaId)) || get(tentPath(request.resource.data.provaId)).data.ate <= request.time)
-        && get(/databases/$(database)/documents/provas/$(request.resource.data.provaId)).data.ativa == true;
+        && get(/databases/$(database)/documents/provas/$(request.resource.data.provaId)).data.ativa == true));
       // Atenção ao limite de 1000 expressões por avaliação: a correção (a mais cara) vem primeiro,
       // e os outros caminhos testam campos baratos antes de consultar o perfil (prof()).
       allow update: if logado() && (

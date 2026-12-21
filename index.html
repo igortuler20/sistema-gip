@@ -2678,13 +2678,14 @@ function acadRenderSolicitacoes(body){
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
       <div class="tabs" id="solTabs">${Object.entries(grupos).map(([k,[n,f]])=>`<button data-k="${k}" class="${sub===k?"active":""}">${n}<span class="n">${S.acad.solic.filter(f).length}</span></button>`).join("")}</div>
       <input class="input" id="solBusca" placeholder="🔎 Buscar por nome, ID ou prova" value="${esc(S.acad.solBusca||"")}" style="max-width:280px;margin-left:auto">
+      <button class="btn primary sm" id="solAgendar" title="Marcar a prova direto para um oficial, sem ele precisar pedir">➕ Agendar prova</button>
     </div>
     ${!lista.length ? `<div class="card empty">${q ? "Nenhuma solicitação encontrada para essa busca." : "Nada por aqui."}</div>` : `<div class="card" style="padding:0;overflow:auto"><table class="tbl"><thead><tr>
       <th>Oficial</th><th>Prova</th><th>Horário</th><th>Situação</th><th></th></tr></thead><tbody>
       ${lista.map(s => `<tr>
         <td><b>${esc(s.nome)}</b><div class="muted" style="font-size:11px">${esc(s.cargo||"")} · ID ${esc(s.passaporte)}</div></td>
         <td>${esc(s.provaTitulo)}${s.obs?`<div class="muted" style="font-size:11px">“${esc(s.obs)}”</div>`:""}</td>
-        <td>${fmtHora(s.horario)}${s.aprovadoPor?`<div class="muted" style="font-size:11px">Aprovada por ${esc(s.aprovadoPor)}</div>`:""}${s.reagendadoPor?`<div class="muted" style="font-size:11px">🔁 Reagendada por ${esc(s.reagendadoPor)}${s.reagendamentos>1?` (${s.reagendamentos}x)`:""}</div>`:""}</td>
+        <td>${fmtHora(s.horario)}${s.aprovadoPor?`<div class="muted" style="font-size:11px">Aprovada por ${esc(s.aprovadoPor)}</div>`:""}${s.agendadoPor?`<div class="muted" style="font-size:11px">➕ Agendada manualmente por ${esc(s.agendadoPor)}</div>`:""}${s.reagendadoPor?`<div class="muted" style="font-size:11px">🔁 Reagendada por ${esc(s.reagendadoPor)}${s.reagendamentos>1?` (${s.reagendamentos}x)`:""}</div>`:""}</td>
         <td>${feita(s) ? `<span class="badge warn">Feita · aguardando correção</span><div class="muted" style="font-size:11px">${s.enviadoEm?`Enviada ${fmtHora(s.enviadoEm)} · `:""}corrige quando o oficial abrir o sistema</div>` : badgeSol(s)}${sinaisSuspeita(s).length && !s.anulada ? ` <span class="badge warn" title="${esc(sinaisSuspeita(s).join(" · "))}">⚠️ Revisar</span>` : ""}${s.status==="corrigida"?`<div class="muted" style="font-size:11px">${s.acertosQtd}/${s.nQuestoes} acertos${s.corrigidoEm?` · ${fmtHora(s.corrigidoEm)}`:""}</div>`:""}</td>
         <td class="actions">${s.status==="pendente" ? `<button class="btn sm ok" data-apr="${esc(s.id)}">Aprovar</button><button class="btn sm bad" data-rec="${esc(s.id)}">Recusar</button>` : ""}
           ${s.status==="aprovada" ? `<button class="btn sm" data-reag="${esc(s.id)}" title="Muda o horário da prova (as questões sorteadas continuam as mesmas)">🔁 Reagendar</button>` : ""}
@@ -2698,6 +2699,7 @@ function acadRenderSolicitacoes(body){
   body.querySelectorAll("[data-rec]").forEach(b => b.onclick = () => solRecusar(ach(b.dataset.rec)));
   body.querySelectorAll("[data-det]").forEach(b => b.onclick = () => solDetalhes(ach(b.dataset.det)));
   body.querySelectorAll("[data-reag]").forEach(b => b.onclick = () => solReagendar(ach(b.dataset.reag)));
+  $("#solAgendar").onclick = () => solAgendarManual();
   body.querySelectorAll("[data-lib]").forEach(b => b.onclick = async () => {
     const s = ach(b.dataset.lib); if(!s || !confirm(`Liberar ${s.nome} para solicitar uma nova prova agora, sem esperar o intervalo?`)) return;
     try{ await deleteDoc(doc(db,"tentativas",`${s.provaId}_${s.uid}`)); await log("Nova tentativa liberada", null, `${s.nome} (${s.passaporte}) · ${s.provaTitulo}`); toast("Nova tentativa liberada."); }
@@ -2747,7 +2749,12 @@ function solAprovar(s){
     const padrao = pv.duracaoMin || 30;
     if(dur < padrao && !confirm(`A duração padrão desta prova é ${padrao} minutos e você colocou ${dur}. Confirmar ${dur} minutos para ${s.nome}?`)) return;
     const bt = $("#conf",m); bt.disabled = true; bt.textContent = "Sorteando questões…";
-    try{
+    try{ await solAprovarExec(s, pv, d, jan, dur); toast(`Prova de ${s.nome} agendada para ${fmtHora(d)}.`); m.remove(); }
+    catch(e){ err(errMsg(e)); bt.disabled = false; bt.textContent = "Aprovar e agendar"; }
+  };
+}
+// Sorteia as questões, guarda a prova fechada e marca como aprovada (usado na aprovação e no agendamento manual)
+async function solAprovarExec(s, pv, d, jan, dur){
       const banco = await carregarBanco(pv.id);
       const n = pv.nQuestoes || 20;
       if(banco.length < n) throw new Error(`O banco tem só ${banco.length} questões; a prova pede ${n}.`);
@@ -2761,9 +2768,65 @@ function solAprovar(s){
       await b.commit();
       await log("Prova aprovada", null, `${s.nome} (${s.passaporte}) · ${s.provaTitulo} · ${fmtHora(d)}`);
       discordEnviar("agendada", { title:"📅 Prova agendada", description:`**${s.nome}** · ${s.cargo||""} · ID ${s.passaporte}`,
-        fields:[{name:"Prova", value:s.provaTitulo, inline:true}, {name:"Horário", value:dcHora(d), inline:true}, {name:"Aprovada por", value:S.perfil.nome, inline:true}] });
-      toast(`Prova de ${s.nome} agendada para ${fmtHora(d)}.`); m.remove();
-    }catch(e){ err(errMsg(e)); bt.disabled = false; bt.textContent = "Aprovar e agendar"; }
+        fields:[{name:"Prova", value:s.provaTitulo, inline:true}, {name:"Horário", value:dcHora(d), inline:true}, {name:(s.agendadoPor?"Agendada por":"Aprovada por"), value:S.perfil.nome, inline:true}] });
+}
+function solAgendarManual(){
+  const provas = S.acad.provas.filter(x => x.ativa && (x.totalQuestoes||0) >= (x.nQuestoes||20));
+  if(!provas.length){ toast("Nenhuma prova ativa com questões suficientes no banco.", true); return; }
+  const pessoas = (S.usuarios||[]).filter(u => u.status==="ativo" && u.nome && u.passaporte)
+    .sort((a,b) => (ehMilitar(b)-ehMilitar(a)) || String(a.nome).localeCompare(b.nome,"pt-BR"));
+  const sug = new Date(Math.ceil((Date.now()+30*60000)/1800000)*1800000);
+  const m = modal(`
+    <h3>➕ Agendar prova</h3>
+    <p class="muted" style="margin-bottom:14px">Marca a prova direto para um oficial. Ele não precisa pedir; a prova já fica aprovada, com as questões sorteadas.</p>
+    <div class="field"><label>Oficial</label><input class="input" id="mgBusca" placeholder="🔎 Digite o nome ou o ID" autocomplete="off">
+      <div id="mgLista" style="max-height:180px;overflow:auto;margin-top:6px;border:1px solid rgba(255,255,255,.08);border-radius:10px"></div></div>
+    <div class="field"><label>Prova</label><select class="input" id="mgProva">${provas.map(x=>`<option value="${esc(x.id)}">${esc(x.titulo)}</option>`).join("")}</select></div>
+    <div class="row2">
+      <div class="field"><label>Dia e horário</label><input class="input" type="datetime-local" id="mgHora" value="${dtLocal(sug)}"></div>
+      <div class="field"><label>Tolerância para iniciar (min)</label><input class="input" type="number" id="mgJan" min="5" max="180"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Duração da prova (min)</label><input class="input" type="number" id="mgDur" min="5" max="180"></div>
+      <div class="field"><label>Observação (opcional, o oficial verá)</label><input class="input" id="mgObs" maxlength="160" placeholder="Ex.: combinado no Discord"></div>
+    </div>
+    <div class="msg info" style="font-size:12px">O agendamento manual não exige a trilha de conteúdos nem a espera de 24h depois de uma reprovação.</div>
+    <div id="mgMsg"></div>
+    <div class="foot"><button class="btn" id="cancel">Cancelar</button><button class="btn primary" id="conf">Agendar prova</button></div>`);
+  let sel = null;
+  const pvSel = () => provas.find(x => x.id === $("#mgProva",m).value);
+  const padroes = () => { const pv = pvSel(); $("#mgJan",m).value = pv.janelaMin||20; $("#mgDur",m).value = pv.duracaoMin||30; };
+  padroes(); $("#mgProva",m).onchange = padroes;
+  const err = t => { $("#mgMsg",m).innerHTML = `<div class="msg err" style="font-size:12px;margin-top:8px">${esc(t)}</div>`; };
+  const lista = () => {
+    const q = $("#mgBusca",m).value.trim().toLowerCase();
+    const r = sel ? [sel] : pessoas.filter(u => !q || `${u.nome} ${u.passaporte}`.toLowerCase().includes(q)).slice(0, 40);
+    $("#mgLista",m).innerHTML = r.length ? r.map(u => `<div data-u="${esc(u.id)}" style="padding:8px 12px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;${sel&&sel.id===u.id?"background:rgba(27,111,255,.25)":""}">
+        <span><b>${esc(u.nome)}</b> <span class="muted" style="font-size:12px">· ID ${esc(u.passaporte)}</span></span><span class="muted" style="font-size:12px">${esc(cargoExibido(u))}</span></div>`).join("")
+      : `<div class="muted" style="padding:10px 12px;font-size:12px">Ninguém encontrado. O oficial precisa ter conta ativa no sistema.</div>`;
+  };
+  lista();
+  $("#mgBusca",m).oninput = () => { sel = null; lista(); };
+  $("#mgLista",m).onclick = e => { const d = e.target.closest("[data-u]"); if(!d) return; sel = pessoas.find(u => u.id === d.dataset.u);
+    $("#mgBusca",m).value = `${sel.nome} · ID ${sel.passaporte}`; $("#mgMsg",m).innerHTML = ""; lista(); };
+  $("#cancel",m).onclick = () => m.remove();
+  $("#conf",m).onclick = async () => {
+    const pv = pvSel(), d = new Date($("#mgHora",m).value), jan = parseInt($("#mgJan",m).value,10), dur = parseInt($("#mgDur",m).value,10);
+    if(!sel) return err("Escolha o oficial na lista.");
+    if(isNaN(d)) return err("Informe o dia e o horário.");
+    if(d.getTime() < Date.now() + 60000) return err("Escolha um horário no futuro.");
+    if(!(jan>=5 && jan<=180) || !(dur>=5 && dur<=180)) return err("Tolerância e duração devem ficar entre 5 e 180 minutos.");
+    const ja = S.acad.solic.find(x => x.uid===sel.id && x.provaId===pv.id && (["pendente","em_andamento"].includes(x.status) || stSol(x)==="aprovada"));
+    if(ja && !confirm(`${sel.nome} já tem esta prova ${ja.status==="pendente"?"pendente":"agendada"} (${fmtHora(ja.horario)}). Agendar outra mesmo assim?`)) return;
+    const bt = $("#conf",m); bt.disabled = true; bt.textContent = "Sorteando questões…";
+    try{
+      const dados = { uid:sel.id, nome:sel.nome, passaporte:sel.passaporte, cargo:cargoExibido(sel), provaId:pv.id, provaTitulo:pv.titulo,
+        horario:Timestamp.fromDate(d), obs:$("#mgObs",m).value.trim(), status:"pendente", criadoEm:serverTimestamp(),
+        agendadoPor:S.perfil.nome, agendadoPorUid:auth.currentUser.uid };
+      const ref = await addDoc(collection(db,"solicitacoes"), dados);
+      await solAprovarExec({ id:ref.id, ...dados }, pv, d, jan, dur);
+      toast(`Prova de ${sel.nome} agendada para ${fmtHora(d)}.`); m.remove();
+    }catch(e){ err(errMsg(e)); bt.disabled = false; bt.textContent = "Agendar prova"; }
   };
 }
 function solReagendar(s){
