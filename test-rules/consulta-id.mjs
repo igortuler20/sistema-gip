@@ -22,5 +22,5 @@ console.log(`${docs[0].nome} · ID ${id} · ${docs.length} solicitação(ões), 
 for(const s of docs){
   const seg = s.enviadoEm && s.iniciadoEm ? Math.round((s.enviadoEm - s.iniciadoEm)/1000) : null;
   const nota = s.status === "corrigida" ? `${s.acertosQtd}/${s.nQuestoes} = ${Math.round(s.acertosQtd*100/s.nQuestoes)}% · ${s.anulada ? "ANULADA" : s.aprovado ? "APROVADO" : "REPROVADO"}` : `situação: ${s.status}`;
-  console.log(`- ${s.provaTitulo} · ${nota} · horário ${hora(s.horario)}${s.enviadoEm ? ` · enviada ${hora(s.enviadoEm)}` : ""}${seg != null ? ` · tempo ${Math.floor(seg/60)}min ${seg%60}s` : ""}${s.saidas ? ` · saídas ${s.saidas}` : ""}${s.motivoEnvio ? ` · envio: ${s.motivoEnvio}` : ""}`);
+  console.log(`- [${s.id}] ${s.provaTitulo} · ${nota}${s.agendadoPor?` · agendada por ${s.agendadoPor}`:""}${s.aprovadoPor?` · aprovada por ${s.aprovadoPor}`:""}${s.duracaoMin?` · duração ${s.duracaoMin}min`:""} · horário ${hora(s.horario)}${s.enviadoEm ? ` · enviada ${hora(s.enviadoEm)}` : ""}${seg != null ? ` · tempo ${Math.floor(seg/60)}min ${seg%60}s` : ""}${s.saidas ? ` · saídas ${s.saidas}` : ""}${s.motivoEnvio ? ` · envio: ${s.motivoEnvio}` : ""}`);
 }
