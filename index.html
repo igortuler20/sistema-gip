@@ -234,6 +234,12 @@ tr.sd-err{cursor:pointer}.sd-det{white-space:pre-wrap;font-size:11px;background:
 .rk-tempo{font-size:14px;color:#cfe0ff}.rk-base{margin-top:12px;width:calc(100% + 28px);padding:10px 0;font:800 22px Rajdhani,Inter,sans-serif;background:rgba(255,255,255,.04)}
 .rk-pd.p1 .rk-base{background:rgba(245,184,46,.18);color:#f5d48a;padding:22px 0}.rk-pd.p2 .rk-base{padding:14px 0}
 tr.rk-eu td{background:rgba(58,123,255,.1)}
+.exam,.exam *{-webkit-user-select:none;user-select:none}
+.exam-marca{position:fixed;inset:0;z-index:81;pointer-events:none;background-repeat:repeat}
+.exam-capa{position:fixed;inset:0;z-index:82;display:flex;align-items:center;justify-content:center;background:rgba(4,9,22,.86);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.exam-capa-box{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:28px 32px;text-align:center;max-width:440px;display:grid;gap:8px;justify-items:center}
+.exam-capa-box.alerta{border-color:rgba(224,162,30,.6);box-shadow:0 0 40px rgba(224,162,30,.15)}
+@media print{.exam,.exam-marca,.exam-capa{display:none!important}body::after{content:"Impressão da prova bloqueada.";display:block;padding:40px;font:20px sans-serif}}
 .exam-aviso{background:rgba(224,162,30,.12);border-bottom:1px solid rgba(224,162,30,.35);color:#f3cf7a;font-size:12px;text-align:center;padding:6px 10px}
 .exam-timer{font:700 34px Rajdhani;letter-spacing:.06em;padding:2px 16px;border-radius:10px;background:#0a1a38;border:1px solid #1d3a74;min-width:120px;text-align:center}.exam-timer.low{color:#ff8a8a;border-color:#e03030;animation:pz 1s ease-in-out infinite}
 @keyframes pz{50%{opacity:.6}}
@@ -2124,7 +2130,21 @@ function acadExcluir(x){
 /* =====================================================================
    PROVAS — visão do aluno (militar ou equipe)
    ===================================================================== */
+// Sinais que pedem uma olhada da GIP (não provam cola, só apontam onde revisar)
+function sinaisSuspeita(s){
+  if(!s || !["corrigida","enviada"].includes(s.status) && !(s.status==="em_andamento" && Date.now() > prazoMs(s))) return [];
+  const r = [], pct = s.nQuestoes ? (s.acertosQtd || 0) * 100 / s.nQuestoes : 0;
+  const dur = tsMs(s.iniciadoEm) && tsMs(s.enviadoEm) ? (tsMs(s.enviadoEm) - tsMs(s.iniciadoEm)) / 1000 : null;
+  const rapidas = (s.tempos || []).filter(t => t > 0 && t < 4).length;
+  if(s.motivoEnvio === "saidas") r.push(`Prova enviada sozinha por excesso de saídas da tela (${s.saidas})`);
+  else if((s.saidas || 0) >= 2) r.push(`Saiu da tela da prova ${s.saidas} vezes`);
+  if(rapidas >= 5) r.push(`${rapidas} respostas em menos de 4 segundos`);
+  if(pct >= 90 && (s.saidas || 0) >= 1) r.push(`Nota alta (${Math.round(pct)}%) com saída da tela`);
+  if(pct >= 90 && dur != null && s.duracaoMin && dur < s.duracaoMin * 60 * 0.25) r.push(`Nota alta em muito pouco tempo (${Math.round(dur)} s)`);
+  return r;
+}
 function badgeSol(s){
+  if(s.anulada) return `<span class="badge bad" title="${esc(s.motivoAnulacao || "")}">⛔ Anulada</span>`;
   const k = stSol(s), st = ST_SOL[k] || {t:k,c:"muted"};
   if(k==="corrigida") return `<span class="badge ${s.aprovado?"ok":"bad"}">${s.aprovado?"Aprovado":"Reprovado"} · ${notaPct(s)}%</span>`;
   return `<span class="badge ${st.c}">${st.t}</span>`;
@@ -2250,6 +2270,12 @@ async function provaIniciar(s){
   };
 }
 
+// Marca d'água com nome e ID do aluno (desestimula fotos e prints da prova)
+function marcaDagua(t){
+  const e = String(t).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;" })[c]);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="460" height="230"><g transform="rotate(-20 230 115)" font-family="Inter,Arial,sans-serif" font-weight="700" font-size="17" fill="rgba(255,255,255,0.075)"><text x="20" y="90">${e}</text><text x="150" y="200">${e}</text></g></svg>`;
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
 async function provaAbrir(s, local){
   if(!s) return;
   let cad = local ? { questoes: local.questoes } : null;
@@ -2267,12 +2293,56 @@ async function provaAbrir(s, local){
   const ok_ = (a, v) => Array.isArray(a) && a.length===n ? a.map(x => +x||0) : Array(n).fill(v);
   const tempos = ok_(s.tempos, 0), trocas = ok_(s.trocas, 0);
   let saidas = +s.saidas || 0, tIni = Date.now();
-  const acumular = () => { const agora = Date.now(); if(!document.hidden) tempos[atual] += (agora - tIni)/1000; tIni = agora; };
+  // ---- Proteções contra cola: a prova some quando o aluno sai da tela; a 3ª saída envia a prova
+  const MAX_SAIDAS = (S.acad.provas.find(x => x.id === s.provaId) || {}).maxSaidas || 3;
+  let fora = false, saidaContada = false, dialogo = false, tFora = null;
+  const acumular = () => { const agora = Date.now(); if(!document.hidden && !fora) tempos[atual] += (agora - tIni)/1000; tIni = agora; };
   const metricas = () => ({ tempos: tempos.map(t => Math.round(t)), trocas:[...trocas], saidas });
-  const aoSair = () => { if(enviado) return; if(document.hidden){ acumular(); saidas++; salvar(); } else tIni = Date.now(); };
-  document.addEventListener("visibilitychange", aoSair);
   const ov = document.createElement("div"); ov.className = "exam";
-  document.body.appendChild(ov); document.body.style.overflow = "hidden";
+  const marca = document.createElement("div"); marca.className = "exam-marca";
+  marca.style.backgroundImage = `url("${marcaDagua(`${S.perfil.nome} · ID ${S.perfil.passaporte}`)}")`;
+  const capa = document.createElement("div"); capa.className = "exam-capa hidden";
+  document.body.append(ov, marca, capa); document.body.style.overflow = "hidden";
+  const sair = () => {
+    if(enviado || dialogo || fora) return;
+    acumular(); fora = true;
+    capa.innerHTML = `<div class="exam-capa-box"><div style="font-size:40px">🙈</div><h2>Prova oculta</h2><p>Volte para esta tela para continuar.</p></div>`;
+    capa.classList.remove("hidden");
+    // só conta como saída depois de 1 s fora (ignora piscadas de foco)
+    clearTimeout(tFora);
+    tFora = setTimeout(() => { if(!fora || saidaContada || enviado) return; saidaContada = true; saidas++; salvar(); if(saidas >= MAX_SAIDAS) enviar("saidas"); }, 1000);
+  };
+  const voltar = () => {
+    if(enviado || !fora || document.hidden || !document.hasFocus()) return;
+    fora = false; tIni = Date.now(); clearTimeout(tFora);
+    if(!saidaContada){ capa.classList.add("hidden"); return; }
+    saidaContada = false;
+    capa.innerHTML = `<div class="exam-capa-box alerta"><div style="font-size:40px">⚠️</div><h2>Você saiu da tela da prova</h2>
+      <p>Saída <b>${saidas} de ${MAX_SAIDAS}</b>. Isso fica registrado para a GIP.</p>
+      <p>${MAX_SAIDAS - saidas === 1 ? "<b>Na próxima saída a prova será enviada automaticamente.</b>" : `Na ${MAX_SAIDAS}ª saída a prova é enviada automaticamente.`}</p>
+      <button class="btn primary" id="exVolta">Voltar à prova</button></div>`;
+    $("#exVolta", capa).onclick = () => { capa.classList.add("hidden"); tIni = Date.now(); };
+  };
+  const aoVis = () => document.hidden ? sair() : voltar();
+  // Bloqueia copiar, selecionar, botão direito, imprimir e salvar enquanto a prova está aberta
+  const bloquear = e => { if(!enviado) e.preventDefault(); };
+  const teclas = e => {
+    if(enviado) return;
+    const k = (e.key || "").toLowerCase();
+    if((e.ctrlKey || e.metaKey) && ["c","x","a","p","s","u"].includes(k)) e.preventDefault();
+    if(k === "f12") e.preventDefault();
+    if(k === "printscreen"){ try{ navigator.clipboard?.writeText("Prova GIP: captura bloqueada"); }catch(x){} }
+  };
+  const EVB = ["copy","cut","contextmenu","selectstart","dragstart"];
+  EVB.forEach(t => document.addEventListener(t, bloquear, true));
+  document.addEventListener("keydown", teclas, true); document.addEventListener("keyup", teclas, true);
+  document.addEventListener("visibilitychange", aoVis); window.addEventListener("blur", sair); window.addEventListener("focus", voltar);
+  const desligarProtecoes = () => {
+    clearTimeout(tFora); EVB.forEach(t => document.removeEventListener(t, bloquear, true));
+    document.removeEventListener("keydown", teclas, true); document.removeEventListener("keyup", teclas, true);
+    document.removeEventListener("visibilitychange", aoVis); window.removeEventListener("blur", sair); window.removeEventListener("focus", voltar);
+    marca.remove(); capa.remove();
+  };
   const salvar = () => { if(local) return; clearTimeout(salvando); salvando = setTimeout(() => {
     acumular(); updateDoc(doc(db,"solicitacoes",s.id), { respostas:resp, ...metricas() }).catch(e => { if(!enviado) toast("Falha ao salvar a resposta: "+errMsg(e), true); });
   }, 400); };
@@ -2283,7 +2353,7 @@ async function provaAbrir(s, local){
         <img src="${LOGO}" alt=""><div class="exam-tit"><b>${esc(s.provaTitulo)}${local?` <span class="badge warn">🧪 MODO TESTE</span>`:""}</b><small>${esc(S.perfil.nome)} · ID ${esc(S.perfil.passaporte)}</small></div>
         <div class="exam-timer" id="exTimer">--:--</div>
       </div>
-      ${local ? "" : `<div class="exam-aviso">O tempo em cada questão e as saídas desta tela ficam registrados para a GIP.</div>`}
+      <div class="exam-aviso">Não saia desta tela: as saídas ficam registradas e a ${MAX_SAIDAS}ª saída envia a prova. Copiar e imprimir estão bloqueados.</div>
       <div class="exam-prog"><b style="width:${resp_*100/n}%"></b></div>
       <div class="exam-wrap">
         <div class="exam-nav">${Q.map((_,i)=>`<button data-q="${i}" class="${i===atual?"cur":""} ${resp[i]>=0?"done":""}">${i+1}</button>`).join("")}</div>
@@ -2307,23 +2377,26 @@ async function provaAbrir(s, local){
     if($("#exProx",ov)) $("#exProx",ov).onclick = () => ir(atual+1);
     if($("#exEnviar",ov)) $("#exEnviar",ov).onclick = () => {
       const falt = resp.filter(r=>r<0).length;
-      if(confirm(falt ? `Ainda faltam ${falt} questão(ões) sem resposta. Enviar mesmo assim?` : "Enviar a prova agora? Não será possível alterar as respostas.")) enviar();
+      dialogo = true;   // a janelinha de confirmação não conta como saída da tela
+      const okEnv = confirm(falt ? `Ainda faltam ${falt} questão(ões) sem resposta. Enviar mesmo assim?` : "Enviar a prova agora? Não será possível alterar as respostas.");
+      setTimeout(() => { dialogo = false; }, 300);
+      if(okEnv) enviar("aluno");
     };
     tick();
   };
   const tick = () => {
     const rest = Math.max(0, fim - Date.now()), el = $("#exTimer",ov);
     if(el){ el.textContent = `${pad2(Math.floor(rest/60000))}:${pad2(Math.floor(rest/1000)%60)}`; el.classList.toggle("low", rest < 5*60000); }
-    if(rest <= 0 && !enviado) enviar(true);
+    if(rest <= 0 && !enviado) enviar("tempo");
   };
   const relogio = setInterval(tick, 1000);
-  const enviar = async (auto=false) => {
-    if(enviado) return; acumular(); enviado = true; clearInterval(relogio); clearTimeout(salvando); document.removeEventListener("visibilitychange", aoSair);
+  const enviar = async (motivo="aluno") => {
+    if(enviado) return; acumular(); enviado = true; clearInterval(relogio); clearTimeout(salvando); desligarProtecoes();
     if(local){ ov.remove(); document.body.style.overflow = ""; provaResultado(corrigirLocal(s, local, resp)); return; }
-    ov.innerHTML = `<div class="exam-end"><div class="spin"></div><h3>${auto?"Tempo esgotado. ":""}Enviando e corrigindo a prova…</h3></div>`;
+    ov.innerHTML = `<div class="exam-end"><div class="spin"></div><h3>${motivo==="tempo" ? "Tempo esgotado. " : motivo==="saidas" ? `Prova enviada: ${MAX_SAIDAS} saídas da tela. ` : ""}Enviando e corrigindo a prova…</h3></div>`;
     (S.acad._corrigindo ||= new Set()).add(s.id);   // esta tela corrige; a correção automática não entra junto
     try{
-      if(Date.now() < fim + 45000) await updateDoc(doc(db,"solicitacoes",s.id), { status:"enviada", respostas:resp, ...metricas(), enviadoEm:serverTimestamp() });
+      if(Date.now() < fim + 45000) await updateDoc(doc(db,"solicitacoes",s.id), { status:"enviada", respostas:resp, ...metricas(), motivoEnvio:motivo, enviadoEm:serverTimestamp() });
     }catch(e){ console.warn("envio", e); }
     ov.remove(); document.body.style.overflow = "";
     const snap = await getDoc(doc(db,"solicitacoes",s.id));
@@ -2471,9 +2544,10 @@ async function provaResultado(s){
   const m = modal(`
     <div class="res-head ${s.aprovado?"ok":"bad"}">
       <div class="res-ring" style="--p:${pct}"><b>${pct}%</b></div>
-      <div><h3>${s.aprovado?"Aprovado!":"Não foi desta vez"}</h3>
+      <div><h3>${s.anulada ? "Prova anulada" : s.aprovado?"Aprovado!":"Não foi desta vez"}</h3>
       <p class="muted">${esc(s.provaTitulo)} · ${s.acertosQtd} de ${s.nQuestoes} acertos · mínimo ${s.notaMinima}%</p></div>
     </div>
+    ${s.anulada ? `<div class="msg err" style="margin-top:12px"><b>⛔ Esta prova foi anulada pela GIP.</b> ${esc(s.motivoAnulacao || "")}<br><span style="font-size:12px">Ela não vale como aprovação. Procure a GIP no Discord.</span></div>` : ""}
     ${temas.length ? `<h4 style="margin:16px 0 8px">Onde ter mais atenção</h4>
       <div class="res-temas">${temas.map(([t,q]) => { const tot = (s.temasTotal||{})[t] || q; return `
         <div class="res-tema"><div class="res-tema-h"><b>${esc(t)}</b><span>${q} erro${q>1?"s":""} de ${tot}</span></div>
@@ -2611,7 +2685,7 @@ function acadRenderSolicitacoes(body){
         <td><b>${esc(s.nome)}</b><div class="muted" style="font-size:11px">${esc(s.cargo||"")} · ID ${esc(s.passaporte)}</div></td>
         <td>${esc(s.provaTitulo)}${s.obs?`<div class="muted" style="font-size:11px">“${esc(s.obs)}”</div>`:""}</td>
         <td>${fmtHora(s.horario)}${s.aprovadoPor?`<div class="muted" style="font-size:11px">Aprovada por ${esc(s.aprovadoPor)}</div>`:""}</td>
-        <td>${feita(s) ? `<span class="badge warn">Feita · aguardando correção</span><div class="muted" style="font-size:11px">${s.enviadoEm?`Enviada ${fmtHora(s.enviadoEm)} · `:""}corrige quando o oficial abrir o sistema</div>` : badgeSol(s)}${s.status==="corrigida"?`<div class="muted" style="font-size:11px">${s.acertosQtd}/${s.nQuestoes} acertos${s.corrigidoEm?` · ${fmtHora(s.corrigidoEm)}`:""}</div>`:""}</td>
+        <td>${feita(s) ? `<span class="badge warn">Feita · aguardando correção</span><div class="muted" style="font-size:11px">${s.enviadoEm?`Enviada ${fmtHora(s.enviadoEm)} · `:""}corrige quando o oficial abrir o sistema</div>` : badgeSol(s)}${sinaisSuspeita(s).length && !s.anulada ? ` <span class="badge warn" title="${esc(sinaisSuspeita(s).join(" · "))}">⚠️ Revisar</span>` : ""}${s.status==="corrigida"?`<div class="muted" style="font-size:11px">${s.acertosQtd}/${s.nQuestoes} acertos${s.corrigidoEm?` · ${fmtHora(s.corrigidoEm)}`:""}</div>`:""}</td>
         <td class="actions">${s.status==="pendente" ? `<button class="btn sm ok" data-apr="${esc(s.id)}">Aprovar</button><button class="btn sm bad" data-rec="${esc(s.id)}">Recusar</button>` : ""}
           ${s.status==="corrigida" ? `<button class="btn sm" data-det="${esc(s.id)}">Detalhes</button>` : ""}
           ${s.status==="corrigida" && !s.aprovado ? `<button class="btn sm" data-lib="${esc(s.id)}" title="Remove a espera para uma nova tentativa">Liberar nova tentativa</button>` : ""}</td></tr>`).join("")}
@@ -2709,6 +2783,42 @@ function solRecusar(s){
     }catch(e){ toast(errMsg(e), true); $("#conf",m).disabled = false; }
   };
 }
+// ---- Anular prova (Comando e Sub Comando): tira aprovação, certificado, selo do curso e ranking; opcionalmente blacklist
+function provaAnular(s, fechar){
+  const m = modal(`<h3>⛔ Anular prova de ${esc(s.nome)}</h3>
+    <p class="muted" style="margin:6px 0 12px">${esc(s.provaTitulo)} · ${s.acertosQtd}/${s.nQuestoes} · ID ${esc(s.passaporte)}</p>
+    <div class="msg warn" style="font-size:12px">A prova passa a contar como <b>não aprovada</b>. O certificado deixa de valer, o selo de curso concluído e a posição no ranking são removidos.</div>
+    <div class="field" style="margin-top:12px"><label>Motivo (fica no histórico e aparece para o aluno)</label><textarea class="input" id="aMot" rows="3" maxlength="300" placeholder="Ex.: cola comprovada, prints da prova circulando…"></textarea></div>
+    <label class="check"><input type="checkbox" id="aBl"> <span>Adicionar o ID ${esc(s.passaporte)} à blacklist do recrutamento</span></label>
+    <div class="field hidden" id="aBlBox" style="margin-top:8px"><label>Duração do bloqueio</label><select class="input" id="aDur">
+      <option value="7">7 dias</option><option value="15">15 dias</option><option value="30" selected>30 dias</option><option value="90">90 dias</option><option value="0">Permanente</option></select></div>
+    <div id="aMsg"></div>
+    <div class="foot"><button class="btn" id="cancel">Cancelar</button><button class="btn bad" id="conf">Anular prova</button></div>`);
+  $("#cancel",m).onclick = () => m.remove();
+  $("#aBl",m).onchange = e => $("#aBlBox",m).classList.toggle("hidden", !e.target.checked);
+  $("#conf",m).onclick = async () => {
+    const mot = $("#aMot",m).value.trim(), err = t => $("#aMsg",m).innerHTML = `<div class="msg err" style="font-size:12px;margin-top:8px">${esc(t)}</div>`;
+    if(mot.length < 3) return err("Escreva o motivo.");
+    const bt = $("#conf",m); bt.disabled = true; bt.textContent = "Anulando…";
+    try{
+      const b = writeBatch(db);
+      b.update(doc(db,"solicitacoes",s.id), { anulada:true, aprovado:false, motivoAnulacao:mot, anuladaPor:S.perfil.nome, anuladaPorUid:S.user.uid, anuladaEm:serverTimestamp() });
+      b.delete(doc(db,"certificados",codigoCert(s)));
+      b.delete(doc(db,"ranking",s.id));
+      const conc = (S.acad.conclusoes || []).find(c => c.solicitacaoId === s.id);
+      if(conc) b.delete(doc(db,"conclusoes",conc.id));   // só o selo que veio desta prova
+      await b.commit();
+      await log("Prova anulada", { id:s.uid, nome:s.nome }, `${s.provaTitulo} · ${mot}`);
+      if($("#aBl",m).checked && s.passaporte){
+        const ativo = (S.rec?.blacklist || []).find(x => x.id === String(s.passaporte) && blAtiva(x));
+        if(ativo) toast(`O ID ${s.passaporte} já está na blacklist.`);
+        else{ try{ await blGravar(String(s.passaporte), { nome:s.nome, motivo:`Prova anulada: ${mot}`, ate:blCalcularAte($("#aDur",m).value, "") }, !((S.rec?.blacklist || []).find(x => x.id === String(s.passaporte)))); }
+          catch(e){ toast("Prova anulada, mas não consegui incluir na blacklist: " + errMsg(e), true); } }
+      }
+      toast("Prova anulada."); m.remove(); fechar?.();
+    }catch(e){ bt.disabled = false; bt.textContent = "Anular prova"; err(errMsg(e)); }
+  };
+}
 async function solDetalhes(s){
   if(!s) return;
   const m = modal(`<div style="padding:30px;text-align:center"><div class="spin"></div><p class="muted">Carregando a prova…</p></div>`);
@@ -2750,6 +2860,9 @@ async function solDetalhes(s){
         <div><span>Em branco</span><b>${brancos}</b></div>
       </div>
     </div>
+    ${s.anulada ? `<div class="msg err" style="margin-bottom:10px"><b>⛔ Prova anulada</b> por ${esc(s.anuladaPor || "—")} em ${fmtHora(s.anuladaEm)}: ${esc(s.motivoAnulacao || "")}</div>` : ""}
+    ${sinaisSuspeita(s).length ? `<div class="msg warn" style="margin-bottom:10px"><b>⚠️ Revisar:</b> ${sinaisSuspeita(s).map(esc).join(" · ")}</div>` : ""}
+    ${s.motivoEnvio ? `<div class="muted" style="font-size:12px;margin-bottom:6px">Envio: ${({aluno:"pelo aluno", tempo:"tempo esgotado", saidas:"automático por saídas da tela"})[s.motivoEnvio] || s.motivoEnvio}</div>` : ""}
     ${temTempo ? `<div class="det-obs">
       ${lentas.length ? `<span>⏱ Mais demoradas: ${lentas.map(r => `Q${r.n} (${fmtSeg(r.tempo)}${r.ok?"":" ✗"})`).join(", ")}</span>` : ""}
       ${rapidas ? `<span>⚡ ${rapidas} questão(ões) respondida(s) em menos de 4 s</span>` : ""}
@@ -2761,10 +2874,11 @@ async function solDetalhes(s){
       <label class="check" style="margin:0"><input type="checkbox" id="dErr"> <span>Mostrar só as erradas</span></label>
     </div>
     <div id="dTab" style="overflow:auto">${tabela()}</div>
-    <div class="foot"><button class="btn" id="cancel">Fechar</button><button class="btn" id="dCsv">⬇ Exportar CSV</button>${s.aprovado?`<button class="btn ok" id="conf">🏅 Ver certificado</button>`:""}</div>`;
+    <div class="foot"><button class="btn" id="cancel">Fechar</button><button class="btn" id="dCsv">⬇ Exportar CSV</button>${s.aprovado && !s.anulada && rankOf(S.perfil.cargo) >= 6 ? `<button class="btn bad" id="dAnular">⛔ Anular prova</button>` : ""}${s.aprovado?`<button class="btn ok" id="conf">🏅 Ver certificado</button>`:""}</div>`;
   $("#cancel",m).onclick = () => m.remove();
   $("#dErr",m).onchange = e => { soErradas = e.target.checked; $("#dTab",m).innerHTML = tabela(); };
   if($("#conf",m)) $("#conf",m).onclick = () => certificado(s);
+  if($("#dAnular",m)) $("#dAnular",m).onclick = () => provaAnular(s, () => m.remove());
   $("#dCsv",m).onclick = () => {
     const linhas = [["Questão","Assunto","Pegadinha","Acertou","Marcou","Correta","Tempo (s)","Trocas","Enunciado"]].concat(
       rev.map(r => [r.n, r.tema, r.pega?"sim":"não", r.ok?"sim":"não", r.marcada, r.correta, r.tempo??"", r.trocas??"", r.q]));

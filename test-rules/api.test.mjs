@@ -46,7 +46,16 @@ const erro = { msg:"permission-denied: x", tipo:"firebase", detalhe:"", pagina:"
 const solRk = { uid:"mil", nome:"Joao", provaId:"cfo", status:"corrigida", aprovado:true, acertosQtd:23, nQuestoes:25, duracaoMin:10 };
 const rk = { uid:"mil", nome:"Joao", cargo:"Soldado", provaId:"cfo", provaTitulo:"Prova do Curso CFO", acertos:23, total:25, segundos:600 };
 const solM = d => mock("get", "solicitacoes/r1", { data:{ ...solRk, ...d } });
+const solCorr = { uid:"mil", nome:"Joao", provaId:"cfo", status:"corrigida", aprovado:true, acertosQtd:24, nQuestoes:25 };
+const anula = { ...solCorr, anulada:true, aprovado:false, motivoAnulacao:"cola comprovada", anuladaPor:"Sub", anuladaPorUid:"sub" };
 const casos = [
+  caso("anular: Sub Comando anula prova com motivo", "ALLOW", "sub", "update", "solicitacoes/a1", { novo:anula, atual:solCorr }),
+  caso("anular: NÃO anula sem motivo", "DENY", "sub", "update", "solicitacoes/a1", { novo:{ ...anula, motivoAnulacao:"" }, atual:solCorr }),
+  caso("anular: instrutor NÃO anula", "DENY", "inst", "update", "solicitacoes/a1", { novo:{ ...anula, anuladaPorUid:"inst" }, atual:solCorr }),
+  caso("anular: aluno NÃO mexe na anulação", "DENY", "mil", "update", "solicitacoes/a1", { novo:{ ...anula, anuladaPorUid:"mil" }, atual:solCorr }),
+  caso("anular: NÃO aproveita para mudar a nota", "DENY", "sub", "update", "solicitacoes/a1", { novo:{ ...anula, acertosQtd:5 }, atual:solCorr }),
+  caso("prova: envio guarda o motivo (saídas)", "ALLOW", "mil", "update", "solicitacoes/e1", { novo:salva({ status:"enviada", motivoEnvio:"saidas", saidas:3 }), atual:emAnd }),
+  caso("prova: NÃO aceita motivo de envio inventado", "DENY", "mil", "update", "solicitacoes/e1", { novo:salva({ status:"enviada", motivoEnvio:"hack" }), atual:emAnd }),
   caso("ranking: aluno publica a própria prova", "ALLOW", "mil", "create", "ranking/r1", { novo:rk, mocks:[solM({})] }),
   caso("ranking: NÃO aceita tempo inventado", "DENY", "mil", "create", "ranking/r1", { novo:{ ...rk, segundos:95 }, mocks:[solM({})] }),
   caso("ranking: NÃO aceita acertos inflados", "DENY", "mil", "create", "ranking/r1", { novo:{ ...rk, acertos:25 }, mocks:[solM({})] }),
