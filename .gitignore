@@ -4,3 +4,7 @@ test-rules/firestore.rules
 espelho/chave.json
 espelho/dados/
 espelho/node_modules/
+
+# backups nunca vão para o repositório (dados pessoais)
+backup*.json
+backups/

@@ -925,6 +925,13 @@ function renderSaude(c){
           <p class="muted" style="font-size:11px;margin-top:8px">A escala vai até ${(maxL*100).toFixed(0)}% da cota. Passe o mouse numa coluna para ver os números.</p>`
           : `<div class="muted" style="font-size:13px">Os números começam a aparecer a partir de hoje.</div>`}</div>
     </div>
+    <div class="card" style="margin-top:16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+      <div style="flex:1;min-width:260px"><h3 style="margin:0 0 4px">💾 Backup completo do banco de dados</h3>
+        <p class="muted" style="font-size:12.5px;margin:0">Baixa para o seu computador um arquivo com <b>tudo</b>: cadastros, recrutamentos, blacklist, provas, banco de questões, gabaritos, certificados, cursos, aulas, histórico e configurações.
+        Guarde em local seguro e não compartilhe: o arquivo tem dados pessoais, gabaritos e os links do Discord.</p>
+        ${S.saude.ultBackup ? `<p style="font-size:12px;margin:6px 0 0;color:#7fd99a">Último backup nesta sessão: ${esc(S.saude.ultBackup)}</p>` : ""}</div>
+      <div style="text-align:right"><button class="btn primary" id="sdBackup">⬇ Fazer backup agora</button><div class="muted" id="sdBkMsg" style="font-size:12px;margin-top:6px"></div></div>
+    </div>
     <div class="card" style="margin-top:16px">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><h3 style="margin:0;flex:1">Erros recentes <span class="muted" style="font-size:13px">(${S.saude.erros.length})</span></h3>
         ${S.saude.erros.length ? `<button class="btn sm" id="sdLimpar">Limpar lista</button>` : ""}</div>
@@ -938,12 +945,76 @@ function renderSaude(c){
     </div>`;
   c.querySelectorAll("[data-go]").forEach(el => el.onclick = () => ir(el.dataset.go));
   c.querySelectorAll("[data-err]").forEach(el => el.onclick = () => { S.saude.errAberto = S.saude.errAberto === el.dataset.err ? "" : el.dataset.err; render(); });
+  $("#sdBackup").onclick = async () => {
+    const bt = $("#sdBackup"), msg = $("#sdBkMsg"); bt.disabled = true; bt.textContent = "Fazendo backup…";
+    try{
+      const r = await backupCompleto(t => { msg.textContent = t; });
+      S.saude.ultBackup = `${fmtHora(new Date())} · ${fmtNum(r.total)} documentos · ${fmtBytes(r.bytes)}`;
+      await log("Backup completo baixado", null, `${r.total} documentos · ${fmtBytes(r.bytes)}`);
+      toast(`Backup baixado: ${fmtNum(r.total)} documentos.`); render();
+    }catch(e){ msg.textContent = ""; toast(errMsg(e), true); bt.disabled = false; bt.textContent = "⬇ Fazer backup agora"; }
+  };
   if($("#sdLimpar")) $("#sdLimpar").onclick = async () => {
     if(!confirm(`Apagar os ${S.saude.erros.length} erro(s) da lista?`)) return;
     try{ for(let i = 0; i < S.saude.erros.length; i += 400){ const b = writeBatch(db); S.saude.erros.slice(i, i+400).forEach(e => b.delete(doc(db,"erros",e.id))); await b.commit(); }
       await log("Saúde: lista de erros limpa", null, `${S.saude.erros.length} erro(s)`); toast("Lista de erros limpa."); }
     catch(e){ toast(errMsg(e), true); }
   };
+}
+
+// ---- Backup completo: lê todas as coleções que o Comando enxerga e baixa um JSON.
+// Formato: { formato, geradoEm, geradoPor, contagem:{coleção:n}, docs:{ "caminho/do/doc": dados } }.
+// Datas viram {"__tipo":"timestamp","valor":ISO} e binários {"__tipo":"bytes","valor":base64}, para poder restaurar sem perda.
+function bkValor(v){
+  if(v === null || v === undefined) return v ?? null;
+  if(typeof v === "object" && typeof v.toDate === "function" && "seconds" in v) return { __tipo:"timestamp", valor:v.toDate().toISOString() };
+  if(typeof v === "object" && typeof v.toBase64 === "function") return { __tipo:"bytes", valor:v.toBase64() };
+  if(Array.isArray(v)) return v.map(bkValor);
+  if(typeof v === "object"){
+    if(v.path && v.firestore) return { __tipo:"ref", valor:v.path };
+    if(typeof v.latitude === "number" && typeof v.longitude === "number" && Object.keys(v).length <= 2) return { __tipo:"geo", valor:[v.latitude, v.longitude] };
+    return Object.fromEntries(Object.entries(v).map(([k,x]) => [k, bkValor(x)]));
+  }
+  return v;
+}
+async function backupCompleto(prog){
+  const docs = {}, contagem = {}, falhas = [];
+  const guardar = (caminho, dados) => { docs[caminho] = bkValor(dados); const col = caminho.split("/").slice(-2, -1)[0]; contagem[col] = (contagem[col]||0) + 1; };
+  const lerColecao = async (...partes) => {
+    try{ const snap = await getDocs(collection(db, ...partes)); snap.docs.forEach(d => guardar(`${partes.join("/")}/${d.id}`, d.data())); return snap.docs; }
+    catch(e){ falhas.push(`${partes.join("/")}: ${e.code || e.message}`); return []; }
+  };
+  const lerDoc = async (...partes) => {
+    try{ const d = await getDoc(doc(db, ...partes)); if(d.exists()) guardar(partes.join("/"), d.data()); }
+    catch(e){ falhas.push(`${partes.join("/")}: ${e.code || e.message}`); }
+  };
+  const emLotes = async (lista, fn, n = 8) => { for(let i = 0; i < lista.length; i += n) await Promise.all(lista.slice(i, i+n).map(fn)); };
+  prog("Configurações…");
+  for(const [c, id] of [["meta","setup"],["meta","contadores"],["config","recrutamento"],["config","academia"],["config","discordRec"],["config","discord"],["config","aula"]]) await lerDoc(c, id);
+  for(const c of ["users","ids","blacklist","recrutamentos","conclusoes","progresso","tentativas","ranking","logs","metricas","erros"]){
+    prog(`Lendo ${c}…`); await lerColecao(c);
+  }
+  prog("Cursos e conteúdos…");
+  const cursos = await lerColecao("cursos"); await emLotes(cursos, d => lerColecao("cursos", d.id, "partes"));
+  prog("Provas e banco de questões…");
+  const provas = await lerColecao("provas"); await emLotes(provas, d => lerColecao("provas", d.id, "banco"));
+  prog("Solicitações de prova…");
+  const sols = await lerColecao("solicitacoes");
+  let feitas = 0;
+  await emLotes(sols, async d => { await lerColecao("solicitacoes", d.id, "privado"); feitas++; if(feitas % 20 === 0) prog(`Gabaritos e cadernos: ${feitas} de ${sols.length}…`); });
+  prog("Certificados…");
+  // A lista de certificados é fechada; cada um é lido pelo código, a partir das provas aprovadas
+  await emLotes(sols.filter(d => d.data().aprovado === true), d => lerDoc("certificados", codigoCert({ id:d.id, ...d.data() })));
+  prog("Aulas ao vivo…");
+  const aulas = await lerColecao("aulas"); await emLotes(aulas, async d => { await lerColecao("aulas", d.id, "presenca"); await lerColecao("aulas", d.id, "chat"); });
+  const total = Object.keys(docs).length;
+  const conteudo = JSON.stringify({ formato:"gip-backup-1", projeto:"sistema-gip", versaoSite:VERSAO, geradoEm:new Date().toISOString(),
+    geradoPor:`${S.perfil.nome} (${S.perfil.cargo})`, total, contagem, falhas, docs });
+  const nome = `backup-sistema-gip-${new Date().toLocaleString("sv-SE",{timeZone:"America/Sao_Paulo"}).slice(0,16).replace(/[: ]/g,"-")}.json`;
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([conteudo], { type:"application/json" })); a.download = nome; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  prog(falhas.length ? `Baixado, mas ${falhas.length} parte(s) não puderam ser lidas: ${falhas.slice(0,3).join(" · ")}` : `Baixado: ${nome}`);
+  return { total, bytes:conteudo.length, falhas };
 }
 
 /* ---------- Início ---------- */
