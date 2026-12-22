@@ -30,8 +30,19 @@ const conv = v => {
     default: return null;
   }
 };
-const post = async (url, body) => { const r = await fetch(url, { method:"POST", headers:H, body:JSON.stringify(body) }); const j = await r.json(); if(!r.ok) throw new Error(JSON.stringify(j).slice(0,300)); return j; };
-const get = async url => { const r = await fetch(url, { headers:H }); const j = await r.json(); if(!r.ok) throw new Error(JSON.stringify(j).slice(0,300)); return j; };
+// Pedido com limite de tempo e até 5 tentativas (a rede do Cloud Shell às vezes trava uma conexão)
+async function pedir(url, opts){
+  for(let t = 1; ; t++){
+    try{
+      const r = await fetch(url, { ...opts, headers:H, signal:AbortSignal.timeout(60000) });
+      const j = await r.json(); if(r.ok) return j;
+      if(r.status < 500 && r.status !== 429) throw Object.assign(new Error(JSON.stringify(j).slice(0,300)), { fatal:true });
+      throw new Error(`HTTP ${r.status}`);
+    }catch(e){ if(e.fatal || t >= 5) throw e; await new Promise(ok => setTimeout(ok, 1500 * t)); }
+  }
+}
+const post = (url, body) => pedir(url, { method:"POST", body:JSON.stringify(body) });
+const get = url => pedir(url, {});
 
 async function colecoesDe(pai){
   const ids = []; let pageToken;
