@@ -51,11 +51,11 @@ async function colecoesDe(pai){
 }
 const docs = {}, contagem = {};
 let lidos = 0;
-const emLotes = async (lista, fn, n = 16) => { for(let i = 0; i < lista.length; i += n) await Promise.all(lista.slice(i, i+n).map(fn)); };
+const emLotes = async (lista, fn, n = 6) => { for(let i = 0; i < lista.length; i += n) await Promise.all(lista.slice(i, i+n).map(fn)); };
 async function copiarColecao(pai, col, nivel = 0){
   let pageToken; const nomes = [];
   do{
-    const j = await get(`${API}${pai}/${col}?pageSize=300&showMissing=true${pageToken ? `&pageToken=${pageToken}` : ""}`);
+    const j = await get(`${API}${pai}/${col}?pageSize=${col === "partes" ? 2 : 100}&showMissing=true${pageToken ? `&pageToken=${pageToken}` : ""}`);
     for(const d of j.documents || []){
       const caminho = d.name.split("/documents/")[1];
       if(d.fields || d.createTime){ docs[caminho] = Object.fromEntries(Object.entries(d.fields||{}).map(([a,b]) => [a, conv(b)])); contagem[col] = (contagem[col]||0) + 1; }
@@ -64,6 +64,7 @@ async function copiarColecao(pai, col, nivel = 0){
     pageToken = j.nextPageToken;
   } while(pageToken);
   if(nivel === 0) console.log(`${col}: ${nomes.length} documento(s)…`);
+  else if(col === "partes" || col === "banco") process.stdout.write(`  ${pai.split("/documents/")[1]}/${col}: ${nomes.length}\n`);
   // subcoleções de cada documento, 16 de cada vez
   await emLotes(nomes, async nome => { for(const sub of await colecoesDe(nome)) await copiarColecao(nome, sub, nivel + 1); });
 }
