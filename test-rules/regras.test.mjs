@@ -65,5 +65,23 @@ await t("instrutor NÃO altera o webhook", assertFails(setDoc(doc(as("inst"),"co
 await t("Sub Comando altera o webhook", assertSucceeds(setDoc(doc(as("sub"),"config/discord"), { webhook:"https://discord.com/api/webhooks/2/y" })));
 await t("dono ainda cancela a solicitação", assertSucceeds(updateDoc(doc(as("mil"),"solicitacoes/pend1"), { status:"cancelada", canceladoEm:serverTimestamp() })));
 
+console.log("Identidade na solicitação e no histórico");
+const pedido = over => setDoc(doc(collection(as("mil"),"solicitacoes")), { uid:"mil", nome:"Joao", passaporte:"10", cargo:"Soldado", provaId:"livre", provaTitulo:"x",
+  horario:T(agora+7200000), obs:"", status:"pendente", criadoEm:serverTimestamp(), ...over });
+await t("NÃO pede prova com nome de outra pessoa", assertFails(pedido({ nome:"Ana" })));
+await t("NÃO pede prova com ID de outra pessoa", assertFails(pedido({ passaporte:"11" })));
+await t("pede prova com o próprio nome e ID", assertSucceeds(pedido({})));
+const registro = (uid, over) => setDoc(doc(collection(as(uid),"logs")), { acao:"Teste", detalhe:"", porUid:uid, porNome:"Joao", alvoUid:null, alvoNome:null, em:serverTimestamp(), ...over });
+await t("grava o histórico com o próprio nome", assertSucceeds(registro("mil", {})));
+await t("NÃO grava histórico em nome de outra pessoa", assertFails(registro("mil", { porNome:"Sub" })));
+await t("NÃO grava campo estranho no histórico", assertFails(registro("mil", { cargo:"Comando" })));
+
+console.log("IDs");
+await env.withSecurityRulesDisabled(async c => { await setDoc(doc(c.firestore(),"ids/10"), { versao:0, uid:"mil" }); });
+await t("sem login consulta um ID (login)", assertSucceeds(getDoc(doc(anon,"ids/10"))));
+await t("sem login NÃO lista os IDs", assertFails(getDocs(collection(anon,"ids"))));
+await t("militar NÃO lista os IDs", assertFails(getDocs(collection(as("mil"),"ids"))));
+await t("Sub Comando lista os IDs (backup)", assertSucceeds(getDocs(collection(as("sub"),"ids"))));
+
 console.log(`\nRESULTADO: ${ok} ok, ${fal} falha(s)`);
 await env.cleanup(); process.exit(fal ? 1 : 0);
