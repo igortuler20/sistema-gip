@@ -93,7 +93,9 @@ service cloud.firestore {
 
     // ---------- IDs (passaporte → versão da conta) ----------
     match /ids/{pid} {
-      allow read: if true;
+      // Consultar um ID é público (o login precisa); listar todos os IDs só Comando e Sub Comando (backup do site)
+      allow get: if true;
+      allow list: if ativo() && meuRank() >= 6;
       // Primeiro cadastro do ID
       allow create: if logado()
         && request.resource.data.keys().hasOnly(['versao','uid'])
@@ -273,6 +275,7 @@ service cloud.firestore {
           && prof()
           && get(/databases/$(database)/documents/users/$(request.resource.data.uid)).data.status == 'ativo'
           && get(/databases/$(database)/documents/users/$(request.resource.data.uid)).data.passaporte == request.resource.data.passaporte
+          && get(/databases/$(database)/documents/users/$(request.resource.data.uid)).data.nome == request.resource.data.nome
           && get(/databases/$(database)/documents/provas/$(request.resource.data.provaId)).data.ativa == true)
         ||
         (request.resource.data.uid == request.auth.uid
@@ -280,6 +283,8 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['uid','nome','passaporte','cargo','provaId','provaTitulo','horario','obs','status','criadoEm'])
         && request.resource.data.horario is timestamp && request.resource.data.horario > request.time
         && request.resource.data.provaId is string
+        // nome e ID têm de ser os da própria conta (são eles que saem no certificado)
+        && request.resource.data.nome == eu().nome && request.resource.data.passaporte == eu().passaporte
         // trilha: conteúdos obrigatórios concluídos antes de pedir a prova
         && trilhaOk(request.resource.data.provaId)
         // respeita a espera depois de uma reprovação
@@ -445,7 +450,13 @@ service cloud.firestore {
     // ---------- Histórico de ações (somente leitura para Comando e Sub Comando) ----------
     match /logs/{id} {
       allow read: if ativo() && meuRank() >= 6;
-      allow create: if ativo() && request.resource.data.porUid == request.auth.uid;
+      // Só os campos do registro, com o nome real de quem fez (ninguém registra ação em nome de outro)
+      allow create: if ativo() && request.resource.data.porUid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['acao','detalhe','porUid','porNome','alvoUid','alvoNome','em'])
+        && request.resource.data.porNome == eu().nome
+        && request.resource.data.acao is string && request.resource.data.acao.size() <= 200
+        && request.resource.data.get('detalhe', '') is string && request.resource.data.get('detalhe', '').size() <= 3000
+        && request.resource.data.em == request.time;
       allow update, delete: if false;
     }
 
@@ -530,9 +541,9 @@ service cloud.firestore {
       }
       // Ponte de conexão: só o aluno e o instrutor daquela aula
       match /conexoes/{uid} {
-        allow read, write: if logado() && (uid == request.auth.uid || souInstrutor(aid));
+        allow read, write: if ativo() && (uid == request.auth.uid || souInstrutor(aid));
         match /ice/{x} {
-          allow read, create, delete: if logado() && (uid == request.auth.uid || souInstrutor(aid));
+          allow read, create, delete: if ativo() && (uid == request.auth.uid || souInstrutor(aid));
         }
       }
       match /chat/{mid} {
