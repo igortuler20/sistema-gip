@@ -544,6 +544,60 @@ service cloud.firestore {
       }
     }
 
+    // ---------- Divisões táticas (COT, CORE) ----------
+    function divValida(d) { return d in ['cot', 'core']; }
+    function divPath(d) { return /databases/$(database)/documents/divisoes/$(d); }
+    // A COT nasce aberta mesmo antes do Comando salvar a configuração; as demais só depois de abertas
+    function divAberta(d) {
+      return (!exists(divPath(d)) && d == 'cot') || (exists(divPath(d)) && get(divPath(d)).data.get('aberta', false) == true);
+    }
+    // Configuração pública de cada divisão: aberta, nome e descrição. Sub Comando e Comando editam.
+    match /divisoes/{div} {
+      allow read: if logado();
+      allow write: if equipe() && meuRank() >= 6 && divValida(div)
+        && request.resource.data.keys().hasOnly(['aberta','nome','descricao','atualizadoPor','atualizadoEm'])
+        && request.resource.data.aberta is bool
+        && request.resource.data.get('descricao', '') is string && request.resource.data.get('descricao', '').size() <= 600
+        && request.resource.data.get('nome', '') is string && request.resource.data.get('nome', '').size() <= 80;
+    }
+    // Webhook do Discord de cada divisão: lido um a um por quem tem conta ativa (para enviar a inscrição), nunca listado
+    match /divisoesHook/{div} {
+      allow get: if ativo() && divValida(div);
+      allow list: if false;
+      allow write: if equipe() && meuRank() >= 6 && divValida(div)
+        && request.resource.data.keys().hasOnly(['url','atualizadoPor','atualizadoEm'])
+        && request.resource.data.url is string
+        && (request.resource.data.url == '' || request.resource.data.url.matches('https://(discord|discordapp)[.]com/api/webhooks/[0-9]+/[A-Za-z0-9_-]+'));
+    }
+    // Inscrições: uma por oficial em cada divisão (id = divisão_uid). Supervisor para cima analisa.
+    match /inscricoesDivisao/{iid} {
+      allow read: if logado() && (resource.data.uid == request.auth.uid || (equipe() && meuRank() >= 5));
+      allow create: if ativo()
+        && request.resource.data.uid == request.auth.uid
+        && iid == request.resource.data.div + '_' + request.auth.uid
+        && divValida(request.resource.data.div) && divAberta(request.resource.data.div)
+        && request.resource.data.keys().hasOnly(['uid','div','nome','passaporte','cargo','idade','video','obs','status','discordOk','criadoEm'])
+        && request.resource.data.status == 'pendente' && request.resource.data.discordOk == false
+        && request.resource.data.passaporte == eu().passaporte
+        && request.resource.data.nome is string && request.resource.data.nome.size() >= 2 && request.resource.data.nome.size() <= 60
+        && request.resource.data.idade is int && request.resource.data.idade >= 10 && request.resource.data.idade <= 99
+        && request.resource.data.video is string && request.resource.data.video.size() <= 300 && request.resource.data.video.matches('https?://.+')
+        && request.resource.data.obs is string && request.resource.data.obs.size() >= 10 && request.resource.data.obs.size() <= 1000;
+      allow update: if
+        // Dono (ou a equipe que reenvia): só marca que chegou ao Discord
+        ((resource.data.uid == request.auth.uid || (equipe() && meuRank() >= 5))
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['discordOk']) && request.resource.data.discordOk is bool)
+        ||
+        // Supervisor para cima: aprova, recusa ou reabre
+        (equipe() && meuRank() >= 5
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','retorno','avaliadoPor','avaliadoPorUid','avaliadoEm'])
+          && request.resource.data.status in ['pendente','aprovado','recusado']
+          && request.resource.data.avaliadoPorUid == request.auth.uid
+          && request.resource.data.get('retorno', '') is string && request.resource.data.get('retorno', '').size() <= 300);
+      allow delete: if (logado() && resource.data.uid == request.auth.uid && resource.data.status in ['pendente','recusado'])
+        || (equipe() && meuRank() >= 5);
+    }
+
     // Qualquer outra coleção fica bloqueada até os próximos módulos
     match /{document=**} {
       allow read, write: if false;

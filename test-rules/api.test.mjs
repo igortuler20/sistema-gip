@@ -56,7 +56,32 @@ const agd = { uid:"mil", nome:"Joao", passaporte:"10", provaId:"cfo", status:"ap
 const reag = { ...agd, janelaMin:30, motivoReagendamento:"sem instrutor", reagendadoPor:"Instrutor", reagendadoPorUid:"inst", reagendamentos:1 };
 const man = { uid:"mil", nome:"Joao", passaporte:"10", cargo:"Soldado", provaId:"cfo", provaTitulo:"Prova CFO", obs:"", status:"pendente", agendadoPor:"Instrutor", agendadoPorUid:"inst" };
 const pvAtiva = mock("get", "provas/cfo", { data:{ ativa:true } });
+const ins = { uid:"mil", div:"cot", nome:"Joao", passaporte:"10", cargo:"Soldado", idade:21, video:"https://youtu.be/abc", obs:"Quero agregar nas ações", status:"pendente", discordOk:false };
+const cotSemCfg = mock("exists", "divisoes/cot", false), coreFechada = [mock("exists", "divisoes/core", true), mock("get", "divisoes/core", { data:{ aberta:false } })];
+const cotFechada = [mock("exists", "divisoes/cot", true), mock("get", "divisoes/cot", { data:{ aberta:false } })];
 const casos = [
+  caso("divisão: militar se inscreve na COT", "ALLOW", "mil", "create", "inscricoesDivisao/cot_mil", { novo:ins, mocks:[cotSemCfg] }),
+  caso("divisão: id do documento tem que ser o dele", "DENY", "mil", "create", "inscricoesDivisao/cot_mil2", { novo:ins, mocks:[cotSemCfg] }),
+  caso("divisão: não se inscreve com ID de outro", "DENY", "mil", "create", "inscricoesDivisao/cot_mil", { novo:{ ...ins, passaporte:"11" }, mocks:[cotSemCfg] }),
+  caso("divisão: não se inscreve já aprovado", "DENY", "mil", "create", "inscricoesDivisao/cot_mil", { novo:{ ...ins, status:"aprovado" }, mocks:[cotSemCfg] }),
+  caso("divisão: CORE fechada recusa", "DENY", "mil", "create", "inscricoesDivisao/core_mil", { novo:{ ...ins, div:"core" }, mocks:coreFechada }),
+  caso("divisão: COT fechada pelo Comando recusa", "DENY", "mil", "create", "inscricoesDivisao/cot_mil", { novo:ins, mocks:cotFechada }),
+  caso("divisão: idade inválida", "DENY", "mil", "create", "inscricoesDivisao/cot_mil", { novo:{ ...ins, idade:5 }, mocks:[cotSemCfg] }),
+  caso("divisão: vídeo sem link", "DENY", "mil", "create", "inscricoesDivisao/cot_mil", { novo:{ ...ins, video:"meu video" }, mocks:[cotSemCfg] }),
+  caso("divisão: outro militar não lê", "DENY", "mil2", "get", "inscricoesDivisao/cot_mil", { atual:ins }),
+  caso("divisão: Sub lê", "ALLOW", "sub", "get", "inscricoesDivisao/cot_mil", { atual:ins }),
+  caso("divisão: instrutor não lê", "DENY", "inst", "get", "inscricoesDivisao/cot_mil", { atual:ins }),
+  caso("divisão: dono marca discordOk", "ALLOW", "mil", "update", "inscricoesDivisao/cot_mil", { novo:{ ...ins, discordOk:true }, atual:ins }),
+  caso("divisão: dono NÃO se aprova", "DENY", "mil", "update", "inscricoesDivisao/cot_mil", { novo:{ ...ins, status:"aprovado", avaliadoPorUid:"mil" }, atual:ins }),
+  caso("divisão: Sub aprova", "ALLOW", "sub", "update", "inscricoesDivisao/cot_mil", { novo:{ ...ins, status:"aprovado", retorno:"bem-vindo", avaliadoPor:"Sub", avaliadoPorUid:"sub" }, atual:ins }),
+  caso("divisão: dono cancela pendente", "ALLOW", "mil", "delete", "inscricoesDivisao/cot_mil", { atual:ins }),
+  caso("divisão: dono não apaga aprovada", "DENY", "mil", "delete", "inscricoesDivisao/cot_mil", { atual:{ ...ins, status:"aprovado" } }),
+  caso("divisão: Sub configura COT", "ALLOW", "sub", "create", "divisoes/cot", { novo:{ aberta:true, nome:"", descricao:"Ações pequenas", atualizadoPor:"Sub" } }),
+  caso("divisão: instrutor não configura", "DENY", "inst", "create", "divisoes/cot", { novo:{ aberta:true, descricao:"x" } }),
+  caso("divisão: Sub salva webhook", "ALLOW", "sub", "create", "divisoesHook/cot", { novo:{ url:"https://discord.com/api/webhooks/123/abc-DEF_9", atualizadoPor:"Sub" } }),
+  caso("divisão: webhook de outro site recusado", "DENY", "sub", "create", "divisoesHook/cot", { novo:{ url:"https://evil.com/x", atualizadoPor:"Sub" } }),
+  caso("divisão: militar lê o webhook (para enviar)", "ALLOW", "mil", "get", "divisoesHook/cot", { atual:{ url:"https://discord.com/api/webhooks/1/a" } }),
+  caso("divisão: ninguém lista os webhooks", "DENY", "sub", "list", "divisoesHook/cot", { atual:{ url:"x" } }),
   caso("agendar: instrutor agenda prova para militar", "ALLOW", "inst", "create", "solicitacoes/n1", { novo:man, mocks:[pvAtiva] }),
   caso("agendar: militar NÃO agenda para outro", "DENY", "mil2", "create", "solicitacoes/n1", { novo:{ ...man, agendadoPorUid:"mil2" }, mocks:[pvAtiva] }),
   caso("agendar: NÃO assina por outro instrutor", "DENY", "sub", "create", "solicitacoes/n1", { novo:man, mocks:[pvAtiva] }),

@@ -91,6 +91,17 @@ pre.code{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:v
 
 .badge{display:inline-block;font-size:11px;font-weight:700;border-radius:20px;padding:2px 9px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
 .badge.cargo{background:rgba(0,102,255,.15);color:#8FB8FF;border:1px solid rgba(0,102,255,.35)}
+.dv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+.dv-card{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 22px 22px}
+.dv-card.fechada{opacity:.72}
+.dv-card .dv-logo{width:168px;height:168px;object-fit:contain;filter:drop-shadow(0 10px 28px rgba(0,102,255,.35));margin-bottom:12px}
+.dv-card .dv-logo.vazia{display:flex;align-items:center;justify-content:center;border-radius:50%;border:3px dashed rgba(143,160,189,.35);font-size:44px;color:#8fa0bd;filter:none}
+.dv-card h2{margin:4px 0 2px;font-size:30px;letter-spacing:3px}
+.dv-card .dv-sub{color:#9fb0cc;font-size:13px;margin-bottom:10px}
+.dv-card .dv-desc{font-size:14px;line-height:1.55;max-width:420px;margin:6px 0 16px;white-space:pre-line}
+.dv-card .dv-acoes{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:auto}
+.dv-card .dv-cfg{position:absolute;top:12px;right:12px}
+.dv-minha{margin-top:4px;font-size:12.5px}
 .badge.pendente{background:rgba(229,165,36,.15);color:#FFD27A;border:1px solid rgba(229,165,36,.4)}
 .badge.ativo{background:rgba(31,184,106,.15);color:#7FF0B4;border:1px solid rgba(31,184,106,.4)}
 .badge.recusado,.badge.desativado{background:rgba(229,72,77,.12);color:#FFA3A6;border:1px solid rgba(229,72,77,.35)}
@@ -711,6 +722,7 @@ const PAGES = [
     itens:["Modo guiado: 20 questões × 5 pontos, Correta/Incorreta","Modo direto: nota + observação obrigatória","+5 pontos por bom comportamento · aprovação com 70","Cartão de resultado (imagem) e texto para o Discord","Histórico por passaporte e aviso de reprovação anterior"]},
   {id:"academia", ico:"🎓", nome:"Academia", grupo:"Módulos", pode:()=>true,
     desc:"Conteúdos didáticos e provas em HTML, liberados por patente para os militares estudarem."},
+  {id:"divisoes", ico:"🦍", nome:"Divisões Táticas", grupo:"Módulos", pode:()=>true},
   {id:"upamentos", ico:"⭐", nome:"Upamentos", grupo:"Módulos", pode:c=>PERMS.upamento_registrar(c), soon:true,
     desc:"Conferência de requisitos e registro de promoções de patente.",
     itens:["Requisitos por patente da BPM","Registro e aprovação da promoção","Relatório de upamento"]},
@@ -781,6 +793,7 @@ function render(){
   const t = $("#titulo"); if(t) t.textContent = pg.nome;
   const c = $("#content"); if(!c) return;
   if(S.page !== "saude" && S.saude?.unsub.length) saudeParar();
+  if(S.page !== "divisoes" && S.div?.unsub.length) divParar();
   if(S.page==="inicio") return renderInicio(c);
   if(S.page==="usuarios") return renderUsuarios(c);
   if(S.page==="efetivo") return renderEfetivo(c);
@@ -788,6 +801,7 @@ function render(){
   if(S.page==="historico") return renderHistorico(c);
   if(S.page==="recrutamento") return renderRecrutamento(c);
   if(S.page==="saude") return renderSaude(c);
+  if(S.page==="divisoes") return renderDivisoes(c);
   c.innerHTML = `<div class="card placeholder"><div class="ico">${pg.ico}</div><h3>${pg.nome}</h3>
     <p class="muted">${esc(pg.desc)}</p><ul>${pg.itens.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>
     <p style="margin-top:18px"><span class="badge pendente">Módulo em construção</span></p></div>`;
@@ -1015,6 +1029,221 @@ async function backupCompleto(prog){
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   prog(falhas.length ? `Baixado, mas ${falhas.length} parte(s) não puderam ser lidas: ${falhas.slice(0,3).join(" · ")}` : `Baixado: ${nome}`);
   return { total, bytes:conteudo.length, falhas };
+}
+
+/* =====================================================================
+   DIVISÕES TÁTICAS — inscrição dos oficiais nas divisões (COT, CORE).
+   Cada divisão tem a sua configuração pública (aberta, descrição) e um webhook
+   do Discord, guardado à parte, para onde vai cada inscrição.
+   ===================================================================== */
+const DIVS = [
+  { id:"cot",  sigla:"COT",  logo:"/logo-cot.png", nome:"", descricao:"Divisão tática com foco em ações pequenas.", aberta:true },
+  { id:"core", sigla:"CORE", logo:"",              nome:"", descricao:"Em breve.", aberta:false },
+];
+const PERMS_DIV = { ver:c => rankOf(c) >= 5, config:c => rankOf(c) >= 6 };
+const divCfg = id => ({ ...DIVS.find(d => d.id===id), ...(S.div?.cfg[id] || {}) });
+function divOuvir(){
+  S.div ||= { cfg:{}, minhas:[], todas:[], unsub:[], aba:"divisoes", filtro:"pendente", filtroDiv:"todas", aviso:new Set() };
+  if(S.div.unsub.length) return;
+  const me = auth.currentUser.uid, staff = PERMS_DIV.ver(S.perfil.cargo) && !ehMilitar(S.perfil);
+  S.div.unsub.push(onSnapshot(collection(db,"divisoes"), q => { q.docs.forEach(d => S.div.cfg[d.id] = d.data()); if(S.page==="divisoes") render(); }, e => console.warn(e)));
+  S.div.unsub.push(onSnapshot(query(collection(db,"inscricoesDivisao"), where("uid","==",me)), q => { S.div.minhas = q.docs.map(d => ({ id:d.id, ...d.data() })); if(S.page==="divisoes") render(); }, e => console.warn(e)));
+  if(staff) S.div.unsub.push(onSnapshot(collection(db,"inscricoesDivisao"), q => {
+    S.div.todas = q.docs.map(d => ({ id:d.id, ...d.data() })).sort((a,b) => tsMs(b.criadoEm) - tsMs(a.criadoEm));
+    divReenviarPendentes(); if(S.page==="divisoes") render(); }, e => console.warn(e)));
+}
+function divParar(){ S.div.unsub.forEach(u => u()); S.div.unsub = []; }
+const divStatus = { pendente:["pendente","⏳ Em análise"], aprovado:["ok","✅ Aprovado"], recusado:["bad","❌ Recusado"] };
+const divLinkOk = u => /^https?:\/\/[^\s]+\.[^\s]+/i.test(u || "");
+
+function divEmbed(i){
+  const d = divCfg(i.div);
+  return { username:`Divisão ${d.sigla} · GIP`, avatar_url: d.logo ? location.origin + d.logo : location.origin + "/logo-gip.png",
+    embeds:[{ color:0x1f6bff, title:`🦍 Nova inscrição — ${d.sigla}`, url:divLinkOk(i.video) ? i.video : undefined,
+      thumbnail: d.logo ? { url: location.origin + d.logo } : undefined,
+      fields:[ { name:"Nome", value:i.nome || "—", inline:true }, { name:"ID", value:String(i.passaporte || "—"), inline:true },
+        { name:"Idade (RL)", value:String(i.idade ?? "—"), inline:true }, { name:"Cargo atual", value:i.cargo || "—", inline:true },
+        { name:"🎬 Vídeo de HL", value:i.video || "—" },
+        { name:"Por que deseja fazer parte", value:(i.obs || "—").slice(0, 1000) } ],
+      footer:{ text:"Sistema GIP · Divisões Táticas" }, timestamp:new Date().toISOString() }] };
+}
+async function divEnviarDiscord(i){
+  try{
+    const h = (await getDoc(doc(db,"divisoesHook",i.div))).data();
+    if(!h?.url) return false;
+    const r = await fetch(h.url, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(divEmbed(i)) });
+    return r.ok;
+  }catch(e){ console.warn("discord divisão", e); return false; }
+}
+// Se a inscrição não chegou ao Discord (sem webhook na hora, rede caiu), o primeiro Supervisor+ com o site aberto reenvia
+async function divReenviarPendentes(){
+  const agora = Date.now();
+  for(const i of S.div.todas.filter(x => !x.discordOk && x.status==="pendente" && agora - tsMs(x.criadoEm) < 3*86400e3)){
+    if(S.div.aviso.has(i.id)) continue;
+    try{
+      const h = (await getDoc(doc(db,"divisoesHook",i.div))).data(); if(!h?.url) continue;
+      S.div.aviso.add(i.id);
+      const ref = doc(db,"inscricoesDivisao",i.id);
+      const minha = await runTransaction(db, async t => { const d = await t.get(ref); if(!d.exists() || d.data().discordOk) return false; t.update(ref, { discordOk:true }); return true; });
+      if(minha && !(await divEnviarDiscord(i))) await updateDoc(ref, { discordOk:false });
+    }catch(e){ console.warn("reenvio divisão", e); }
+  }
+}
+
+function renderDivisoes(c){
+  divOuvir();
+  const p = S.perfil, staff = PERMS_DIV.ver(p.cargo) && !ehMilitar(p), cfgOk = PERMS_DIV.config(p.cargo) && !ehMilitar(p);
+  const aba = staff ? S.div.aba : "divisoes";
+  const pend = S.div.todas.filter(i => i.status==="pendente").length;
+  const tabs = staff ? `<div class="tabs" style="margin-bottom:16px">
+      <button class="tab ${aba==="divisoes"?"active":""}" data-dvaba="divisoes">🦍 Divisões</button>
+      <button class="tab ${aba==="inscricoes"?"active":""}" data-dvaba="inscricoes">📋 Inscrições ${pend ? `<span class="pill">${pend}</span>` : ""}</button></div>` : "";
+  if(aba === "inscricoes"){ c.innerHTML = tabs + divInscricoesHTML(cfgOk); divLigar(c, cfgOk); return; }
+  c.innerHTML = `${tabs}
+    <p class="muted" style="margin:0 0 16px">Escolha uma divisão com inscrições abertas e envie a sua inscrição. A divisão analisa e o resultado aparece aqui.</p>
+    <div class="dv-grid">${DIVS.map(base => { const d = divCfg(base.id), minha = S.div.minhas.find(i => i.div===d.id), st = minha && divStatus[minha.status];
+      return `<div class="card dv-card ${d.aberta?"":"fechada"}">
+        ${cfgOk ? `<button class="btn sm dv-cfg" data-dvcfg="${d.id}" title="Configurar divisão">⚙️ Configurar</button>` : ""}
+        ${d.logo ? `<img class="dv-logo" src="${esc(d.logo)}" alt="${esc(d.sigla)}">` : `<div class="dv-logo vazia">?</div>`}
+        <h2>${esc(d.sigla)}</h2>${d.nome ? `<div class="dv-sub">${esc(d.nome)}</div>` : ""}
+        <span class="badge ${d.aberta?"ok":"muted"}" style="margin-bottom:6px">${d.aberta ? "🟢 Inscrições abertas" : "🔒 Em breve"}</span>
+        <div class="dv-desc">${esc(d.descricao || "")}</div>
+        <div class="dv-acoes">
+          ${minha ? `<div><span class="badge ${st[0]}">${st[1]}</span><div class="muted dv-minha">Inscrição enviada em ${fmtHora(minha.criadoEm)}</div>
+              ${minha.retorno ? `<div class="dv-minha" style="max-width:360px">💬 ${esc(minha.retorno)}</div>` : ""}
+              ${["pendente","recusado"].includes(minha.status) ? `<button class="btn sm" style="margin-top:8px" data-dvcanc="${esc(minha.id)}">${minha.status==="pendente" ? "Cancelar inscrição" : "Apagar e enviar outra"}</button>` : ""}</div>`
+            : d.aberta ? `<button class="btn primary" data-dvins="${d.id}">Quero me inscrever</button>` : `<button class="btn" disabled>Inscrições fechadas</button>`}
+        </div></div>`; }).join("")}</div>`;
+  divLigar(c, cfgOk);
+}
+function divInscricoesHTML(cfgOk){
+  const f = S.div.filtro, fd = S.div.filtroDiv;
+  const L = S.div.todas.filter(i => (f==="todas" || i.status===f) && (fd==="todas" || i.div===fd));
+  const opt = (v,t,a) => `<option value="${v}" ${a===v?"selected":""}>${t}</option>`;
+  return `<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+      <select class="input" id="dvFiltro" style="max-width:190px">${opt("pendente","Em análise",f)}${opt("aprovado","Aprovados",f)}${opt("recusado","Recusados",f)}${opt("todas","Todas",f)}</select>
+      <select class="input" id="dvFiltroDiv" style="max-width:160px">${opt("todas","Todas as divisões",fd)}${DIVS.map(d => opt(d.id, d.sigla, fd)).join("")}</select>
+      <span class="muted" style="font-size:12px">${L.length} inscrição(ões)</span></div>
+    ${!L.length ? `<div class="card empty">Nenhuma inscrição aqui.</div>` : `<div class="card" style="padding:0;overflow:auto"><table class="tbl"><thead><tr>
+      <th>Divisão</th><th>Oficial</th><th>Idade RL</th><th>Vídeo de HL</th><th>Por que quer entrar</th><th>Situação</th><th></th></tr></thead><tbody>
+      ${L.map(i => { const st = divStatus[i.status] || ["muted", i.status]; return `<tr>
+        <td><b>${esc(divCfg(i.div).sigla)}</b></td>
+        <td><b>${esc(i.nome)}</b><div class="muted" style="font-size:11px">ID ${esc(i.passaporte)} · ${esc(i.cargo||"")}</div><div class="muted" style="font-size:11px">${fmtHora(i.criadoEm)}</div></td>
+        <td style="text-align:center">${esc(i.idade)}</td>
+        <td>${divLinkOk(i.video) ? `<a href="${esc(i.video)}" target="_blank" rel="noopener noreferrer">▶ Abrir vídeo</a>` : esc(i.video)}</td>
+        <td style="max-width:340px;font-size:12.5px;white-space:pre-line">${esc(i.obs)}</td>
+        <td><span class="badge ${st[0]}">${st[1]}</span>${i.avaliadoPor ? `<div class="muted" style="font-size:11px">por ${esc(i.avaliadoPor)}</div>` : ""}
+          ${i.discordOk ? "" : `<div class="muted" style="font-size:10.5px" title="Configure o webhook da divisão; o site reenvia sozinho">não chegou ao Discord</div>`}</td>
+        <td class="actions">${i.status==="pendente" ? `<button class="btn sm ok" data-dvav="${esc(i.id)}" data-st="aprovado">Aprovar</button><button class="btn sm bad" data-dvav="${esc(i.id)}" data-st="recusado">Recusar</button>` : `<button class="btn sm" data-dvav="${esc(i.id)}" data-st="pendente">Reabrir</button>`}
+          <button class="btn sm" data-dvdel="${esc(i.id)}" title="Apaga a inscrição; o oficial pode se inscrever de novo">Excluir</button></td></tr>`; }).join("")}
+    </tbody></table></div>`}`;
+}
+function divLigar(c, cfgOk){
+  c.querySelectorAll("[data-dvaba]").forEach(b => b.onclick = () => { S.div.aba = b.dataset.dvaba; render(); });
+  c.querySelectorAll("[data-dvins]").forEach(b => b.onclick = () => divInscrever(b.dataset.dvins));
+  c.querySelectorAll("[data-dvcfg]").forEach(b => b.onclick = () => divConfigurar(b.dataset.dvcfg));
+  c.querySelectorAll("[data-dvcanc]").forEach(b => b.onclick = async () => {
+    if(!confirm("Apagar a sua inscrição?")) return;
+    try{ await deleteDoc(doc(db,"inscricoesDivisao",b.dataset.dvcanc)); toast("Inscrição apagada."); }catch(e){ toast(errMsg(e), true); } });
+  const f = $("#dvFiltro"); if(f) f.onchange = e => { S.div.filtro = e.target.value; render(); };
+  const fd = $("#dvFiltroDiv"); if(fd) fd.onchange = e => { S.div.filtroDiv = e.target.value; render(); };
+  c.querySelectorAll("[data-dvav]").forEach(b => b.onclick = () => divAvaliar(S.div.todas.find(i => i.id===b.dataset.dvav), b.dataset.st));
+  c.querySelectorAll("[data-dvdel]").forEach(b => b.onclick = async () => {
+    const i = S.div.todas.find(x => x.id===b.dataset.dvdel);
+    if(!confirm(`Excluir a inscrição de ${i.nome} na ${divCfg(i.div).sigla}? Ele poderá se inscrever de novo.`)) return;
+    try{ await deleteDoc(doc(db,"inscricoesDivisao",i.id)); await log("Inscrição de divisão excluída", null, `${i.nome} (${i.passaporte}) · ${divCfg(i.div).sigla}`); toast("Inscrição excluída."); }
+    catch(e){ toast(errMsg(e), true); } });
+}
+function divInscrever(id){
+  const d = divCfg(id), p = S.perfil;
+  if(!d.aberta) return toast("As inscrições desta divisão estão fechadas.", true);
+  const m = modal(`
+    <div style="display:flex;gap:14px;align-items:center;margin-bottom:12px">${d.logo ? `<img src="${esc(d.logo)}" style="width:64px;height:64px;object-fit:contain">` : ""}
+      <div><h3 style="margin:0">Inscrição · ${esc(d.sigla)}</h3><p class="muted" style="margin:2px 0 0;font-size:12.5px">${esc(d.descricao || "")}</p></div></div>
+    <div class="row2">
+      <div class="field"><label>ID</label><input class="input" id="dvId" value="${esc(p.passaporte)}" readonly title="O ID vem do seu cadastro"></div>
+      <div class="field"><label>Nome</label><input class="input" id="dvNome" maxlength="60" value="${esc(p.nome)}"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Idade (RL · vida real)</label><input class="input" id="dvIdade" type="number" min="10" max="99" placeholder="Ex.: 21"></div>
+      <div class="field"><label>Link do vídeo de HL</label><input class="input" id="dvVideo" maxlength="300" placeholder="https://youtube.com/… ou Medal, Streamable…"></div>
+    </div>
+    <div class="field"><label>Observação: por que deseja fazer parte da ${esc(d.sigla)}?</label>
+      <textarea class="input" id="dvObs" rows="5" maxlength="1000" placeholder="Conte sua experiência, disponibilidade e o que pode agregar à divisão."></textarea>
+      <div class="muted" style="font-size:11px;text-align:right" id="dvCont">0 / 1000</div></div>
+    <div id="dvMsg"></div>
+    <div class="foot"><button class="btn" id="cancel">Cancelar</button><button class="btn primary" id="conf">Enviar inscrição</button></div>`);
+  $("#dvObs",m).oninput = e => { $("#dvCont",m).textContent = `${e.target.value.length} / 1000`; };
+  $("#cancel",m).onclick = () => m.remove();
+  $("#conf",m).onclick = async () => {
+    const err = t => { $("#dvMsg",m).innerHTML = `<div class="msg err" style="font-size:12px;margin-top:8px">${esc(t)}</div>`; };
+    const nome = $("#dvNome",m).value.trim(), idade = parseInt($("#dvIdade",m).value, 10), video = $("#dvVideo",m).value.trim(), obs = $("#dvObs",m).value.trim();
+    if(nome.length < 2) return err("Informe o seu nome.");
+    if(!(idade >= 10 && idade <= 99)) return err("Informe a sua idade na vida real.");
+    if(!divLinkOk(video)) return err("Cole o link completo do vídeo de HL (começando com https://).");
+    if(obs.length < 10) return err("Escreva na observação por que deseja fazer parte da divisão.");
+    const bt = $("#conf",m); bt.disabled = true; bt.textContent = "Enviando…";
+    const dados = { uid:auth.currentUser.uid, div:d.id, nome, passaporte:String(p.passaporte), cargo:cargoExibido(p), idade, video, obs, status:"pendente", discordOk:false, criadoEm:serverTimestamp() };
+    try{
+      const ref = doc(db,"inscricoesDivisao",`${d.id}_${auth.currentUser.uid}`);
+      await setDoc(ref, dados);
+      if(await divEnviarDiscord(dados)) await updateDoc(ref, { discordOk:true }).catch(() => {});
+      toast(`Inscrição na ${d.sigla} enviada! Acompanhe o resultado por aqui.`); m.remove();
+    }catch(e){ err(e.code === "permission-denied" ? "Não foi possível enviar: as inscrições podem ter fechado ou você já tem uma inscrição nesta divisão." : errMsg(e)); bt.disabled = false; bt.textContent = "Enviar inscrição"; }
+  };
+}
+function divAvaliar(i, status){
+  if(!i) return;
+  const titulo = { aprovado:"✅ Aprovar inscrição", recusado:"❌ Recusar inscrição", pendente:"↩ Reabrir inscrição" }[status];
+  const m = modal(`<h3>${titulo}</h3><p class="muted" style="margin-bottom:12px"><b>${esc(i.nome)}</b> (ID ${esc(i.passaporte)}) · ${esc(divCfg(i.div).sigla)}</p>
+    ${status === "pendente" ? "" : `<div class="field"><label>Retorno para o oficial (opcional, ele verá)</label><input class="input" id="dvRet" maxlength="300" placeholder="${status==="aprovado" ? "Ex.: Procure o comando da divisão no Discord." : "Ex.: Tente novamente em 30 dias."}"></div>`}
+    <div class="foot"><button class="btn" id="cancel">Cancelar</button><button class="btn primary" id="conf">Confirmar</button></div>`);
+  $("#cancel",m).onclick = () => m.remove();
+  $("#conf",m).onclick = async () => {
+    const retorno = status === "pendente" ? "" : $("#dvRet",m).value.trim();
+    try{
+      await updateDoc(doc(db,"inscricoesDivisao",i.id), { status, retorno, avaliadoPor:S.perfil.nome, avaliadoPorUid:auth.currentUser.uid, avaliadoEm:serverTimestamp() });
+      await log(`Inscrição de divisão: ${status}`, null, `${i.nome} (${i.passaporte}) · ${divCfg(i.div).sigla}${retorno ? ` · ${retorno}` : ""}`);
+      toast("Inscrição atualizada."); m.remove();
+    }catch(e){ toast(errMsg(e), true); }
+  };
+}
+async function divConfigurar(id){
+  const d = divCfg(id);
+  let hook = ""; try{ hook = (await getDoc(doc(db,"divisoesHook",id))).data()?.url || ""; }catch(e){}
+  const m = modal(`<h3>⚙️ Configurar divisão ${esc(d.sigla)}</h3>
+    <label class="check" style="display:flex;gap:8px;align-items:center;margin:8px 0 14px"><input type="checkbox" id="dcAberta" ${d.aberta?"checked":""}> <b>Inscrições abertas</b></label>
+    <div class="field"><label>Nome completo (opcional)</label><input class="input" id="dcNome" maxlength="80" value="${esc(d.nome||"")}" placeholder="Aparece abaixo da sigla"></div>
+    <div class="field"><label>Descrição</label><textarea class="input" id="dcDesc" rows="3" maxlength="600">${esc(d.descricao||"")}</textarea></div>
+    <div class="field"><label>Webhook do Discord (para onde vão as inscrições da ${esc(d.sigla)})</label>
+      <input class="input" id="dcHook" value="${esc(hook)}" placeholder="https://discord.com/api/webhooks/…" autocomplete="off">
+      <div class="muted" style="font-size:11px;margin-top:4px">No Discord: Configurações do canal → Integrações → Webhooks → Novo webhook → Copiar URL. Se o link vazar, apague o webhook no Discord e cole um novo aqui.</div></div>
+    <div id="dcMsg"></div>
+    <div class="foot"><button class="btn" id="dcTeste">Enviar teste</button><button class="btn" id="cancel">Cancelar</button><button class="btn primary" id="conf">Salvar</button></div>`);
+  const err = (t, ok) => { $("#dcMsg",m).innerHTML = `<div class="msg ${ok?"ok":"err"}" style="font-size:12px;margin-top:8px">${esc(t)}</div>`; };
+  const hookOk = u => !u || /^https:\/\/(discord|discordapp)\.com\/api\/webhooks\/\d+\/[\w-]+$/.test(u);
+  $("#cancel",m).onclick = () => m.remove();
+  $("#dcTeste",m).onclick = async () => {
+    const u = $("#dcHook",m).value.trim(); if(!u || !hookOk(u)) return err("Cole um link de webhook do Discord válido.");
+    try{ const r = await fetch(u, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ username:`Divisão ${d.sigla} · GIP`,
+        embeds:[{ color:0x1f6bff, title:`✅ Teste — inscrições da ${d.sigla}`, description:`As inscrições da ${d.sigla} feitas no Sistema GIP vão chegar neste canal.`, footer:{ text:`Teste enviado por ${S.perfil.nome}` } }] }) });
+      r.ok ? err("Mensagem de teste enviada. Confira o canal no Discord.", true) : err(`O Discord recusou (código ${r.status}). Confira o link.`);
+    }catch(e){ err("Não foi possível falar com o Discord: " + e.message); }
+  };
+  $("#conf",m).onclick = async () => {
+    const u = $("#dcHook",m).value.trim(); if(!hookOk(u)) return err("O link do webhook não parece ser do Discord.");
+    const bt = $("#conf",m); bt.disabled = true;
+    try{
+      const b = writeBatch(db);
+      b.set(doc(db,"divisoes",id), { aberta:$("#dcAberta",m).checked, nome:$("#dcNome",m).value.trim(), descricao:$("#dcDesc",m).value.trim(),
+        atualizadoPor:S.perfil.nome, atualizadoEm:serverTimestamp() });
+      if(u !== hook) b.set(doc(db,"divisoesHook",id), { url:u, atualizadoPor:S.perfil.nome, atualizadoEm:serverTimestamp() });
+      await b.commit();
+      await log("Divisão configurada", null, `${d.sigla} · ${$("#dcAberta",m).checked ? "inscrições abertas" : "inscrições fechadas"}${u !== hook ? " · webhook alterado" : ""}`);
+      toast(`Divisão ${d.sigla} salva.`); m.remove();
+      if(u && u !== hook) divReenviarPendentes();   // inscrições que chegaram antes do webhook vão agora
+    }catch(e){ err(errMsg(e)); bt.disabled = false; }
+  };
 }
 
 /* ---------- Início ---------- */
