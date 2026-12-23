@@ -91,17 +91,72 @@ pre.code{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:v
 
 .badge{display:inline-block;font-size:11px;font-weight:700;border-radius:20px;padding:2px 9px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
 .badge.cargo{background:rgba(0,102,255,.15);color:#8FB8FF;border:1px solid rgba(0,102,255,.35)}
-.dv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
-.dv-card{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 22px 22px}
-.dv-card.fechada{opacity:.72}
-.dv-card .dv-logo{width:168px;height:168px;object-fit:contain;filter:drop-shadow(0 10px 28px rgba(0,102,255,.35));margin-bottom:12px}
-.dv-card .dv-logo.vazia{display:flex;align-items:center;justify-content:center;border-radius:50%;border:3px dashed rgba(143,160,189,.35);font-size:44px;color:#8fa0bd;filter:none}
-.dv-card h2{margin:4px 0 2px;font-size:30px;letter-spacing:3px}
-.dv-card .dv-sub{color:#9fb0cc;font-size:13px;margin-bottom:10px}
-.dv-card .dv-desc{font-size:14px;line-height:1.55;max-width:420px;margin:6px 0 16px;white-space:pre-line}
-.dv-card .dv-acoes{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:auto}
-.dv-card .dv-cfg{position:absolute;top:12px;right:12px}
-.dv-minha{margin-top:4px;font-size:12.5px}
+.dv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:20px}
+.dv-card{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;padding:30px 24px 24px;
+  background:
+    radial-gradient(ellipse 60% 45% at 50% 22%, rgba(31,107,255,.28), transparent 70%),
+    linear-gradient(rgba(120,160,255,.05) 1px, transparent 1px) 0 0/26px 26px,
+    linear-gradient(90deg, rgba(120,160,255,.05) 1px, transparent 1px) 0 0/26px 26px,
+    linear-gradient(160deg, #0d1a33 0%, #070d1a 55%, #050912 100%);
+  border:1px solid rgba(64,120,255,.22);border-radius:18px;
+  transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease}
+.dv-card::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg, rgba(255,255,255,.018) 0 2px, transparent 2px 4px)}
+.dv-card::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,transparent,#1f6bff,transparent);opacity:.8}
+.dv-card:hover{transform:translateY(-6px);border-color:rgba(64,140,255,.7);box-shadow:0 18px 44px rgba(0,0,0,.45),0 0 0 1px rgba(64,140,255,.35),0 0 38px rgba(31,107,255,.25)}
+.dv-card.fechada{filter:grayscale(.55);opacity:.8}
+.dv-card.fechada:hover{transform:translateY(-3px)}
+.dv-card .dv-logo{position:relative;width:176px;height:176px;object-fit:contain;margin-bottom:14px;
+  filter:drop-shadow(0 10px 30px rgba(0,102,255,.45));animation:dvEntra .9s cubic-bezier(.2,.9,.3,1.2) both}
+.dv-card.aberta .dv-logo{animation:dvEntra .9s cubic-bezier(.2,.9,.3,1.2) both, dvPulsa 3.2s ease-in-out .9s infinite}
+@keyframes dvEntra{0%{opacity:0;transform:scale(.6) rotate(-8deg);filter:drop-shadow(0 0 0 rgba(31,107,255,0)) brightness(2)}100%{opacity:1;transform:none}}
+@keyframes dvPulsa{0%,100%{filter:drop-shadow(0 10px 26px rgba(0,102,255,.38))}50%{filter:drop-shadow(0 10px 44px rgba(40,130,255,.8));transform:scale(1.03)}}
+.dv-card .dv-logo.vazia{display:flex;align-items:center;justify-content:center;border-radius:50%;border:3px dashed rgba(143,160,189,.35);font-size:48px;color:#8fa0bd;filter:none;animation:none}
+.dv-card h2{position:relative;margin:2px 0 4px;font-size:34px;letter-spacing:6px;font-weight:900;
+  background:linear-gradient(180deg,#fff 30%,#9cc0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dv-card .dv-sub{position:relative;color:#9fb0cc;font-size:13px;margin-bottom:10px;letter-spacing:.5px}
+.dv-card .dv-desc{position:relative;font-size:14.5px;line-height:1.6;max-width:420px;margin:10px 0 18px;white-space:pre-line;color:#d7e2f5}
+.dv-card .dv-acoes{position:relative;display:flex;flex-direction:column;gap:8px;align-items:center;margin-top:auto;width:100%}
+.dv-card .dv-cfg{position:absolute;top:14px;right:14px;z-index:2}
+.dv-card .btn.primary.dv-cta{padding:12px 26px;font-size:14px;letter-spacing:1.5px;text-transform:uppercase;font-weight:800;
+  background:linear-gradient(135deg,#1f6bff,#0a4bd6);box-shadow:0 8px 24px rgba(31,107,255,.4)}
+.dv-card .btn.primary.dv-cta:hover{box-shadow:0 10px 30px rgba(31,107,255,.6);transform:translateY(-1px)}
+.dv-status{position:relative;display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;font-size:11.5px;font-weight:800;letter-spacing:1.2px}
+.dv-status.on{background:rgba(34,197,94,.14);color:#4ade80;border:1px solid rgba(74,222,128,.35)}
+.dv-status.on i{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.7);animation:dvPing 1.8s infinite}
+@keyframes dvPing{0%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}70%{box-shadow:0 0 0 9px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.dv-status.off{background:rgba(143,160,189,.12);color:#9fb0cc;border:1px solid rgba(143,160,189,.3)}
+.dv-fita{position:absolute;top:26px;right:-46px;transform:rotate(38deg);z-index:1;width:190px;padding:6px 0;text-align:center;font-size:11px;font-weight:900;letter-spacing:2px;
+  color:#111;background:repeating-linear-gradient(-45deg,#facc15 0 14px,#111 14px 22px);box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.dv-fita span{background:#facc15;padding:2px 8px}
+/* linha do tempo da inscrição */
+.dv-tl{display:flex;align-items:flex-start;justify-content:center;width:100%;max-width:400px;margin:4px auto 2px}
+.dv-tl .et{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;font-size:11px;color:#7d8ba5;font-weight:700}
+.dv-tl .et b{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;background:#0b1424;border:2px solid #24324d;z-index:1;transition:.3s}
+.dv-tl .et:not(:last-child)::after{content:"";position:absolute;top:17px;left:calc(50% + 17px);right:calc(-50% + 17px);height:2px;background:#24324d}
+.dv-tl .et.feito{color:#cfe0ff}.dv-tl .et.feito b{border-color:#1f6bff;background:rgba(31,107,255,.18)}
+.dv-tl .et.feito:not(:last-child)::after{background:linear-gradient(90deg,#1f6bff,#24324d)}
+.dv-tl .et.feito.passou:not(:last-child)::after{background:#1f6bff}
+.dv-tl .et.atual b{box-shadow:0 0 0 4px rgba(31,107,255,.2),0 0 18px rgba(31,107,255,.5);animation:dvAtual 1.8s ease-in-out infinite}
+@keyframes dvAtual{50%{box-shadow:0 0 0 7px rgba(31,107,255,.08),0 0 26px rgba(31,107,255,.7)}}
+.dv-tl .et.ok b{border-color:#22c55e;background:rgba(34,197,94,.18)}.dv-tl .et.ok{color:#4ade80}
+.dv-tl .et.no b{border-color:#ef4444;background:rgba(239,68,68,.18)}.dv-tl .et.no{color:#f87171}
+.dv-minha{font-size:12.5px;color:#9fb0cc}
+.dv-ret{font-size:12.5px;max-width:380px;padding:8px 12px;border-radius:10px;background:rgba(31,107,255,.08);border:1px solid rgba(31,107,255,.2);color:#d7e2f5}
+/* formulário em passos */
+.dvf-top{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.dvf-top img{width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 4px 14px rgba(31,107,255,.5))}
+.dvf-passos{display:flex;gap:6px;margin:4px 0 18px}
+.dvf-passos div{flex:1;text-align:center;font-size:11px;font-weight:700;color:#6b7a96;letter-spacing:.3px}
+.dvf-passos div i{display:block;height:5px;border-radius:5px;background:#1c2840;margin-bottom:6px;transition:.35s}
+.dvf-passos div.on{color:#cfe0ff}.dvf-passos div.on i{background:linear-gradient(90deg,#1f6bff,#5b9bff);box-shadow:0 0 10px rgba(31,107,255,.6)}
+.dvf-passo{display:none;animation:dvfIn .28s ease both}.dvf-passo.on{display:block}
+@keyframes dvfIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+.dvf-prev{margin-top:10px;border-radius:12px;overflow:hidden;background:#05080f;border:1px solid #1c2840;min-height:60px}
+.dvf-prev iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
+.dvf-prev .info{padding:14px 16px;font-size:13px;display:flex;gap:10px;align-items:center}
+.dvf-rev{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:13.5px;background:rgba(31,107,255,.06);border:1px solid rgba(31,107,255,.18);border-radius:12px;padding:14px 16px}
+.dvf-rev dt{color:#8fa0bd;font-weight:700}.dvf-rev dd{margin:0;white-space:pre-line;word-break:break-word}
 .badge.pendente{background:rgba(229,165,36,.15);color:#FFD27A;border:1px solid rgba(229,165,36,.4)}
 .badge.ativo{background:rgba(31,184,106,.15);color:#7FF0B4;border:1px solid rgba(31,184,106,.4)}
 .badge.recusado,.badge.desativado{background:rgba(229,72,77,.12);color:#FFA3A6;border:1px solid rgba(229,72,77,.35)}
@@ -1132,20 +1187,26 @@ function renderDivisoes(c){
   if(aba === "inscricoes"){ c.innerHTML = tabs + divInscricoesHTML(cfgOk); divLigar(c, cfgOk); return; }
   c.innerHTML = `${tabs}
     <p class="muted" style="margin:0 0 16px">Escolha uma divisão com inscrições abertas e envie a sua inscrição. A divisão analisa e o resultado aparece aqui.</p>
-    <div class="dv-grid">${DIVS.map(base => { const d = divCfg(base.id), minha = S.div.minhas.find(i => i.div===d.id), st = minha && divStatus[minha.status];
-      return `<div class="card dv-card ${d.aberta?"":"fechada"}">
+    <div class="dv-grid">${DIVS.map(base => { const d = divCfg(base.id), minha = S.div.minhas.find(i => i.div===d.id);
+      return `<div class="card dv-card ${d.aberta?"aberta":"fechada"}">
+        ${d.aberta ? "" : `<div class="dv-fita"><span>EM BREVE</span></div>`}
         ${cfgOk ? `<button class="btn sm dv-cfg" data-dvcfg="${d.id}" title="Configurar divisão">⚙️ Configurar</button>` : ""}
         ${d.logo ? `<img class="dv-logo" src="${esc(d.logo)}" alt="${esc(d.sigla)}">` : `<div class="dv-logo vazia">?</div>`}
         <h2>${esc(d.sigla)}</h2>${d.nome ? `<div class="dv-sub">${esc(d.nome)}</div>` : ""}
-        <span class="badge ${d.aberta?"ok":"muted"}" style="margin-bottom:6px">${d.aberta ? "🟢 Inscrições abertas" : "🔒 Em breve"}</span>
+        <span class="dv-status ${d.aberta?"on":"off"}">${d.aberta ? "<i></i>INSCRIÇÕES ABERTAS" : "🔒 EM BREVE"}</span>
         <div class="dv-desc">${esc(d.descricao || "")}</div>
         <div class="dv-acoes">
-          ${minha ? `<div><span class="badge ${st[0]}">${st[1]}</span><div class="muted dv-minha">Inscrição enviada em ${fmtHora(minha.criadoEm)}</div>
-              ${minha.retorno ? `<div class="dv-minha" style="max-width:360px">💬 ${esc(minha.retorno)}</div>` : ""}
-              ${["pendente","recusado"].includes(minha.status) ? `<button class="btn sm" style="margin-top:8px" data-dvcanc="${esc(minha.id)}">${minha.status==="pendente" ? "Cancelar inscrição" : "Apagar e enviar outra"}</button>` : ""}</div>`
-            : d.aberta ? `<button class="btn primary" data-dvins="${d.id}">Quero me inscrever</button>` : `<button class="btn" disabled>Inscrições fechadas</button>`}
+          ${minha ? divLinhaTempo(minha) + `<div class="dv-minha">Inscrição enviada em ${fmtHora(minha.criadoEm)}</div>
+              ${minha.retorno ? `<div class="dv-ret">💬 ${esc(minha.retorno)}</div>` : ""}
+              ${["pendente","recusado"].includes(minha.status) ? `<button class="btn sm" data-dvcanc="${esc(minha.id)}">${minha.status==="pendente" ? "Cancelar inscrição" : "Apagar e enviar outra"}</button>` : ""}`
+            : d.aberta ? `<button class="btn primary dv-cta" data-dvins="${d.id}">🦍 Quero me inscrever</button>` : `<button class="btn" disabled>Inscrições fechadas</button>`}
         </div></div>`; }).join("")}</div>`;
   divLigar(c, cfgOk);
+}
+function divLinhaTempo(i){
+  const fim = i.status === "aprovado" ? ["ok","✅","Aprovado"] : i.status === "recusado" ? ["no","❌","Recusado"] : ["","🎖️","Resultado"];
+  const et = [["feito passou","📨","Enviada"], [i.status==="pendente" ? "feito atual" : "feito passou","🔎","Em análise"], [i.status==="pendente" ? "" : `feito ${fim[0]}`, fim[1], fim[2]]];
+  return `<div class="dv-tl">${et.map(([c,ic,t]) => `<div class="et ${c}"><b>${ic}</b>${t}</div>`).join("")}</div>`;
 }
 function divInscricoesHTML(cfgOk){
   const f = S.div.filtro, fd = S.div.filtroDiv;
@@ -1185,43 +1246,102 @@ function divLigar(c, cfgOk){
     try{ await deleteDoc(doc(db,"inscricoesDivisao",i.id)); await log("Inscrição de divisão excluída", null, `${i.nome} (${i.passaporte}) · ${divCfg(i.div).sigla}`); toast("Inscrição excluída."); }
     catch(e){ toast(errMsg(e), true); } });
 }
+// Reconhece o link e monta a prévia (YouTube, Streamable e Twitch tocam aqui; os demais mostram um cartão)
+function divVideoInfo(u){
+  let url; try{ url = new URL(u); }catch(e){ return null; }
+  const h = url.hostname.replace(/^www\.|^m\./, "");
+  let m;
+  if(h === "youtu.be" && (m = url.pathname.match(/^\/([\w-]{6,})/))) return { site:"YouTube", embed:`https://www.youtube.com/embed/${m[1]}` };
+  if(/youtube\.com$/.test(h)){
+    const id = url.searchParams.get("v") || (url.pathname.match(/^\/(?:shorts|live|embed)\/([\w-]{6,})/) || [])[1];
+    return { site:"YouTube", embed: id ? `https://www.youtube.com/embed/${id}` : "" };
+  }
+  if(/streamable\.com$/.test(h) && (m = url.pathname.match(/^\/(?:e\/)?(\w+)/))) return { site:"Streamable", embed:`https://streamable.com/e/${m[1]}` };
+  if(h === "clips.twitch.tv" && (m = url.pathname.match(/^\/([\w-]+)/))) return { site:"Twitch", embed:`https://clips.twitch.tv/embed?clip=${m[1]}&parent=${location.hostname}` };
+  if(/twitch\.tv$/.test(h) && (m = url.pathname.match(/\/clip\/([\w-]+)/))) return { site:"Twitch", embed:`https://clips.twitch.tv/embed?clip=${m[1]}&parent=${location.hostname}` };
+  if(/medal\.tv$/.test(h)) return { site:"Medal", embed:"" };
+  if(/tiktok\.com$/.test(h)) return { site:"TikTok", embed:"" };
+  if(/drive\.google\.com$/.test(h) && (m = url.pathname.match(/\/d\/([\w-]+)/))) return { site:"Google Drive", embed:`https://drive.google.com/file/d/${m[1]}/preview` };
+  return { site:h, embed:"" };
+}
 function divInscrever(id){
   const d = divCfg(id), p = S.perfil;
   if(!d.aberta) return toast("As inscrições desta divisão estão fechadas.", true);
+  const NOMES = ["Dados", "Vídeo de HL", "Motivação", "Revisar"];
   const m = modal(`
-    <div style="display:flex;gap:14px;align-items:center;margin-bottom:12px">${d.logo ? `<img src="${esc(d.logo)}" style="width:64px;height:64px;object-fit:contain">` : ""}
-      <div><h3 style="margin:0">Inscrição · ${esc(d.sigla)}</h3><p class="muted" style="margin:2px 0 0;font-size:12.5px">${esc(d.descricao || "")}</p></div></div>
-    <div class="row2">
-      <div class="field"><label>ID</label><input class="input" id="dvId" value="${esc(p.passaporte)}" readonly title="O ID vem do seu cadastro"></div>
-      <div class="field"><label>Nome</label><input class="input" id="dvNome" maxlength="60" value="${esc(p.nome)}"></div>
+    <div class="dvf-top">${d.logo ? `<img src="${esc(d.logo)}" alt="">` : ""}
+      <div><h3 style="margin:0">Alistamento · ${esc(d.sigla)}</h3><p class="muted" style="margin:2px 0 0;font-size:12.5px">${esc(d.descricao || "")}</p></div></div>
+    <div class="dvf-passos">${NOMES.map((n,k) => `<div data-pi="${k}"><i></i>${k+1}. ${n}</div>`).join("")}</div>
+    <div class="dvf-passo" data-p="0">
+      <div class="row2">
+        <div class="field"><label>ID</label><input class="input" id="dvId" value="${esc(p.passaporte)}" readonly title="O ID vem do seu cadastro"></div>
+        <div class="field"><label>Nome</label><input class="input" id="dvNome" maxlength="60" value="${esc(p.nome)}"></div>
+      </div>
+      <div class="field"><label>Idade (RL · vida real)</label><input class="input" id="dvIdade" type="number" min="10" max="99" placeholder="Ex.: 21" style="max-width:160px"></div>
     </div>
-    <div class="row2">
-      <div class="field"><label>Idade (RL · vida real)</label><input class="input" id="dvIdade" type="number" min="10" max="99" placeholder="Ex.: 21"></div>
-      <div class="field"><label>Link do vídeo de HL</label><input class="input" id="dvVideo" maxlength="300" placeholder="https://youtube.com/… ou Medal, Streamable…"></div>
+    <div class="dvf-passo" data-p="1">
+      <div class="field"><label>Link do vídeo de HL</label><input class="input" id="dvVideo" maxlength="300" placeholder="Cole o link do YouTube, Medal, Streamable, Twitch…"></div>
+      <div class="dvf-prev" id="dvPrev"><div class="info muted">🎬 Cole o link acima para ver a prévia do seu vídeo.</div></div>
     </div>
-    <div class="field"><label>Observação: por que deseja fazer parte da ${esc(d.sigla)}?</label>
-      <textarea class="input" id="dvObs" rows="5" maxlength="1000" placeholder="Conte sua experiência, disponibilidade e o que pode agregar à divisão."></textarea>
-      <div class="muted" style="font-size:11px;text-align:right" id="dvCont">0 / 1000</div></div>
+    <div class="dvf-passo" data-p="2">
+      <div class="field"><label>Por que deseja fazer parte da ${esc(d.sigla)}?</label>
+        <textarea class="input" id="dvObs" rows="7" maxlength="1000" placeholder="Conte sua experiência, disponibilidade e o que pode agregar à divisão."></textarea>
+        <div class="muted" style="font-size:11px;text-align:right" id="dvCont">0 / 1000</div></div>
+    </div>
+    <div class="dvf-passo" data-p="3"><p class="muted" style="margin:0 0 10px;font-size:12.5px">Confira antes de enviar:</p><dl class="dvf-rev" id="dvRev"></dl></div>
     <div id="dvMsg"></div>
-    <div class="foot"><button class="btn" id="cancel">Cancelar</button><button class="btn primary" id="conf">Enviar inscrição</button></div>`);
+    <div class="foot"><button class="btn" id="dvVolta">Cancelar</button><button class="btn primary" id="dvAvanca">Próximo →</button></div>`);
+  let passo = 0, ultimoLink = "";
+  const err = t => { $("#dvMsg",m).innerHTML = t ? `<div class="msg err" style="font-size:12px;margin-top:8px">${esc(t)}</div>` : ""; };
+  const v = () => ({ nome:$("#dvNome",m).value.trim(), idade:parseInt($("#dvIdade",m).value,10), video:$("#dvVideo",m).value.trim(), obs:$("#dvObs",m).value.trim() });
+  const valida = k => { const x = v();
+    if(k === 0){ if(x.nome.length < 2) return "Informe o seu nome."; if(!(x.idade >= 10 && x.idade <= 99)) return "Informe a sua idade na vida real."; }
+    if(k === 1 && !divLinkOk(x.video)) return "Cole o link completo do vídeo de HL (começando com https://).";
+    if(k === 2 && x.obs.length < 10) return "Escreva por que deseja fazer parte da divisão.";
+    return ""; };
+  const mostra = () => {
+    m.querySelectorAll("[data-p]").forEach(e => e.classList.toggle("on", +e.dataset.p === passo));
+    m.querySelectorAll("[data-pi]").forEach(e => e.classList.toggle("on", +e.dataset.pi <= passo));
+    $("#dvVolta",m).textContent = passo ? "← Voltar" : "Cancelar";
+    $("#dvAvanca",m).textContent = passo === 3 ? "🦍 Enviar inscrição" : "Próximo →";
+    if(passo === 3){ const x = v(), info = divVideoInfo(x.video);
+      $("#dvRev",m).innerHTML = `<dt>ID</dt><dd>${esc(p.passaporte)}</dd><dt>Nome</dt><dd>${esc(x.nome)}</dd><dt>Idade (RL)</dt><dd>${x.idade} anos</dd>
+        <dt>Vídeo de HL</dt><dd><a href="${esc(x.video)}" target="_blank" rel="noopener noreferrer">▶ ${esc(info ? info.site : "Abrir vídeo")}</a></dd><dt>Motivação</dt><dd>${esc(x.obs)}</dd>`; }
+    err("");
+    const foco = m.querySelector(`[data-p="${passo}"] input:not([readonly]), [data-p="${passo}"] textarea`); if(foco) setTimeout(() => foco.focus(), 50);
+  };
+  const previa = () => {
+    const u = $("#dvVideo",m).value.trim(); if(u === ultimoLink) return; ultimoLink = u;
+    const box = $("#dvPrev",m), info = divLinkOk(u) ? divVideoInfo(u) : null;
+    if(!u){ box.innerHTML = `<div class="info muted">🎬 Cole o link acima para ver a prévia do seu vídeo.</div>`; return; }
+    if(!info){ box.innerHTML = `<div class="info" style="color:#f87171">⚠️ Isso não parece um link. Copie o endereço completo do vídeo.</div>`; return; }
+    box.innerHTML = info.embed
+      ? `<iframe src="${esc(info.embed)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`
+      : `<div class="info">✅ <span>Link do <b>${esc(info.site)}</b> reconhecido. Esse site não deixa mostrar o vídeo aqui; <a href="${esc(u)}" target="_blank" rel="noopener noreferrer">abra para conferir</a> se é o clipe certo.</span></div>`;
+  };
+  $("#dvVideo",m).addEventListener("input", previa); $("#dvVideo",m).addEventListener("change", previa);
   $("#dvObs",m).oninput = e => { $("#dvCont",m).textContent = `${e.target.value.length} / 1000`; };
-  $("#cancel",m).onclick = () => m.remove();
-  $("#conf",m).onclick = async () => {
-    const err = t => { $("#dvMsg",m).innerHTML = `<div class="msg err" style="font-size:12px;margin-top:8px">${esc(t)}</div>`; };
-    const nome = $("#dvNome",m).value.trim(), idade = parseInt($("#dvIdade",m).value, 10), video = $("#dvVideo",m).value.trim(), obs = $("#dvObs",m).value.trim();
-    if(nome.length < 2) return err("Informe o seu nome.");
-    if(!(idade >= 10 && idade <= 99)) return err("Informe a sua idade na vida real.");
-    if(!divLinkOk(video)) return err("Cole o link completo do vídeo de HL (começando com https://).");
-    if(obs.length < 10) return err("Escreva na observação por que deseja fazer parte da divisão.");
-    const bt = $("#conf",m); bt.disabled = true; bt.textContent = "Enviando…";
-    const dados = { uid:auth.currentUser.uid, div:d.id, nome, passaporte:String(p.passaporte), cargo:cargoExibido(p), idade, video, obs, status:"pendente", discordOk:false, criadoEm:serverTimestamp() };
+  m.querySelectorAll("input").forEach(i => i.addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); $("#dvAvanca",m).click(); } }));
+  $("#dvVolta",m).onclick = () => { if(passo === 0) return m.remove(); passo--; mostra(); };
+  $("#dvAvanca",m).onclick = async () => {
+    if(passo < 3){ const e = valida(passo); if(e) return err(e); passo++; return mostra(); }
+    for(let k = 0; k < 3; k++){ const e = valida(k); if(e){ passo = k; mostra(); return err(e); } }
+    const x = v(), bt = $("#dvAvanca",m); bt.disabled = true; bt.textContent = "Enviando…";
+    const dados = { uid:auth.currentUser.uid, div:d.id, nome:x.nome, passaporte:String(p.passaporte), cargo:cargoExibido(p), idade:x.idade, video:x.video, obs:x.obs, status:"pendente", discordOk:false, criadoEm:serverTimestamp() };
     try{
       const ref = doc(db,"inscricoesDivisao",`${d.id}_${auth.currentUser.uid}`);
       await setDoc(ref, dados);
       if(await divEnviarDiscord(dados)) await updateDoc(ref, { discordOk:true }).catch(() => {});
-      toast(`Inscrição na ${d.sigla} enviada! Acompanhe o resultado por aqui.`); m.remove();
-    }catch(e){ err(e.code === "permission-denied" ? "Não foi possível enviar: as inscrições podem ter fechado ou você já tem uma inscrição nesta divisão." : errMsg(e)); bt.disabled = false; bt.textContent = "Enviar inscrição"; }
+      m.querySelector(".foot").remove(); $("#dvMsg",m).innerHTML = "";
+      m.querySelectorAll(".dvf-passo,.dvf-passos").forEach(e => e.remove());
+      m.querySelector(".dvf-top").insertAdjacentHTML("afterend", `<div style="text-align:center;padding:10px 0 4px">
+        <div style="font-size:46px">🎖️</div><h3 style="margin:6px 0">Inscrição recebida!</h3>
+        <p class="muted" style="font-size:13px;max-width:360px;margin:0 auto 16px">A ${esc(d.sigla)} vai analisar o seu HL. Acompanhe o andamento no cartão da divisão.</p>
+        <button class="btn primary" id="dvFim">Entendido</button></div>`);
+      $("#dvFim",m).onclick = () => m.remove();
+    }catch(e){ err(e.code === "permission-denied" ? "Não foi possível enviar: as inscrições podem ter fechado ou você já tem uma inscrição nesta divisão." : errMsg(e)); bt.disabled = false; bt.textContent = "🦍 Enviar inscrição"; }
   };
+  mostra();
 }
 function divAvaliar(i, status){
   if(!i) return;
