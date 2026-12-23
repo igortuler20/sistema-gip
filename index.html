@@ -1057,15 +1057,46 @@ const divStatus = { pendente:["pendente","⏳ Em análise"], aprovado:["ok","✅
 const divLinkOk = u => /^https?:\/\/[^\s]+\.[^\s]+/i.test(u || "");
 
 function divEmbed(i){
-  const d = divCfg(i.div);
-  return { username:`Divisão ${d.sigla} · GIP`, avatar_url: d.logo ? location.origin + d.logo : location.origin + "/logo-gip.png",
-    embeds:[{ color:0x1f6bff, title:`🦍 Nova inscrição — ${d.sigla}`, url:divLinkOk(i.video) ? i.video : undefined,
-      thumbnail: d.logo ? { url: location.origin + d.logo } : undefined,
-      fields:[ { name:"Nome", value:i.nome || "—", inline:true }, { name:"ID", value:String(i.passaporte || "—"), inline:true },
-        { name:"Idade (RL)", value:String(i.idade ?? "—"), inline:true }, { name:"Cargo atual", value:i.cargo || "—", inline:true },
-        { name:"🎬 Vídeo de HL", value:i.video || "—" },
-        { name:"Por que deseja fazer parte", value:(i.obs || "—").slice(0, 1000) } ],
-      footer:{ text:"Sistema GIP · Divisões Táticas" }, timestamp:new Date().toISOString() }] };
+  const d = divCfg(i.div), logo = location.origin + (d.logo || "/logo-gip.png");
+  const host = (() => { try{ return new URL(i.video).hostname.replace(/^www\./, ""); }catch(e){ return ""; } })();
+  const onde = /medal/.test(host) ? "Medal" : /youtu/.test(host) ? "YouTube" : /twitch/.test(host) ? "Twitch" : /streamable/.test(host) ? "Streamable" : /tiktok/.test(host) ? "TikTok" : host || "link";
+  const temVideo = divLinkOk(i.video);
+  const obs = String(i.obs || "—").slice(0, 900).split("\n").map(l => `> ${l}`).join("\n");
+  return {
+    username:`Divisão ${d.sigla} · GIP`, avatar_url:logo,
+    // O link solto abaixo do cartão faz o Discord mostrar a prévia do clipe (dá para assistir sem sair)
+    content: temVideo ? `🎬 **HL de ${i.nome}** · ${i.video}` : "",
+    embeds:[{
+      color:0x1f6bff,
+      author:{ name:`NOVA INSCRIÇÃO · ${d.sigla}`, icon_url:logo },
+      title:`🪖 ${i.nome}`,
+      thumbnail:{ url:logo },
+      description:[
+        `🪪 **ID:** \`${i.passaporte}\``,
+        `🎂 **Idade (RL):** ${i.idade} anos`,
+        `🎖️ **Cargo atual:** ${i.cargo || "—"}`,
+        `🎬 **Vídeo de HL:** ${temVideo ? `[▶ Assistir no ${onde}](${i.video})` : (i.video || "—")}`,
+        "",
+        "📝 **Por que deseja fazer parte**",
+        obs,
+        "",
+        `⏳ *Aguardando análise no Sistema GIP*`,
+      ].join("\n"),
+      footer:{ text:"Sistema GIP · Divisões Táticas", icon_url:location.origin + "/logo-gip.png" },
+      timestamp:new Date().toISOString(),
+    }],
+  };
+}
+// Resultado da análise no mesmo canal da divisão
+async function divAvisarResultado(i, status, retorno){
+  try{
+    const h = (await getDoc(doc(db,"divisoesHook",i.div))).data(); if(!h?.url) return;
+    const d = divCfg(i.div), logo = location.origin + (d.logo || "/logo-gip.png"), ok = status === "aprovado";
+    await fetch(h.url, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ username:`Divisão ${d.sigla} · GIP`, avatar_url:logo,
+      embeds:[{ color: ok ? 0x22c55e : 0xef4444, author:{ name:`INSCRIÇÃO ${ok ? "APROVADA" : "RECUSADA"} · ${d.sigla}`, icon_url:logo },
+        description:[`${ok ? "✅" : "❌"} **${i.nome}** · ID \`${i.passaporte}\``, retorno ? `💬 ${retorno}` : "", `👤 Analisado por **${S.perfil.nome}**`].filter(Boolean).join("\n"),
+        footer:{ text:"Sistema GIP · Divisões Táticas", icon_url:location.origin + "/logo-gip.png" }, timestamp:new Date().toISOString() }] }) });
+  }catch(e){ console.warn("aviso resultado divisão", e); }
 }
 async function divEnviarDiscord(i){
   try{
@@ -1204,6 +1235,7 @@ function divAvaliar(i, status){
     try{
       await updateDoc(doc(db,"inscricoesDivisao",i.id), { status, retorno, avaliadoPor:S.perfil.nome, avaliadoPorUid:auth.currentUser.uid, avaliadoEm:serverTimestamp() });
       await log(`Inscrição de divisão: ${status}`, null, `${i.nome} (${i.passaporte}) · ${divCfg(i.div).sigla}${retorno ? ` · ${retorno}` : ""}`);
+      if(status !== "pendente") divAvisarResultado(i, status, retorno);
       toast("Inscrição atualizada."); m.remove();
     }catch(e){ toast(errMsg(e), true); }
   };
@@ -1226,7 +1258,10 @@ async function divConfigurar(id){
   $("#dcTeste",m).onclick = async () => {
     const u = $("#dcHook",m).value.trim(); if(!u || !hookOk(u)) return err("Cole um link de webhook do Discord válido.");
     try{ const r = await fetch(u, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ username:`Divisão ${d.sigla} · GIP`,
-        embeds:[{ color:0x1f6bff, title:`✅ Teste — inscrições da ${d.sigla}`, description:`As inscrições da ${d.sigla} feitas no Sistema GIP vão chegar neste canal.`, footer:{ text:`Teste enviado por ${S.perfil.nome}` } }] }) });
+        avatar_url:location.origin + (d.logo || "/logo-gip.png"),
+        embeds:[{ color:0x1f6bff, author:{ name:`TESTE · ${d.sigla}`, icon_url:location.origin + (d.logo || "/logo-gip.png") }, title:"✅ Canal conectado",
+          description:`As inscrições da **${d.sigla}** feitas no Sistema GIP vão chegar neste canal.`, thumbnail:{ url:location.origin + (d.logo || "/logo-gip.png") },
+          footer:{ text:`Teste enviado por ${S.perfil.nome} · Sistema GIP`, icon_url:location.origin + "/logo-gip.png" }, timestamp:new Date().toISOString() }] }) });
       r.ok ? err("Mensagem de teste enviada. Confira o canal no Discord.", true) : err(`O Discord recusou (código ${r.status}). Confira o link.`);
     }catch(e){ err("Não foi possível falar com o Discord: " + e.message); }
   };
