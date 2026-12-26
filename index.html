@@ -301,6 +301,11 @@ tr.sd-err{cursor:pointer}.sd-det{white-space:pre-wrap;font-size:11px;background:
 .rk-pd.p1 .rk-base{background:rgba(245,184,46,.18);color:#f5d48a;padding:22px 0}.rk-pd.p2 .rk-base{padding:14px 0}
 tr.rk-eu td{background:rgba(58,123,255,.1)}
 .exam,.exam *{-webkit-user-select:none;user-select:none}
+.exam.lupa .exam-enun,.exam.lupa .exam-op{filter:blur(7px);transition:filter .12s ease}
+.exam.lupa .exam-enun:hover,.exam.lupa .exam-op:hover,.exam.lupa .exam-op.sel{filter:none}
+.exam.lupa .exam-op.sel:not(:hover){filter:blur(7px)}
+.exam.cego .exam-wrap,.exam-marca.cego{visibility:hidden}
+.exam.cego::after{content:"🙈 Prova oculta";position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:#9fb0cc;background:#060b16;z-index:5}
 .exam-marca{position:fixed;inset:0;z-index:81;pointer-events:none;background-repeat:repeat}
 .exam-capa{position:fixed;inset:0;z-index:82;display:flex;align-items:center;justify-content:center;background:rgba(4,9,22,.86);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
 .exam-capa-box{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:28px 32px;text-align:center;max-width:440px;display:grid;gap:8px;justify-items:center}
@@ -2594,6 +2599,7 @@ function sinaisSuspeita(s){
   if(s.motivoEnvio === "saidas") r.push(`Prova enviada sozinha por excesso de saídas da tela (${s.saidas})`);
   else if((s.saidas || 0) >= 2) r.push(`Saiu da tela da prova ${s.saidas} vezes`);
   if(rapidas >= 5) r.push(`${rapidas} respostas em menos de 4 segundos`);
+  if((s.tentativasPrint || 0) >= 1) r.push(`Apertou tecla de print/captura ${s.tentativasPrint} vez(es)`);
   if(pct >= 90 && (s.saidas || 0) >= 1) r.push(`Nota alta (${Math.round(pct)}%) com saída da tela`);
   if(pct >= 90 && dur != null && s.duracaoMin && dur < s.duracaoMin * 60 * 0.25) r.push(`Nota alta em muito pouco tempo (${Math.round(dur)} s)`);
   return r;
@@ -2710,11 +2716,16 @@ async function provaIniciar(s){
       <li>Você terá <b>${s.duracaoMin} minutos</b> a partir de agora. O cronômetro não para.</li>
       <li>As respostas são salvas a cada clique; se a página fechar, é só voltar em <b>Continuar prova</b>.</li>
       <li>Quando o tempo acabar, a prova é enviada automaticamente.</li>
+      <li>A prova roda em <b>tela cheia</b>, só no <b>computador</b> (Chrome, Edge, Opera ou Firefox atualizados). Sair da tela cheia conta como saída.</li>
+      <li>Prints são bloqueados e registrados. Cada prova é única e rastreável: vazamento = <b>prova anulada + blacklist</b>.</li>
       <li>Aprovação com <b>${s.notaMinima}%</b> de acertos.</li>
     </ul>
     <div class="foot"><button class="btn" id="cancel">Agora não</button><button class="btn primary" id="conf">Começar agora</button></div>`);
   $("#cancel",m).onclick = () => m.remove();
   $("#conf",m).onclick = async () => {
+    const nav = navegadorProva();
+    if(!nav.ok){ alert(`Não é possível começar a prova neste navegador.\n\n${nav.motivo}\n\nAbra o site no Google Chrome, Edge, Opera ou Firefox atualizados, no computador, e tente de novo.`); return; }
+    try{ await telaCheia(); }catch(e){ alert("A prova precisa ficar em tela cheia. Permita a tela cheia e clique em Começar de novo."); return; }
     $("#conf",m).disabled = true;
     try{
       await updateDoc(doc(db,"solicitacoes",s.id), { status:"em_andamento", iniciadoEm:serverTimestamp(), respostas:Array(s.nQuestoes).fill(-1) });
@@ -2725,10 +2736,39 @@ async function provaIniciar(s){
   };
 }
 
+// Só deixa fazer a prova em navegador de computador atual e "honesto"
+// (bloqueia celular, modo de compatibilidade, navegador antigo, identificação falsa e automação)
+function navegadorProva(){
+  const ua = navigator.userAgent || "", uad = navigator.userAgentData;
+  const info = (uad?.brands || []).filter(b => !/not.?a.?brand/i.test(b.brand)).map(b => `${b.brand} ${b.version}`).join(", ") || ua.slice(0, 160);
+  const r = motivo => ({ ok:false, motivo, info });
+  if(document.documentMode) return r("O navegador está em modo de compatibilidade (Internet Explorer).");
+  if(navigator.webdriver) return r("Navegador controlado por programa de automação.");
+  if(uad?.mobile || /Android|iPhone|iPad|iPod|Mobile|Silk|Kindle/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua)))
+    return r("A prova só pode ser feita no computador, não no celular ou tablet.");
+  const recursos = typeof structuredClone === "function" && typeof Array.prototype.at === "function" && !!window.CSS?.supports?.("selector(:has(a))")
+    && typeof document.documentElement.requestFullscreen === "function" && "onfullscreenchange" in document;
+  if(!recursos) return r("Navegador desatualizado ou em modo de compatibilidade.");
+  const v = re => +((ua.match(re) || [])[1] || 0);
+  const ch = v(/Chrome\/(\d+)/), ff = v(/Firefox\/(\d+)/);
+  if(/Chrome\//.test(ua)){
+    if(ch < 115) return r(`Versão antiga do navegador (Chrome ${ch}).`);
+    // identificação falsa: diz ser Chrome mas não é (ou o número não bate com o motor)
+    if(!uad || !window.chrome) return r("O navegador está informando uma identificação falsa (modo de compatibilidade ou emulação).");
+    const marca = (uad.brands || []).find(b => /Chromium|Google Chrome|Microsoft Edge|Opera/.test(b.brand));
+    if(marca && Math.abs(+marca.version - ch) > 1) return r("A versão informada pelo navegador não confere (emulação de outro navegador).");
+  } else if(/Firefox\//.test(ua)){
+    if(ff < 115) return r(`Versão antiga do navegador (Firefox ${ff}).`);
+    if(uad || window.chrome) return r("O navegador está informando uma identificação falsa.");
+  } else return r("Use Google Chrome, Microsoft Edge, Opera ou Firefox atualizados no computador.");
+  return { ok:true, info };
+}
+const telaCheia = () => { try{ return document.documentElement.requestFullscreen({ navigationUI:"hide" }); }catch(e){ return Promise.reject(e); } };
+
 // Marca d'água com nome e ID do aluno (desestimula fotos e prints da prova)
 function marcaDagua(t){
   const e = String(t).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;" })[c]);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="460" height="230"><g transform="rotate(-20 230 115)" font-family="Inter,Arial,sans-serif" font-weight="700" font-size="17" fill="rgba(255,255,255,0.075)"><text x="20" y="90">${e}</text><text x="150" y="200">${e}</text></g></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="230"><g transform="rotate(-18 300 115)" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="15" fill="rgba(255,255,255,0.13)" stroke="rgba(0,0,0,0.10)" stroke-width="0.6"><text x="10" y="80">${e}</text><text x="190" y="200">${e}</text></g></svg>`;
   return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 }
 async function provaAbrir(s, local){
@@ -2747,15 +2787,20 @@ async function provaAbrir(s, local){
   // Métricas para a GIP: segundos em cada questão, trocas de resposta e saídas da tela
   const ok_ = (a, v) => Array.isArray(a) && a.length===n ? a.map(x => +x||0) : Array(n).fill(v);
   const tempos = ok_(s.tempos, 0), trocas = ok_(s.trocas, 0);
-  let saidas = +s.saidas || 0, tIni = Date.now();
+  let saidas = +s.saidas || 0, tIni = Date.now(), tentPrint = +s.tentativasPrint || 0;
+  const nav = navegadorProva();
+  if(!nav.ok && !local){ toast(nav.motivo, true); }
   // ---- Proteções contra cola: a prova some quando o aluno sai da tela; a 3ª saída envia a prova
   const MAX_SAIDAS = (S.acad.provas.find(x => x.id === s.provaId) || {}).maxSaidas || 3;
   let fora = false, saidaContada = false, dialogo = false, tFora = null;
   const acumular = () => { const agora = Date.now(); if(!document.hidden && !fora) tempos[atual] += (agora - tIni)/1000; tIni = agora; };
-  const metricas = () => ({ tempos: tempos.map(t => Math.round(t)), trocas:[...trocas], saidas });
+  const metricas = () => ({ tempos: tempos.map(t => Math.round(t)), trocas:[...trocas], saidas, tentativasPrint:tentPrint, navegador:String(nav.info || "").slice(0, 200) });
   const ov = document.createElement("div"); ov.className = "exam";
   const marca = document.createElement("div"); marca.className = "exam-marca";
-  marca.style.backgroundImage = `url("${marcaDagua(`${S.perfil.nome} · ID ${S.perfil.passaporte}`)}")`;
+  const codigoProva = String(s.id).slice(-6).toUpperCase();
+  const pintarMarca = () => { marca.style.backgroundImage = `url("${marcaDagua(`${S.perfil.nome} · ID ${S.perfil.passaporte} · ${codigoProva} · ${new Date().toLocaleString("pt-BR",{ day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" })}`)}")`; };
+  pintarMarca(); const relMarca = setInterval(pintarMarca, 60000);
+  ov.classList.add("lupa");   // texto embaçado: só fica nítida a linha em que o mouse está
   const capa = document.createElement("div"); capa.className = "exam-capa hidden";
   document.body.append(ov, marca, capa); document.body.style.overflow = "hidden";
   const sair = () => {
@@ -2767,8 +2812,16 @@ async function provaAbrir(s, local){
     clearTimeout(tFora);
     tFora = setTimeout(() => { if(!fora || saidaContada || enviado) return; saidaContada = true; saidas++; salvar(); if(saidas >= MAX_SAIDAS) enviar("saidas"); }, 1000);
   };
+  const emTelaCheia = () => !!document.fullscreenElement;
   const voltar = () => {
     if(enviado || !fora || document.hidden || !document.hasFocus()) return;
+    if(!emTelaCheia()){   // voltou para a janela, mas fora da tela cheia: só continua ao reentrar
+      capa.innerHTML = `<div class="exam-capa-box alerta"><div style="font-size:40px">🖥️</div><h2>Volte para a tela cheia</h2>
+        <p>A prova só aparece em tela cheia.${saidaContada ? ` Saída <b>${saidas} de ${MAX_SAIDAS}</b> registrada.` : ""}</p>
+        <button class="btn primary" id="exFs">Voltar à tela cheia</button></div>`;
+      $("#exFs", capa).onclick = () => telaCheia().then(() => setTimeout(voltar, 150)).catch(() => {});
+      return;
+    }
     fora = false; tIni = Date.now(); clearTimeout(tFora);
     if(!saidaContada){ capa.classList.add("hidden"); return; }
     saidaContada = false;
@@ -2778,6 +2831,26 @@ async function provaAbrir(s, local){
       <button class="btn primary" id="exVolta">Voltar à prova</button></div>`;
     $("#exVolta", capa).onclick = () => { capa.classList.add("hidden"); tIni = Date.now(); };
   };
+  const pedirFs = () => setTimeout(() => { if(fora && !enviado && !document.hidden && document.hasFocus()) voltar(); }, 60);
+  const aoFs = () => { if(enviado) return; if(emTelaCheia()) voltar(); else { sair(); pedirFs(); } };
+  // Teclas de captura (Windows, Print, Alt+Print, Win+Shift+S, Game Bar…): a prova some na hora em que a tecla desce
+  let cega = null;
+  const ESC_PRINT = ["meta","os","printscreen","snapshot","super","hyper"];
+  const tecladoPrint = e => {
+    if(enviado) return;
+    const k = (e.key || "").toLowerCase(), cod = (e.code || "").toLowerCase();
+    const suspeita = ESC_PRINT.includes(k) || cod.startsWith("meta") || cod === "printscreen" || (e.shiftKey && (e.metaKey || e.ctrlKey) && ["s","3","4","5"].includes(k));
+    if(!suspeita) return;
+    if(e.type === "keydown"){
+      ov.classList.add("cego"); marca.classList.add("cego");
+      if(!e.repeat){ tentPrint++; salvar(); }
+      if(k === "printscreen" || cod === "printscreen"){ try{ navigator.clipboard?.writeText("Prova GIP: captura bloqueada e registrada"); }catch(x){} }
+    }
+    clearTimeout(cega); cega = setTimeout(() => { cega = null; ov.classList.remove("cego"); marca.classList.remove("cego"); }, e.type === "keyup" ? 900 : 4000);
+  };
+  // Mouse fora da janela (indo para a barra de tarefas ou outra tela): prova embaçada
+  const mouseFora = e => { if(!e.relatedTarget && !enviado) ov.classList.add("cego"); };
+  const mouseDentro = () => { if(!enviado && !cega) ov.classList.remove("cego"); };
   const aoVis = () => document.hidden ? sair() : voltar();
   // Bloqueia copiar, selecionar, botão direito, imprimir e salvar enquanto a prova está aberta
   const bloquear = e => { if(!enviado) e.preventDefault(); };
@@ -2792,7 +2865,16 @@ async function provaAbrir(s, local){
   EVB.forEach(t => document.addEventListener(t, bloquear, true));
   document.addEventListener("keydown", teclas, true); document.addEventListener("keyup", teclas, true);
   document.addEventListener("visibilitychange", aoVis); window.addEventListener("blur", sair); window.addEventListener("focus", voltar);
+  document.addEventListener("fullscreenchange", aoFs);
+  window.addEventListener("keydown", tecladoPrint, true); window.addEventListener("keyup", tecladoPrint, true);
+  document.addEventListener("mouseout", mouseFora); document.addEventListener("mouseover", mouseDentro);
+  if(!emTelaCheia()) setTimeout(() => { if(!emTelaCheia() && !enviado){ fora = false; sair(); pedirFs(); } }, 300);
   const desligarProtecoes = () => {
+    clearInterval(relMarca); clearTimeout(cega);
+    document.removeEventListener("fullscreenchange", aoFs);
+    window.removeEventListener("keydown", tecladoPrint, true); window.removeEventListener("keyup", tecladoPrint, true);
+    document.removeEventListener("mouseout", mouseFora); document.removeEventListener("mouseover", mouseDentro);
+    if(document.fullscreenElement) document.exitFullscreen().catch(() => {});
     clearTimeout(tFora); EVB.forEach(t => document.removeEventListener(t, bloquear, true));
     document.removeEventListener("keydown", teclas, true); document.removeEventListener("keyup", teclas, true);
     document.removeEventListener("visibilitychange", aoVis); window.removeEventListener("blur", sair); window.removeEventListener("focus", voltar);
@@ -2808,7 +2890,7 @@ async function provaAbrir(s, local){
         <img src="${LOGO}" alt=""><div class="exam-tit"><b>${esc(s.provaTitulo)}${local?` <span class="badge warn">🧪 MODO TESTE</span>`:""}</b><small>${esc(S.perfil.nome)} · ID ${esc(S.perfil.passaporte)}</small></div>
         <div class="exam-timer" id="exTimer">--:--</div>
       </div>
-      <div class="exam-aviso">Não saia desta tela: as saídas ficam registradas e a ${MAX_SAIDAS}ª saída envia a prova. Copiar e imprimir estão bloqueados.</div>
+      <div class="exam-aviso">Não saia da tela cheia: as saídas ficam registradas e a ${MAX_SAIDAS}ª envia a prova. Print e cópia são bloqueados e registrados. Passe o mouse sobre o texto para ler.</div>
       <div class="exam-prog"><b style="width:${resp_*100/n}%"></b></div>
       <div class="exam-wrap">
         <div class="exam-nav">${Q.map((_,i)=>`<button data-q="${i}" class="${i===atual?"cur":""} ${resp[i]>=0?"done":""}">${i+1}</button>`).join("")}</div>
@@ -3214,7 +3296,8 @@ function histHTML(lista, q){
     <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap">
       <select class="input" id="histFiltro" style="max-width:220px">${opt("todos","Todos os resultados")}${opt("aprov","Só aprovados")}${opt("reprov","Só reprovados")}${opt("anul","Só anuladas")}${opt("pend","Aguardando correção")}</select>
       <span class="muted" style="font-size:12px">${L.length} prova(s) feita(s)${q?" para essa busca":""} · ${new Set(L.map(s=>s.uid)).size} oficial(is)</span>
-      <button class="btn sm" id="histCsv" style="margin-left:auto">⬇ Exportar CSV</button>
+      <button class="btn sm" id="histRastro" style="margin-left:auto" title="Descobre de quem era a prova de um print que vazou">🔎 Rastrear vazamento</button>
+      <button class="btn sm" id="histCsv">⬇ Exportar CSV</button>
     </div>
     ${!L.length ? `<div class="card empty">${q ? "Nenhuma prova encontrada para essa busca." : "Nenhuma prova feita ainda."}</div>` : `<div class="card" style="padding:0;overflow:auto"><table class="tbl"><thead><tr>
       <th>Oficial</th><th>Prova</th><th>Feita em</th><th>Nota</th><th>Resultado</th><th>Tempo</th><th>Saídas</th><th></th></tr></thead><tbody>
@@ -3230,12 +3313,61 @@ function histHTML(lista, q){
           ${s.status==="corrigida" && !s.aprovado ? `<button class="btn sm" data-lib="${esc(s.id)}" title="Remove a espera para uma nova tentativa">Liberar nova tentativa</button>` : ""}</td></tr>`; }).join("")}
     </tbody></table></div>`}`;
 }
+// Rastreador de vazamento: cada prova tem questões, ordem e alternativas embaralhadas só dela.
+// Com um trecho da questão do print (e, se der, o começo das alternativas na ordem em que aparecem), acha a prova de origem.
+const normTxt = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+function rastrearVazamento(){
+  const m = modal(`<h3>🔎 Rastrear vazamento de prova</h3>
+    <p class="muted" style="font-size:12.5px;margin-bottom:12px">Copie do print um trecho da <b>questão</b> e, se aparecerem, o começo das <b>alternativas na ordem em que estão no print</b>. Como cada prova tem a sua ordem, o site encontra de quem era. O código de 6 letras da marca d'água também serve.</p>
+    <div class="field"><label>Código da marca d'água (opcional)</label><input class="input" id="rzCod" maxlength="6" placeholder="Ex.: 4F9KQZ" style="max-width:160px;text-transform:uppercase"></div>
+    <div class="field"><label>Trecho da questão</label><input class="input" id="rzQ" placeholder="Ex.: O P1 só modula quando"></div>
+    <div class="row2">${"ABCD".split("").map(l => `<div class="field"><label>Alternativa ${l} (começo)</label><input class="input" data-rzop="${l}" placeholder="opcional"></div>`).join("")}</div>
+    <div id="rzRes"></div>
+    <div class="foot"><button class="btn" id="cancel">Fechar</button><button class="btn primary" id="conf">Procurar</button></div>`);
+  $("#cancel",m).onclick = () => m.remove();
+  $("#conf",m).onclick = async () => {
+    const cod = $("#rzCod",m).value.trim().toUpperCase(), q = normTxt($("#rzQ",m).value), ops = [...m.querySelectorAll("[data-rzop]")].map(i => normTxt(i.value));
+    const res = $("#rzRes",m);
+    if(cod){
+      const s = S.acad.solic.find(x => String(x.id).slice(-6).toUpperCase() === cod);
+      res.innerHTML = s ? `<div class="msg warn" style="margin-top:10px">Código <b>${esc(cod)}</b> = prova de <b>${esc(s.nome)}</b> (ID ${esc(s.passaporte)}) · ${esc(s.provaTitulo)} · ${fmtHora(s.horario)}</div>`
+        : `<div class="msg info" style="margin-top:10px">Nenhuma prova com esse código.</div>`;
+      if(!q) return;
+    }
+    if(q.length < 8){ res.innerHTML += `<div class="msg err" style="margin-top:10px">Escreva pelo menos umas 3 palavras da questão.</div>`; return; }
+    const bt = $("#conf",m); bt.disabled = true; bt.textContent = "Procurando…";
+    S.acad.cadCache ||= {};
+    const alvo = S.acad.solic.filter(x => ["em_andamento","enviada","corrigida"].includes(x.status));
+    let lidos = 0;
+    for(let i = 0; i < alvo.length; i += 8) await Promise.all(alvo.slice(i, i+8).map(async x => {
+      if(S.acad.cadCache[x.id]) return;
+      try{ S.acad.cadCache[x.id] = (await getDoc(doc(db,"solicitacoes",x.id,"privado","caderno"))).data()?.questoes || []; }catch(e){ S.acad.cadCache[x.id] = []; }
+      lidos++; bt.textContent = `Procurando… ${lidos}/${alvo.length}`;
+    }));
+    const achados = [];
+    alvo.forEach(x => (S.acad.cadCache[x.id] || []).forEach((qq, pos) => {
+      if(!normTxt(qq.q).includes(q)) return;
+      const opN = (qq.op || []).map(normTxt), dadas = ops.map((o,k) => [o,k]).filter(([o]) => o);
+      const bate = dadas.filter(([o,k]) => opN[k] && opN[k].startsWith(o.slice(0, 30))).length;
+      if(dadas.length && bate < dadas.length) return;
+      achados.push({ x, pos, bate, dadas:dadas.length });
+    }));
+    bt.disabled = false; bt.textContent = "Procurar";
+    const fortes = achados.filter(a => a.dadas > 0);
+    res.innerHTML = !achados.length ? `<div class="msg info" style="margin-top:10px">Nenhuma prova tinha essa questão${ops.some(Boolean) ? " com as alternativas nessa ordem" : ""}.</div>`
+      : `<div class="msg ${fortes.length === 1 ? "warn" : "info"}" style="margin-top:10px">${fortes.length === 1 ? "🎯 <b>Prova de origem encontrada:</b>" : `${achados.length} prova(s) com essa questão${ops.some(Boolean) ? "" : " — preencha as alternativas na ordem do print para apontar uma só"}:`}</div>
+        <div style="max-height:240px;overflow:auto">${achados.slice(0, 30).map(a => `<div style="padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px">
+          <b>${esc(a.x.nome)}</b> · ID ${esc(a.x.passaporte)} · ${esc(a.x.provaTitulo)} · ${fmtHora(a.x.horario)} · questão ${a.pos + 1} · código ${esc(String(a.x.id).slice(-6).toUpperCase())}
+          ${a.dadas ? ` · <span style="color:#4ade80">${a.bate}/${a.dadas} alternativas na mesma ordem</span>` : ""}</div>`).join("")}</div>`;
+  };
+}
 function histLigar(body, lista){
   const ach = id => S.acad.solic.find(x => x.id===id);
   const f = $("#histFiltro"); if(f) f.onchange = e => { S.acad.histFiltro = e.target.value; render(); };
   body.querySelectorAll("[data-hdet]").forEach(b => b.onclick = () => { const s = ach(b.dataset.hdet), nt = s && notaDe(s);
     if(!s) return;
     solDetalhes(s.status==="corrigida" || !nt ? s : { ...s, acertosQtd:nt.qtd, aprovado:nt.aprov, previa:true }); });
+  const rz = $("#histRastro"); if(rz) rz.onclick = () => rastrearVazamento();
   const c = $("#histCsv"); if(c) c.onclick = () => {
     const L = lista.slice().sort((a,b) => quandoFeita(b) - quandoFeita(a));
     const linhas = [["Nome","ID","Cargo","Prova","Feita em","Acertos","Questões","Nota %","Resultado","Situação","Tempo (s)","Duração (min)","Saídas","Envio","Aprovada/agendada por"]].concat(L.map(s => {
@@ -3500,11 +3632,13 @@ async function solDetalhes(s){
         <div><span>Média por questão</span><b>${total!=null && s.nQuestoes ? fmtSeg(total/s.nQuestoes) : "—"}</b></div>
         <div><span>Trocas de resposta</span><b>${temTempo ? trocasT : "—"}</b></div>
         <div><span>Saídas da tela</span><b class="${(s.saidas||0)>2?"alerta":""}">${s.saidas!=null ? s.saidas : "—"}</b></div>
+        <div><span>Teclas de print</span><b class="${(s.tentativasPrint||0)>0?"alerta":""}">${s.tentativasPrint!=null ? s.tentativasPrint : "—"}</b></div>
         <div><span>Em branco</span><b>${brancos}</b></div>
       </div>
     </div>
     ${s.anulada ? `<div class="msg err" style="margin-bottom:10px"><b>⛔ Prova anulada</b> por ${esc(s.anuladaPor || "—")} em ${fmtHora(s.anuladaEm)}: ${esc(s.motivoAnulacao || "")}</div>` : ""}
     ${sinaisSuspeita(s).length ? `<div class="msg warn" style="margin-bottom:10px"><b>⚠️ Revisar:</b> ${sinaisSuspeita(s).map(esc).join(" · ")}</div>` : ""}
+    ${s.navegador ? `<div class="muted" style="font-size:12px;margin-bottom:4px">Navegador: ${esc(s.navegador)} · código da prova <b>${esc(String(s.id).slice(-6).toUpperCase())}</b></div>` : ""}
     ${s.motivoEnvio ? `<div class="muted" style="font-size:12px;margin-bottom:6px">Envio: ${({aluno:"pelo aluno", tempo:"tempo esgotado", saidas:"automático por saídas da tela"})[s.motivoEnvio] || s.motivoEnvio}</div>` : ""}
     ${temTempo ? `<div class="det-obs">
       ${lentas.length ? `<span>⏱ Mais demoradas: ${lentas.map(r => `Q${r.n} (${fmtSeg(r.tempo)}${r.ok?"":" ✗"})`).join(", ")}</span>` : ""}

@@ -60,6 +60,8 @@ const ins = { uid:"mil", div:"cot", nome:"Joao", passaporte:"10", cargo:"Soldado
 const cotSemCfg = mock("exists", "divisoes/cot", false), coreFechada = [mock("exists", "divisoes/core", true), mock("get", "divisoes/core", { data:{ aberta:false } })];
 const cotFechada = [mock("exists", "divisoes/cot", true), mock("get", "divisoes/cot", { data:{ aberta:false } })];
 const casos = [
+  caso("prova: salva tentativas de print e navegador", "ALLOW", "mil", "update", "solicitacoes/s1", { novo:{ ...emAnd, respostas:[0,1,2], tentativasPrint:2, navegador:"Google Chrome 131" }, atual:emAnd }),
+  caso("prova: navegador gigante recusado", "DENY", "mil", "update", "solicitacoes/s1", { novo:{ ...emAnd, respostas:[0,1,2], navegador:"x".repeat(300) }, atual:emAnd }),
   caso("divisão: militar se inscreve na COT", "ALLOW", "mil", "create", "inscricoesDivisao/cot_mil", { novo:ins, mocks:[cotSemCfg] }),
   caso("divisão: id do documento tem que ser o dele", "DENY", "mil", "create", "inscricoesDivisao/cot_mil2", { novo:ins, mocks:[cotSemCfg] }),
   caso("divisão: não se inscreve com ID de outro", "DENY", "mil", "create", "inscricoesDivisao/cot_mil", { novo:{ ...ins, passaporte:"11" }, mocks:[cotSemCfg] }),
