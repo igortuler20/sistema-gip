@@ -1,7 +1,9 @@
 #!/bin/bash
 # Publica o site e as regras no Firebase (rodar no Cloud Shell, dentro da pasta do repositório)
 set -e
-mkdir -p public && cp index.html logo-gip.png logo-cot.png public/
+mkdir -p public && cp index.html recomendacao.html logo-gip.png logo-cot.png public/
+# endereço do Worker do painel de recomendação (não é segredo)
+[ -s recomendacao/api-url.txt ] && sed -i "s#__API_RECOMENDACAO__#$(tr -d ' \n' < recomendacao/api-url.txt)#" public/recomendacao.html
 # carimba a versão (data e commit) que aparece no painel de Saúde
 sed -i "s/__VERSAO__/$(TZ=America/Sao_Paulo date +%Y-%m-%d)-$(git rev-parse --short HEAD)/g" public/index.html
 [ -d videos ] && mkdir -p public/videos && cp videos/* public/videos/ || true

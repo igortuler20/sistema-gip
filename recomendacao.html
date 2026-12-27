@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recomendação GIP · COT / CORE</title>
+<link rel="icon" href="/logo-gip.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#05070B; --bg2:#081323; --panel:#0C1626; --panel2:#111D31; --line:#1A2840;
+  --blue:#1252C5; --blue2:#0066FF; --text:#F2F5FA; --muted:#8C97A8; --soft:#C0C7D1;
+  --ok:#1FB86A; --warn:#E5A524; --bad:#E5484D; --dc:#5865F2; --r:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;min-height:100vh;
+  background-image:radial-gradient(ellipse at 15% -10%,#0d2a5a55,transparent 55%),radial-gradient(ellipse at 100% 110%,#1252c522,transparent 50%),
+  repeating-linear-gradient(0deg,#ffffff03 0 1px,transparent 1px 34px),repeating-linear-gradient(90deg,#ffffff03 0 1px,transparent 1px 34px)}
+h1,h2,h3,.rj{font-family:Rajdhani,Inter,sans-serif;letter-spacing:.5px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1080px;margin:0 auto;padding:22px 18px 60px}
+.muted{color:var(--muted)} .small{font-size:12px}
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:9px 14px;font-weight:600;transition:.15s}
+.btn:hover{border-color:#2a3d5e;background:#16243c}
+.btn.pri{background:var(--blue);border-color:var(--blue)} .btn.pri:hover{background:var(--blue2)}
+.btn.ok{background:#12482f;border-color:#1c6b45} .btn.bad{background:#4a1a1d;border-color:#6d2629} .btn.warn{background:#4a3710;border-color:#6d5018}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.dc{text-decoration:none;color:#fff;background:var(--dc);border-color:var(--dc);display:inline-flex;align-items:center;gap:10px;padding:13px 22px;font-size:15px}
+.btn.dc:hover{background:#4752c4}
+input,select,textarea{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue2)}
+textarea{min-height:110px;resize:vertical}
+label{display:block;font-size:12px;color:var(--soft);font-weight:600;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.6px}
+
+/* login */
+.hero{min-height:calc(100vh - 80px);display:grid;place-items:center;text-align:center}
+.hero-card{max-width:460px;padding:38px 30px;background:linear-gradient(180deg,#0c1626ee,#081323ee);border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 80px #0008}
+.hero img{width:96px;height:96px;object-fit:contain;filter:drop-shadow(0 0 22px #1252c588)}
+.hero h1{font-size:34px;margin:14px 0 4px}
+.hero p{color:var(--soft);margin-bottom:24px}
+.chips{display:flex;gap:8px;justify-content:center;margin:0 0 22px}
+.chip{font-family:Rajdhani;font-weight:700;letter-spacing:1px;border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:13px;background:var(--bg2)}
+.alerta{background:#4a1a1d;border:1px solid #6d2629;border-radius:10px;padding:10px 12px;margin-bottom:16px;color:#ffd7d8;font-size:13px}
+
+/* topo */
+.top{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.top .logo{width:46px;height:46px;object-fit:contain}
+.top h1{font-size:24px;line-height:1.1} .top .sub{font-size:12px;color:var(--muted)}
+.eu{margin-left:auto;display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 6px 5px 14px}
+.eu img{width:32px;height:32px;border-radius:50%}
+.tag{font-family:Rajdhani;font-weight:700;font-size:11px;letter-spacing:.8px;border-radius:6px;padding:1px 7px;border:1px solid}
+.tag.gip{color:#7fb0ff;border-color:#1f4a8f;background:#0c2246} .tag.cot{color:#ffcf7a;border-color:#6d5018;background:#2c2008}
+.tag.core{color:#ff9aa0;border-color:#6d2629;background:#2c0d10} .tag.admin{color:#d7b8ff;border-color:#4b2f78;background:#1d1230}
+
+/* abas */
+.abas{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:18px;flex-wrap:wrap}
+.aba{background:none;border:0;border-bottom:2px solid transparent;padding:10px 14px;color:var(--muted);font-weight:600}
+.aba.on{color:var(--text);border-color:var(--blue2)}
+.aba .n{background:var(--blue);color:#fff;border-radius:999px;font-size:11px;padding:0 7px;margin-left:6px}
+
+/* resumo */
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;cursor:pointer;transition:.15s}
+.card:hover,.card.on{border-color:var(--blue2)}
+.card b{font-family:Rajdhani;font-size:28px;display:block;line-height:1}
+.card span{font-size:12px;color:var(--muted)}
+.filtros{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+.filtros select,.filtros input{width:auto;padding:7px 10px}
+.filtros input{flex:1;min-width:160px}
+
+/* item */
+.item{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.item.s-pendente{border-left-color:var(--warn)} .item.s-aprovado{border-left-color:var(--ok)} .item.s-integrado{border-left-color:#d4a72c}
+.item.s-recusado{border-left-color:var(--bad)} .item.s-vencida,.item.s-revogada{border-left-color:#4a5568;opacity:.8}
+.item-h{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.item-h img.av{width:48px;height:48px;border-radius:50%;border:2px solid var(--line)}
+.item-h .nm{font-weight:700;font-size:16px}
+.st{margin-left:auto;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid}
+.st.pendente{color:#ffd27a;border-color:#6d5018;background:#2c2008} .st.aprovado{color:#7ff0b4;border-color:#1c6b45;background:#0c2a1c}
+.st.integrado{color:#ffe08a;border-color:#8a6d1c;background:#2f2508} .st.recusado{color:#ff9aa0;border-color:#6d2629;background:#2c0d10}
+.st.vencida,.st.revogada{color:var(--muted);border-color:#334;background:#111823}
+.just{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:12px 0;white-space:pre-wrap;color:var(--soft)}
+.meta{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.meta b{color:var(--soft);font-weight:600}
+.tl{display:flex;gap:0;margin:12px 0 2px;font-size:11px;color:var(--muted);flex-wrap:wrap}
+.tl div{padding:2px 10px 2px 0;position:relative}
+.tl div+div::before{content:"›";margin-right:10px;color:#3a4a66}
+.tl b{color:var(--soft)}
+.acoes{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.vazio{text-align:center;padding:50px 20px;color:var(--muted);border:1px dashed var(--line);border-radius:var(--r)}
+
+/* nova */
+.form{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:680px}
+.divsel{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.divop{border:2px solid var(--line);border-radius:12px;padding:14px;background:var(--bg2);text-align:center;cursor:pointer;transition:.15s}
+.divop:hover{border-color:#2a3d5e} .divop.on{border-color:var(--blue2);background:#0c2246}
+.divop img{width:54px;height:54px;object-fit:contain} .divop .sg{font-family:Rajdhani;font-weight:700;font-size:22px;letter-spacing:1px}
+.divop .ph{width:54px;height:54px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:#1a1f2c;font-family:Rajdhani;font-weight:700}
+.res{border:1px solid var(--line);border-radius:10px;margin-top:6px;max-height:260px;overflow:auto;background:var(--bg2)}
+.res div{display:flex;gap:10px;align-items:center;padding:8px 10px;cursor:pointer}
+.res div:hover{background:#0f1c31}
+.res img,.escolhido img{width:32px;height:32px;border-radius:50%}
+.escolhido{display:flex;gap:10px;align-items:center;background:#0c2246;border:1px solid #1f4a8f;border-radius:10px;padding:8px 10px}
+.escolhido .x{margin-left:auto}
+.cnt{text-align:right;font-size:11px;color:var(--muted);margin-top:4px}
+.msg{margin-top:12px;font-size:13px}
+.msg.bad{color:#ff9aa0} .msg.ok{color:#7ff0b4}
+
+/* modal */
+.modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:50;padding:16px}
+.modal>div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;width:min(460px,100%)}
+.modal h3{font-size:20px;margin-bottom:6px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 16px;z-index:60;box-shadow:0 10px 30px #0008}
+.carreg{display:grid;place-items:center;min-height:70vh;color:var(--muted)}
+@media(max-width:760px){.cards{grid-template-columns:repeat(3,1fr)} .top{flex-wrap:wrap} .eu{margin-left:0;width:100%} .eu button{margin-left:auto} .top h1{font-size:20px} .filtros input{min-width:100%;order:9}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="carreg">Carregando…</div></div>
+<script>
+// Endereço do Worker da Cloudflare (preenchido depois de criar o Worker)
+const API = "__API_RECOMENDACAO__";
+
+const DIVS = { cot:{ sigla:"COT", logo:"/logo-cot.png" }, core:{ sigla:"CORE", logo:"" } };
+const ST = { pendente:"⏳ Pendente", aprovado:"✅ Aprovado", integrado:"🎖️ Integrado", recusado:"❌ Recusado", vencida:"⌛ Vencida", revogada:"↩️ Revogada" };
+const ACAO_TXT = { recomendado:"Recomendado", aprovado:"Aprovado", integrado:"Integrado", recusado:"Recusado", revogada:"Revogada" };
+const S = { tok:null, eu:null, recs:[], aba:"lista", filtroSt:"pendente", filtroDiv:"todas", busca:"", nova:{ div:"", membro:null, res:[], q:"" }, erro:"" };
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const data = ms => ms ? new Date(ms).toLocaleString("pt-BR", { day:"2-digit", month:"2-digit", year:"2-digit", hour:"2-digit", minute:"2-digit" }) : "—";
+const dias = ms => Math.max(0, Math.ceil((ms - Date.now()) / 864e5));
+const toast = t => { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 3200); };
+
+async function api(caminho, opts = {}) {
+  const r = await fetch(API + caminho, { ...opts, headers:{ Authorization:"Bearer " + S.tok, ...(opts.body ? { "Content-Type":"application/json" } : {}) } });
+  const j = await r.json().catch(() => ({ erro:"Resposta inválida do servidor." }));
+  if (r.status === 401) { sair(j.erro); throw new Error(j.erro); }
+  if (!r.ok) throw new Error(j.erro || "Erro " + r.status);
+  return j;
+}
+function sair(msg) { localStorage.removeItem("gip_rec_tok"); S.tok = null; S.eu = null; S.erro = msg || ""; render(); }
+
+// ---------- início ----------
+async function iniciar() {
+  if (API.startsWith("__")) { $("#app").innerHTML = `<div class="hero"><div class="hero-card"><img src="/logo-gip.png" alt=""><h1>Recomendação GIP</h1><p>Painel em configuração. Volte em breve.</p></div></div>`; return; }
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get("t")) localStorage.setItem("gip_rec_tok", h.get("t"));
+  if (h.get("erro")) S.erro = h.get("erro");
+  if (location.hash) history.replaceState(null, "", location.pathname);
+  S.tok = localStorage.getItem("gip_rec_tok");
+  if (!S.tok) return render();
+  try { S.eu = await api("/api/eu"); if (temAcesso()) await carregar(); } catch (e) { if (S.tok) S.erro = e.message; }
+  if (S.eu && !S.eu.perms.gip && S.aba === "nova") S.aba = "lista";
+  render();
+}
+const temAcesso = () => S.eu && (S.eu.perms.gip || S.eu.perms.cot || S.eu.perms.core);
+async function carregar() { S.recs = await api("/api/recomendacoes"); }
+
+// ---------- telas ----------
+function render() {
+  const app = $("#app");
+  if (!S.tok || !S.eu) {
+    app.innerHTML = `<div class="hero"><div class="hero-card">
+      <img src="/logo-gip.png" alt="GIP">
+      <h1>Recomendação GIP</h1>
+      <div class="chips"><span class="chip">COT</span><span class="chip">CORE</span></div>
+      <p>As divisões táticas recrutam <b>somente por recomendação da GIP</b>. Entre com sua conta do Discord do servidor da corporação.</p>
+      ${S.erro ? `<div class="alerta">${esc(S.erro)}</div>` : ""}
+      <a class="btn dc" href="${API}/login" id="entrar">
+        <svg width="22" height="17" viewBox="0 0 71 55" fill="#fff"><path d="M60.1 4.9A58.5 58.5 0 0 0 45.6.4a40 40 0 0 0-1.8 3.7 54 54 0 0 0-16.2 0A39 39 0 0 0 25.7.4 58.4 58.4 0 0 0 11.2 4.9C2 18.6-.5 32 .7 45.2a58.8 58.8 0 0 0 18 9.1 43 43 0 0 0 3.8-6.2 38 38 0 0 1-6-2.9l1.5-1.1a42 42 0 0 0 35.9 0l1.5 1.1a38 38 0 0 1-6 2.9 43 43 0 0 0 3.8 6.2 58.6 58.6 0 0 0 18-9.1c1.5-15.3-2.5-28.6-10.4-40.3ZM23.7 37.1c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2 6.5 3.3 6.4 7.2c0 4-2.8 7.2-6.4 7.2Zm23.6 0c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2 6.5 3.3 6.4 7.2c0 4-2.8 7.2-6.4 7.2Z"/></svg>
+        Entrar com Discord</a>
+      <p class="small muted" style="margin:18px 0 0">O site só lê seu nome, foto e cargos no servidor. Nenhuma senha é pedida.</p>
+    </div></div>`;
+    return;
+  }
+  const p = S.eu.perms;
+  const tags = [p.admin && "admin", p.gip && "gip", p.cot && "cot", p.core && "core"].filter(Boolean)
+    .map(t => `<span class="tag ${t}">${{ admin:"ADMIN", gip:"GIP", cot:"CMD COT", core:"CMD CORE" }[t]}</span>`).join(" ");
+  const topo = `<div class="top"><img class="logo" src="/logo-gip.png" alt="">
+    <div><h1>Recomendação GIP</h1><div class="sub">Recrutamento COT / CORE somente por indicação</div></div>
+    <div class="eu"><span class="nome">${esc(S.eu.nome)}</span> ${tags} <img src="${esc(S.eu.avatar)}" alt=""><button class="btn small" id="sair">Sair</button></div></div>`;
+  if (!temAcesso()) {
+    app.innerHTML = topo + `<div class="vazio"><h2 class="rj" style="font-size:22px;color:var(--text)">Sem acesso</h2>
+      <p style="margin-top:8px">${S.eu.fora ? "Sua conta não está no servidor do Discord da corporação." :
+      "Este painel é só para a <b>GIP</b> (quem recomenda) e o <b>comando da COT / CORE</b> (quem decide).<br>Se você deveria ter acesso, peça o cargo correto no Discord e entre de novo."}</p></div>`;
+    ligarTopo(); return;
+  }
+  const pend = S.recs.filter(r => r.status === "pendente" && (p[r.div] || p.admin)).length;
+  app.innerHTML = topo + `<div class="abas">
+      <button class="aba ${S.aba==="lista"?"on":""}" data-aba="lista">📋 Recomendações${pend ? `<span class="n">${pend}</span>` : ""}</button>
+      ${p.gip ? `<button class="aba ${S.aba==="nova"?"on":""}" data-aba="nova">➕ Nova recomendação</button>` : ""}
+    </div><div id="corpo">${S.aba === "nova" ? telaNova() : telaLista()}</div>`;
+  ligarTopo();
+  document.querySelectorAll("[data-aba]").forEach(b => b.onclick = () => { S.aba = b.dataset.aba; render(); });
+  S.aba === "nova" ? ligarNova() : ligarLista();
+}
+function ligarTopo() { $("#sair").onclick = () => sair(); }
+
+// ---------- lista ----------
+function filtradas() {
+  const q = S.busca.toLowerCase();
+  return S.recs.filter(r => (S.filtroDiv === "todas" || r.div === S.filtroDiv) && (S.filtroSt === "todas" || r.status === S.filtroSt)
+    && (!q || [r.membro_nome, r.id_jogo, r.por_nome, r.justificativa].join(" ").toLowerCase().includes(q)));
+}
+function telaLista() {
+  const base = S.recs.filter(r => S.filtroDiv === "todas" || r.div === S.filtroDiv);
+  const c = st => base.filter(r => r.status === st).length;
+  const card = (st, n) => `<div class="card ${S.filtroSt===st?"on":""}" data-st="${st}"><b>${n}</b><span>${ST[st]}</span></div>`;
+  const divs = Object.keys(DIVS).filter(d => S.eu.perms.gip || S.eu.perms.admin || S.eu.perms[d]);
+  const lst = filtradas();
+  return `<div class="cards">${card("pendente", c("pendente"))}${card("aprovado", c("aprovado"))}${card("integrado", c("integrado"))}${card("recusado", c("recusado"))}${card("vencida", c("vencida") + c("revogada"))}</div>
+    <div class="filtros">
+      <select id="fDiv"><option value="todas">Todas as divisões</option>${divs.map(d => `<option value="${d}" ${S.filtroDiv===d?"selected":""}>${DIVS[d].sigla}</option>`).join("")}</select>
+      <select id="fSt"><option value="todas">Todos os status</option>${Object.keys(ST).map(s => `<option value="${s}" ${S.filtroSt===s?"selected":""}>${ST[s]}</option>`).join("")}</select>
+      <input id="fBusca" placeholder="Buscar nome, ID, quem recomendou…" value="${esc(S.busca)}">
+      <button class="btn" id="atualizar" title="Atualizar">🔄</button>
+      <button class="btn" id="csv">⬇️ CSV</button>
+    </div>
+    <div id="itens">${lst.length ? lst.map(item).join("") : `<div class="vazio">Nenhuma recomendação ${S.filtroSt !== "todas" ? "com esse status" : ""}.</div>`}</div>`;
+}
+function item(r) {
+  const p = S.eu.perms, dec = p.admin || p[r.div];
+  const rev = p.admin || (p.gip && r.por_id === S.eu.id);
+  const b = [];
+  if (dec && r.status === "pendente") b.push(`<button class="btn ok" data-ac="aprovar" data-id="${r.id}">✅ Aprovar</button>`);
+  if (dec && r.status === "aprovado") b.push(`<button class="btn warn" data-ac="integrar" data-id="${r.id}">🎖️ Marcar como integrado</button>`);
+  if (dec && ["pendente","aprovado"].includes(r.status)) b.push(`<button class="btn bad" data-ac="recusar" data-id="${r.id}">❌ Recusar</button>`);
+  if (rev && ["pendente","aprovado"].includes(r.status)) b.push(`<button class="btn" data-ac="revogar" data-id="${r.id}">↩️ Revogar</button>`);
+  const d = DIVS[r.div];
+  return `<div class="item s-${r.status}">
+    <div class="item-h"><img class="av" src="${esc(r.membro_avatar)}" alt="">
+      <div><div class="nm">${esc(r.membro_nome)}</div><div class="small muted">${r.id_jogo ? "ID " + esc(r.id_jogo) + " · " : ""}Discord ${esc(r.membro_id)}</div></div>
+      <span class="tag ${r.div}" style="font-size:13px">${d.sigla}</span>
+      <span class="st ${r.status}">${ST[r.status]}</span></div>
+    <div class="just">${esc(r.justificativa)}</div>
+    <div class="meta"><span>Recomendado por <b>${esc(r.por_nome)}</b></span><span>em <b>${data(r.criado_em)}</b></span>
+      ${r.status === "pendente" ? `<span>Vence em <b>${dias(r.venceEm)} dia(s)</b></span>` : ""}
+      ${r.decidido_por_nome ? `<span>Última ação: <b>${esc(r.decidido_por_nome)}</b> em <b>${data(r.decidido_em)}</b></span>` : ""}</div>
+    ${r.motivo ? `<div class="meta" style="margin-top:6px"><span>Motivo: <b>${esc(r.motivo)}</b></span></div>` : ""}
+    <div class="tl">${(r.historico || []).map(h => `<div><b>${ACAO_TXT[h.acao] || h.acao}</b> · ${esc(h.por)} · ${data(h.em)}</div>`).join("")}</div>
+    ${b.length ? `<div class="acoes">${b.join("")}</div>` : ""}</div>`;
+}
+function ligarLista() {
+  document.querySelectorAll("[data-st]").forEach(c => c.onclick = () => { S.filtroSt = S.filtroSt === c.dataset.st ? "todas" : c.dataset.st; render(); });
+  $("#fDiv").onchange = e => { S.filtroDiv = e.target.value; render(); };
+  $("#fSt").onchange = e => { S.filtroSt = e.target.value; render(); };
+  $("#fBusca").oninput = e => { S.busca = e.target.value; $("#itens").innerHTML = filtradas().map(item).join("") || `<div class="vazio">Nada encontrado.</div>`; ligarAcoes(); };
+  $("#atualizar").onclick = async () => { try { await carregar(); render(); toast("Atualizado"); } catch (e) { toast(e.message); } };
+  $("#csv").onclick = baixarCsv;
+  ligarAcoes();
+}
+function ligarAcoes() { document.querySelectorAll("[data-ac]").forEach(b => b.onclick = () => decidir(Number(b.dataset.id), b.dataset.ac)); }
+
+function decidir(id, ac) {
+  const r = S.recs.find(x => x.id === id);
+  const precisaMotivo = ac === "recusar" || ac === "revogar";
+  const tit = { aprovar:"Aprovar recomendação", recusar:"Recusar recomendação", integrar:"Marcar como integrado", revogar:"Revogar recomendação" }[ac];
+  const txt = { aprovar:"A divisão aceita o recomendado para o processo de entrada.", recusar:"O recomendado não será aceito agora.",
+    integrar:"O recomendado já entrou na divisão.", revogar:"A GIP retira a recomendação." }[ac];
+  const m = document.createElement("div"); m.className = "modal";
+  m.innerHTML = `<div><h3 class="rj">${tit}</h3><p class="muted">${esc(r.membro_nome)} · ${DIVS[r.div].sigla}</p><p style="margin:10px 0 0">${txt}</p>
+    <label>${precisaMotivo ? "Motivo (obrigatório)" : "Observação (opcional)"}</label><textarea id="mMot" maxlength="600" style="min-height:80px"></textarea>
+    <div class="msg bad" id="mErr"></div>
+    <div class="acoes" style="justify-content:flex-end"><button class="btn" id="mNao">Cancelar</button>
+    <button class="btn ${ac==="recusar"?"bad":ac==="revogar"?"":"pri"}" id="mSim">Confirmar</button></div></div>`;
+  document.body.append(m);
+  m.onclick = e => { if (e.target === m) m.remove(); };
+  $("#mNao").onclick = () => m.remove();
+  $("#mSim").onclick = async () => {
+    const motivo = $("#mMot").value.trim();
+    if (precisaMotivo && motivo.length < 5) return $("#mErr").textContent = "Escreva o motivo.";
+    $("#mSim").disabled = true;
+    try {
+      const novo = await api(`/api/recomendacoes/${id}/${ac}`, { method:"POST", body:JSON.stringify({ motivo }) });
+      S.recs = S.recs.map(x => x.id === id ? novo : x); m.remove(); render();
+      toast(novo.cargo === "ok" ? "Feito. Cargo da divisão entregue no Discord." : novo.cargo === "falhou" ? "Feito, mas o bot não conseguiu dar o cargo no Discord." : "Feito.");
+    } catch (e) { $("#mErr").textContent = e.message; $("#mSim").disabled = false; }
+  };
+}
+function baixarCsv() {
+  const cab = ["#","Divisão","Recomendado","Discord ID","ID jogo","Status","Recomendado por","Criado em","Última ação por","Última ação em","Motivo","Justificativa"];
+  const lin = filtradas().map(r => [r.id, DIVS[r.div].sigla, r.membro_nome, r.membro_id, r.id_jogo, ST[r.status].replace(/^\S+\s/, ""), r.por_nome, data(r.criado_em), r.decidido_por_nome || "", r.decidido_em ? data(r.decidido_em) : "", r.motivo || "", r.justificativa]);
+  const csv = "\ufeff" + [cab, ...lin].map(l => l.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(";")).join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type:"text/csv" })); a.download = "recomendacoes-gip.csv"; a.click();
+}
+
+// ---------- nova ----------
+function telaNova() {
+  const n = S.nova;
+  const op = d => `<div class="divop ${n.div===d?"on":""}" data-div="${d}">${DIVS[d].logo ? `<img src="${DIVS[d].logo}" alt="">` : `<div class="ph">${DIVS[d].sigla}</div>`}<div class="sg">${DIVS[d].sigla}</div></div>`;
+  return `<div class="form">
+    <h2 class="rj" style="font-size:22px">Nova recomendação</h2>
+    <p class="muted small">A divisão escolhida recebe a indicação e decide. A recomendação vence em ${S.eu.validadeDias} dias se ninguém analisar.</p>
+    <label>Divisão</label><div class="divsel">${op("cot")}${op("core")}</div>
+    <label>Quem você recomenda</label>
+    <div id="alvo">${n.membro ? `<div class="escolhido"><img src="${esc(n.membro.avatar)}" alt=""><div><b>${esc(n.membro.nome)}</b><div class="small muted">@${esc(n.membro.usuario)}</div></div><button class="btn small x" id="trocar">Trocar</button></div>`
+      : `<input id="busca" placeholder="Digite o nome ou apelido no Discord (ou o ID do Discord)" value="${esc(n.q)}" autocomplete="off"><div id="res"></div>`}</div>
+    <label>ID no jogo (opcional)</label><input id="idJogo" inputmode="numeric" maxlength="12" placeholder="Ex.: 17099">
+    <label>Por que recomenda</label>
+    <textarea id="just" maxlength="1500" placeholder="Conduta, desempenho no CFO, postura em ação, comunicação, disponibilidade…"></textarea>
+    <div class="cnt" id="cnt">0 / 1500</div>
+    <div class="msg" id="nMsg"></div>
+    <div class="acoes"><button class="btn pri" id="enviar">📨 Enviar recomendação</button></div></div>`;
+}
+let tBusca;
+function ligarNova() {
+  document.querySelectorAll("[data-div]").forEach(d => d.onclick = () => { S.nova.div = d.dataset.div; $("#nMsg").textContent = ""; document.querySelectorAll("[data-div]").forEach(x => x.classList.toggle("on", x === d)); });
+  const just = $("#just"); just.oninput = () => $("#cnt").textContent = just.value.length + " / 1500";
+  if ($("#trocar")) $("#trocar").onclick = () => { S.nova.membro = null; trocarAlvo(); };
+  ligarBusca();
+  $("#enviar").onclick = enviar;
+}
+function trocarAlvo() {
+  const just = $("#just").value, id = $("#idJogo").value;
+  $("#alvo").outerHTML = `<div id="alvo">${S.nova.membro ? `<div class="escolhido"><img src="${esc(S.nova.membro.avatar)}" alt=""><div><b>${esc(S.nova.membro.nome)}</b><div class="small muted">@${esc(S.nova.membro.usuario)}</div></div><button class="btn small x" id="trocar">Trocar</button></div>`
+    : `<input id="busca" placeholder="Digite o nome ou apelido no Discord (ou o ID do Discord)" autocomplete="off"><div id="res"></div>`}</div>`;
+  $("#just").value = just; $("#idJogo").value = id;
+  if ($("#trocar")) $("#trocar").onclick = () => { S.nova.membro = null; trocarAlvo(); };
+  ligarBusca(); if ($("#busca")) $("#busca").focus();
+}
+function ligarBusca() {
+  const b = $("#busca"); if (!b) return;
+  b.oninput = () => {
+    clearTimeout(tBusca); S.nova.q = b.value;
+    if (b.value.trim().length < 2) return $("#res").innerHTML = "";
+    tBusca = setTimeout(async () => {
+      $("#res").innerHTML = `<div class="res"><div class="muted">Buscando…</div></div>`;
+      try {
+        const ms = await api("/api/membros?q=" + encodeURIComponent(b.value.trim()));
+        S.nova.res = ms;
+        $("#res").innerHTML = `<div class="res">${ms.length ? ms.map((m, i) => `<div data-m="${i}"><img src="${esc(m.avatar)}" alt=""><div><b>${esc(m.nome)}</b> <span class="small muted">@${esc(m.usuario)}</span></div></div>`).join("") : `<div class="muted">Ninguém encontrado no servidor.</div>`}</div>`;
+        document.querySelectorAll("[data-m]").forEach(d => d.onclick = () => { S.nova.membro = S.nova.res[d.dataset.m]; trocarAlvo(); });
+      } catch (e) { $("#res").innerHTML = `<div class="msg bad">${esc(e.message)}</div>`; }
+    }, 350);
+  };
+}
+async function enviar() {
+  const n = S.nova, msg = $("#nMsg");
+  msg.className = "msg bad";
+  if (!n.div) return msg.textContent = "Escolha a divisão.";
+  if (!n.membro) return msg.textContent = "Escolha quem você recomenda.";
+  const just = $("#just").value.trim();
+  if (just.length < 20) return msg.textContent = "Escreva uma justificativa (mínimo 20 caracteres).";
+  $("#enviar").disabled = true;
+  try {
+    const r = await api("/api/recomendacoes", { method:"POST", body:JSON.stringify({ div:n.div, membroId:n.membro.id, idJogo:$("#idJogo").value.trim(), justificativa:just }) });
+    S.recs.unshift(r); S.nova = { div:"", membro:null, res:[], q:"" }; S.aba = "lista"; S.filtroSt = "pendente"; render();
+    toast(`Recomendação enviada para a ${DIVS[r.div].sigla}.`);
+  } catch (e) { msg.textContent = e.message; $("#enviar").disabled = false; }
+}
+iniciar();
+</script>
+</body>
+</html>

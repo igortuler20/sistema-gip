@@ -1,0 +1,24 @@
+# Cloudflare Worker do painel de recomendação COT/CORE
+# Aqui ficam só valores PÚBLICOS. Os segredos (DISCORD_CLIENT_SECRET, DISCORD_BOT_TOKEN,
+# SESSION_SECRET) são colocados no painel da Cloudflare, nunca neste arquivo.
+name = "gip-recomendacao"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+SITE_URL = "https://sistema-gip.web.app"
+DISCORD_CLIENT_ID = ""
+GUILD_ID = ""
+CARGOS_GIP = ""
+CARGOS_COT = ""
+CARGOS_CORE = ""
+CARGOS_ADMIN = ""
+CARGO_MEMBRO_COT = ""
+CARGO_MEMBRO_CORE = ""
+CANAL_COT = ""
+CANAL_CORE = ""
+
+[[d1_databases]]
+binding = "DB"
+database_name = "gip-recomendacao"
+database_id = ""
