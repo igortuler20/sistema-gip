@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300" width="200" height="300" role="img" aria-label="Medalha Jano"><ellipse cx="100" cy="288" rx="58" ry="6" fill="#000" opacity=".25"/><defs><clipPath id="vjano1"><path d="M40 0 L160 0 L160 86 L100 114 L40 86 Z"/></clipPath>
+    <linearGradient id="fsjano1" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
+    <pattern id="trjano1" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 4 L4 0" stroke="#000" stroke-opacity=".12" stroke-width="1"/></pattern></defs>
+    <g clip-path="url(#vjano1)"><rect x="40.00" y="0" width="48.40" height="150" fill="#1252C5"/><rect x="88.00" y="0" width="24.40" height="150" fill="#F2F5FA"/><rect x="112.00" y="0" width="48.40" height="150" fill="#1252C5"/><rect width="200" height="150" fill="url(#trjano1)"/><rect x="40" width="120" height="150" fill="url(#fsjano1)"/></g>
+    <path d="M40 0 L160 0 L160 86 L100 114 L40 86 Z" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1.5"/>
+    <defs>
+      <radialGradient id="mtjano1" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#C3CAD4"/><stop offset="1" stop-color="#6B7686"/></radialGradient>
+      <radialGradient id="mijano1" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".7" stop-color="#C3CAD4"/><stop offset="1" stop-color="#6B7686"/></radialGradient>
+      <path id="atjano1" d="M42 196 A58 58 0 0 1 158 196"/><path id="abjano1" d="M50 196 A50 50 0 0 0 150 196"/>
+    </defs>
+    
+    <circle cx="100" cy="196" r="70" fill="url(#mtjano1)" stroke="#6B7686" stroke-width="2.5"/>
+    <circle cx="100" cy="196" r="66" fill="none" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="1"/>
+    <circle cx="100" cy="196" r="46" fill="url(#mijano1)" stroke="#6B7686" stroke-width="1.5"/>
+    <text font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="11" letter-spacing="1.2" fill="#2C333D" text-anchor="middle"><textPath href="#atjano1" startOffset="50%">JANO</textPath></text>
+    <text font-family="Georgia,'Times New Roman',serif" font-size="8" letter-spacing=".8" fill="#2C333D" text-anchor="middle" dy="7"><textPath href="#abjano1" startOffset="50%">PORTA ET INITIUM</textPath></text>
+    <circle cx="46" cy="196" r="2" fill="#2C333D"/><circle cx="154" cy="196" r="2" fill="#2C333D"/>
+    <g transform="translate(100 196) scale(.95)"><path d="M-24 32 L-24 -8 Q-24 -32 0 -32 Q24 -32 24 -8 L24 32" fill="none" stroke="#2C333D" stroke-width="6"/><path d="M-16 32 L-16 -6 Q-16 -22 0 -22 L0 32 Z" fill="#2C333D"/><path d="M0 -22 Q16 -22 16 -6 L16 32" fill="none" stroke="#2C333D" stroke-width="2" stroke-dasharray="3 3"/><path d="M-32 32 L32 32" stroke="#2C333D" stroke-width="4" stroke-linecap="round"/><circle cx="-5" cy="8" r="2" fill="#F7F3E6"/></g>
+    <ellipse cx="78" cy="156" rx="26" ry="10" fill="#fff" opacity=".18" transform="rotate(-30 78 156)"/><rect x="90" y="114" width="20" height="14" rx="5" fill="url(#mtjano1)" stroke="#6B7686" stroke-width="1.5"/><rect x="95" y="118" width="10" height="6" rx="2" fill="#000" opacity=".35"/></svg>

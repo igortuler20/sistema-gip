@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300" width="200" height="300" role="img" aria-label="Medalha Prometeu"><ellipse cx="100" cy="288" rx="58" ry="6" fill="#000" opacity=".25"/><defs><clipPath id="vprometeu"><path d="M40 0 L160 0 L160 64 L100 92 L40 64 Z"/></clipPath>
+    <linearGradient id="fsprometeu" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
+    <pattern id="trprometeu" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 4 L4 0" stroke="#000" stroke-opacity=".12" stroke-width="1"/></pattern></defs>
+    <g clip-path="url(#vprometeu)"><rect x="40.00" y="0" width="48.40" height="150" fill="#8E1B1B"/><rect x="88.00" y="0" width="24.40" height="150" fill="#F1C40F"/><rect x="112.00" y="0" width="48.40" height="150" fill="#8E1B1B"/><rect width="200" height="150" fill="url(#trprometeu)"/><rect x="40" width="120" height="150" fill="url(#fsprometeu)"/></g>
+    <path d="M40 0 L160 0 L160 64 L100 92 L40 64 Z" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1.5"/>
+    <defs>
+      <radialGradient id="mtprometeu" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#FFF3B0"/><stop offset=".45" stop-color="#E3B341"/><stop offset="1" stop-color="#9A6B12"/></radialGradient>
+      <radialGradient id="miprometeu" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#FFF3B0"/><stop offset=".7" stop-color="#E3B341"/><stop offset="1" stop-color="#9A6B12"/></radialGradient>
+      <path id="atprometeu" d="M42 196 A58 58 0 0 1 158 196"/><path id="abprometeu" d="M50 196 A50 50 0 0 0 150 196"/>
+    </defs>
+    <polygon points="100.0,104.0 129.1,125.8 165.1,130.9 170.2,166.9 192.0,196.0 170.2,225.1 165.1,261.1 129.1,266.2 100.0,288.0 70.9,266.2 34.9,261.1 29.8,225.1 8.0,196.0 29.8,166.9 34.9,130.9 70.9,125.8" fill="url(#mtprometeu)" stroke="#9A6B12" stroke-width="2"/>
+    <circle cx="100" cy="196" r="70" fill="url(#mtprometeu)" stroke="#9A6B12" stroke-width="2.5"/>
+    <circle cx="100" cy="196" r="66" fill="none" stroke="#FFF3B0" stroke-opacity=".7" stroke-width="1"/>
+    <circle cx="100" cy="196" r="46" fill="url(#miprometeu)" stroke="#9A6B12" stroke-width="1.5"/>
+    <text font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="11" letter-spacing="1.2" fill="#5A3D06" text-anchor="middle"><textPath href="#atprometeu" startOffset="50%">PROMETEU</textPath></text>
+    <text font-family="Georgia,'Times New Roman',serif" font-size="8" letter-spacing=".8" fill="#5A3D06" text-anchor="middle" dy="7"><textPath href="#abprometeu" startOffset="50%">IGNIS SAPIENTIAE</textPath></text>
+    <circle cx="46" cy="196" r="2" fill="#5A3D06"/><circle cx="154" cy="196" r="2" fill="#5A3D06"/>
+    <g transform="translate(100 196) scale(.95)"><path d="M0 -6 Q14 -20 6 -38 Q2 -28 -4 -30 Q2 -20 -8 -14 Q-12 -22 -10 -30 Q-20 -18 -12 -6 Z" fill="#C2410C" stroke="#5A3D06" stroke-width="1.5"/><path d="M-2 -8 Q6 -16 2 -26 Q-6 -16 -2 -8 Z" fill="#F1C40F"/><path d="M-14 -4 L14 -4 L10 4 L-10 4 Z" fill="#5A3D06"/><path d="M-6 4 L6 4 L3 36 L-3 36 Z" fill="#5A3D06"/><path d="M-7 14 L7 14 M-6 24 L6 24" stroke="#F7F3E6" stroke-width="1.5" opacity=".5"/></g>
+    <ellipse cx="78" cy="156" rx="26" ry="10" fill="#fff" opacity=".18" transform="rotate(-30 78 156)"/><rect x="90" y="92" width="20" height="14" rx="5" fill="url(#mtprometeu)" stroke="#9A6B12" stroke-width="1.5"/><rect x="95" y="96" width="10" height="6" rx="2" fill="#000" opacity=".35"/></svg>

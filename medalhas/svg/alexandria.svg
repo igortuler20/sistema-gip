@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300" width="200" height="300" role="img" aria-label="Medalha Alexandria"><ellipse cx="100" cy="288" rx="58" ry="6" fill="#000" opacity=".25"/><defs><clipPath id="valexandria"><path d="M40 0 L160 0 L160 64 L100 92 L40 64 Z"/></clipPath>
+    <linearGradient id="fsalexandria" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
+    <pattern id="tralexandria" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 4 L4 0" stroke="#000" stroke-opacity=".12" stroke-width="1"/></pattern></defs>
+    <g clip-path="url(#valexandria)"><rect x="40.00" y="0" width="48.40" height="150" fill="#0B2A5B"/><rect x="88.00" y="0" width="24.40" height="150" fill="#E9D7A1"/><rect x="112.00" y="0" width="48.40" height="150" fill="#0B2A5B"/><rect width="200" height="150" fill="url(#tralexandria)"/><rect x="40" width="120" height="150" fill="url(#fsalexandria)"/></g>
+    <path d="M40 0 L160 0 L160 64 L100 92 L40 64 Z" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1.5"/>
+    <defs>
+      <radialGradient id="mtalexandria" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#FFF3B0"/><stop offset=".45" stop-color="#E3B341"/><stop offset="1" stop-color="#9A6B12"/></radialGradient>
+      <radialGradient id="mialexandria" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#FFF3B0"/><stop offset=".7" stop-color="#E3B341"/><stop offset="1" stop-color="#9A6B12"/></radialGradient>
+      <path id="atalexandria" d="M42 196 A58 58 0 0 1 158 196"/><path id="abalexandria" d="M50 196 A50 50 0 0 0 150 196"/>
+    </defs>
+    <polygon points="100.0,104.0 129.1,125.8 165.1,130.9 170.2,166.9 192.0,196.0 170.2,225.1 165.1,261.1 129.1,266.2 100.0,288.0 70.9,266.2 34.9,261.1 29.8,225.1 8.0,196.0 29.8,166.9 34.9,130.9 70.9,125.8" fill="url(#mtalexandria)" stroke="#9A6B12" stroke-width="2"/>
+    <circle cx="100" cy="196" r="70" fill="url(#mtalexandria)" stroke="#9A6B12" stroke-width="2.5"/>
+    <circle cx="100" cy="196" r="66" fill="none" stroke="#FFF3B0" stroke-opacity=".7" stroke-width="1"/>
+    <circle cx="100" cy="196" r="46" fill="url(#mialexandria)" stroke="#9A6B12" stroke-width="1.5"/>
+    <text font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="11" letter-spacing="1.2" fill="#5A3D06" text-anchor="middle"><textPath href="#atalexandria" startOffset="50%">ALEXANDRIA</textPath></text>
+    <text font-family="Georgia,'Times New Roman',serif" font-size="8" letter-spacing=".8" fill="#5A3D06" text-anchor="middle" dy="7"><textPath href="#abalexandria" startOffset="50%">LUX ET SCIENTIA</textPath></text>
+    <circle cx="46" cy="196" r="2" fill="#5A3D06"/><circle cx="154" cy="196" r="2" fill="#5A3D06"/>
+    <g transform="translate(100 196) scale(.95)"><path d="M-6 -24 L6 -24 L9 -14 L-9 -14 Z" fill="#5A3D06"/><path d="M-9 -14 L9 -14 L14 18 L-14 18 Z" fill="#5A3D06"/><path d="M-18 18 L18 18 L20 30 L-20 30 Z" fill="#5A3D06"/><rect x="-4" y="2" width="8" height="10" fill="#F7F3E6" opacity=".7"/><circle cy="-30" r="6" fill="#F1C40F"/><path d="M-8 -30 L-36 -40 L-36 -20 Z M8 -30 L36 -40 L36 -20 Z" fill="#F1C40F" opacity=".55"/></g>
+    <ellipse cx="78" cy="156" rx="26" ry="10" fill="#fff" opacity=".18" transform="rotate(-30 78 156)"/><rect x="90" y="92" width="20" height="14" rx="5" fill="url(#mtalexandria)" stroke="#9A6B12" stroke-width="1.5"/><rect x="95" y="96" width="10" height="6" rx="2" fill="#000" opacity=".35"/></svg>

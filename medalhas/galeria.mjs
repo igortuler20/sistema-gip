@@ -8,7 +8,7 @@ const secao = nv => {
     <article class="c ${nv}"><div class="img">${m.graus ? `<div class="graus">${[0,1,2].map(g=>`<div class="g">${svgMedalha(m,g)}<small>${["Bronze","Prata","Ouro"][g]}</small></div>`).join("")}</div>` : svgMedalha(m)}</div>
       <h3>${esc(m.nome)}</h3><p class="lema">“${esc(m.lema)}”</p>
       <p><b>Premia:</b> ${esc(m.premia)}</p>${m.graus ? `<p class="gr">${m.graus.map((g,i)=>`<span class="${["b","p","o"][i]}">${esc(g)}</span>`).join("")}</p>` : ""}
-      <p class="hist">${esc(m.historia)}</p></article>`).join("")}</div></section>`;
+      <p class="hist"><b>Por que esse nome:</b> ${esc(m.porque)}</p></article>`).join("")}</div></section>`;
 };
 fs.writeFileSync(new URL("./galeria.html", import.meta.url), `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Medalhas da GIP</title>
 <style>
@@ -26,6 +26,6 @@ h2{font:700 24px Georgia,serif;color:var(--gold)}.sh span{color:var(--muted);fon
 h3{font:700 20px Georgia,serif;margin:8px 0 2px}.lema{font-style:italic;color:var(--gold);font-size:12px;margin-bottom:10px}
 .c p{color:var(--soft);font-size:13px;margin-top:6px;text-align:left}.hist{color:var(--muted)!important;font-size:12px!important;border-top:1px solid var(--line);padding-top:8px;margin-top:10px!important}
 .gr{display:flex;gap:6px;flex-wrap:wrap}.gr span{font-size:11px;border-radius:999px;padding:1px 8px;border:1px solid}.gr .b{color:#f0b382;border-color:#6e3e14}.gr .p{color:#dfe4ea;border-color:#6b7686}.gr .o{color:#f5d77a;border-color:#9a6b12}
-</style></head><body><header><img src="${logo}" alt="GIP"><h1>Medalhas da GIP</h1><p>${MEDALHAS.length} medalhas inspiradas em figuras e marcos da história, em três níveis: honrarias máximas (ouro), raras (prata com borda de ouro) e comuns (bronze, algumas com graus bronze, prata e ouro).</p></header>
+</style></head><body><header><img src="${logo}" alt="GIP"><h1>Medalhas da GIP</h1><p>${MEDALHAS.length} medalhas inspiradas em figuras e símbolos universais da história e da mitologia, em três níveis: honrarias máximas (ouro), raras (prata com borda de ouro) e comuns (bronze, algumas com graus bronze, prata e ouro).</p></header>
 ${secao("maxima")}${secao("rara")}${secao("comum")}</body></html>`);
 console.log("ok");
