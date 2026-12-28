@@ -4,6 +4,7 @@ import fs from "node:fs";
 import { execSync } from "node:child_process";
 import { MEDALHAS, NIVEIS, svgMedalha } from "./medalhas.mjs";
 import { DISCURSOS, MARCAS } from "./discursos.mjs";
+import { TEMAS, cenario } from "./temas.mjs";
 
 const raiz = new URL("../", import.meta.url).pathname;
 // logo pequena embutida (o SVG precisa dela dentro para exportar PNG)
@@ -16,6 +17,7 @@ for (const m of MEDALHAS) {
   else SVGS[m.id] = svgMedalha(m);
 }
 for (const m of MEDALHAS) if (!DISCURSOS[m.id]) throw new Error("sem discurso: " + m.id);
+const CENAS = {}; for (const m of MEDALHAS) CENAS[m.id] = { ...TEMAS[m.id], ...cenario(m.id, m.emblema) };
 const DADOS = MEDALHAS.map(({ id, nome, nivel, lema, premia, porque, graus }) => ({ id, nome, nivel, lema, premia, porque, graus }));
 
 const html = `<!DOCTYPE html>
@@ -94,6 +96,7 @@ const NIVEIS = ${JSON.stringify(NIVEIS)};
 const SVGS = ${JSON.stringify(SVGS)};
 const DISCURSOS = ${JSON.stringify(DISCURSOS)};
 const MARCAS = ${JSON.stringify(MARCAS)};
+const CENAS = ${JSON.stringify(CENAS)};
 const LOGO = "${LOGO}";
 const GRAUS = ["bronze", "prata", "ouro"];
 const COR = { ouro:{a:"#A87A1E",b:"#E3B341",c:"#F6E7B5"}, prata:{a:"#6B7686",b:"#AEB7C3",c:"#E6EAEF"}, bronze:{a:"#7E4A1E",b:"#C47A3A",c:"#F0D3B5"} };
@@ -109,48 +112,49 @@ function dataExtenso(v) {
 function quebrar(txt, max) { const p = txt.split(" "), l = []; let a = ""; for (const w of p) { if ((a + " " + w).trim().length > max) { l.push(a.trim()); a = w; } else a += " " + w; } if (a.trim()) l.push(a.trim()); return l; }
 
 function certificado(m, o) {
-  const k = COR[metal(m)], W = 1123, H = 794;
+  const t = CENAS[m.id], k = COR[metal(m)], W = 1123, H = 794;
   const medSvg = SVGS[m.graus ? m.id + "-" + o.grau : m.id].replace(/ width="200" height="300"/, "").replace("<svg ", '<svg x="70" y="180" width="270" height="405" ');
   const nome = o.nome || "Nome do Oficial";
   const fsNome = nome.length > 30 ? 36 : nome.length > 22 ? 44 : 52;
   const grauTxt = m.graus ? " · Grau " + GRAUS[o.grau][0].toUpperCase() + GRAUS[o.grau].slice(1) : "";
   const premia = quebrar(m.premia, 70);
-  const cx = 720;
-  const canto = (x, y, sx, sy) => \`<g transform="translate(\${x} \${y}) scale(\${sx} \${sy})" fill="none" stroke="\${k.a}" stroke-width="2"><path d="M0 60 L0 0 L60 0"/><path d="M10 50 L10 10 L50 10"/><circle cx="10" cy="10" r="4" fill="\${k.a}"/><path d="M22 22 Q40 10 58 22 M22 22 Q10 40 22 58"/></g>\`;
+  const cx = 720, y0 = o.patente ? 360 : 345, ly = o.patente ? 378 : 366;
+  const canto = (x, y, sx, sy) => \`<g transform="translate(\${x} \${y}) scale(\${sx} \${sy})" fill="none" stroke="\${t.acento}" stroke-width="2"><path d="M0 60 L0 0 L60 0"/><path d="M10 50 L10 10 L50 10"/><circle cx="10" cy="10" r="4" fill="\${t.acento}"/><path d="M22 22 Q40 10 58 22 M22 22 Q10 40 22 58"/></g>\`;
+  const T = (x, y, txt, at) => \`<text x="\${x}" y="\${y}" text-anchor="middle" \${at}>\${txt}</text>\`;
+  const sombra = t.escuro ? "" : "";
   return \`<svg class="cert" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 \${W} \${H}" width="\${W}" height="\${H}">
   <defs>
-    <radialGradient id="pap" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#FFFDF6"/><stop offset=".75" stop-color="#F7EFD9"/><stop offset="1" stop-color="#EADBB5"/></radialGradient>
-    <linearGradient id="faixa" x1="0" x2="1"><stop offset="0" stop-color="\${k.a}"/><stop offset=".5" stop-color="\${k.b}"/><stop offset="1" stop-color="\${k.a}"/></linearGradient>
-    <pattern id="gui" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="13" cy="13" r="9" fill="none" stroke="\${k.a}" stroke-opacity=".07" stroke-width="1"/></pattern>
+    <radialGradient id="pap" cx=".5" cy=".45" r=".78"><stop offset="0" stop-color="\${t.papel[0]}"/><stop offset=".72" stop-color="\${t.papel[1]}"/><stop offset="1" stop-color="\${t.papel[2]}"/></radialGradient>
+    <linearGradient id="faixa" x1="0" x2="1"><stop offset="0" stop-color="\${t.acento}" stop-opacity=".2"/><stop offset=".5" stop-color="\${t.acento}"/><stop offset="1" stop-color="\${t.acento}" stop-opacity=".2"/></linearGradient>
   </defs>
   <rect width="\${W}" height="\${H}" fill="url(#pap)"/>
-  <rect width="\${W}" height="\${H}" fill="url(#gui)"/>
-  <image href="\${LOGO}" x="\${cx - 170}" y="230" width="340" height="340" opacity=".06"/>
-  <rect x="22" y="22" width="\${W - 44}" height="\${H - 44}" fill="none" stroke="\${k.a}" stroke-width="3"/>
+  \${t.fundo}
+  <rect x="22" y="22" width="\${W - 44}" height="\${H - 44}" fill="none" stroke="\${t.acento}" stroke-width="3"/>
   <rect x="34" y="34" width="\${W - 68}" height="\${H - 68}" fill="none" stroke="\${k.b}" stroke-width="1.2"/>
   \${canto(40, 40, 1, 1)}\${canto(W - 40, 40, -1, 1)}\${canto(40, H - 40, 1, -1)}\${canto(W - 40, H - 40, -1, -1)}
   <image href="\${LOGO}" x="\${cx - 44}" y="52" width="88" height="88"/>
-  <text x="\${cx}" y="160" text-anchor="middle" font-family="Georgia,serif" font-size="12" letter-spacing="3" fill="#3B3426">GRUPAMENTO DE INSTRUÇÃO POLICIAL · DEPARTAMENTO DE POLÍCIA BRAVA</text>
-  <text x="\${cx}" y="212" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="31" letter-spacing="3" fill="#1C1A14">CERTIFICADO DE CONDECORAÇÃO</text>
+  \${T(cx, 160, "GRUPAMENTO DE INSTRUÇÃO POLICIAL · DEPARTAMENTO DE POLÍCIA BRAVA", \`font-family="Georgia,serif" font-size="12" letter-spacing="3" fill="\${t.suave}"\`)}
+  \${T(cx, 212, "CERTIFICADO DE CONDECORAÇÃO", \`font-family="Georgia,serif" font-weight="700" font-size="31" letter-spacing="3" fill="\${t.tinta}"\`)}
   <rect x="\${cx - 200}" y="226" width="400" height="3" fill="url(#faixa)"/>
-  <text x="\${cx}" y="272" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="19" fill="#4A4232">A GIP confere a</text>
-  \${o.patente ? \`<text x="\${cx}" y="306" text-anchor="middle" font-family="Georgia,serif" font-size="17" letter-spacing="2" fill="#4A4232">\${esc(o.patente.toUpperCase())}</text>\` : ""}
-  <text x="\${cx}" y="\${o.patente ? 360 : 345}" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-style="italic" font-weight="700" font-size="\${fsNome}" fill="#0B2A5B">\${esc(nome)}</text>
-  <path d="M\${cx - 260} \${o.patente ? 378 : 366} L\${cx + 260} \${o.patente ? 378 : 366}" stroke="\${k.a}" stroke-width="1" stroke-dasharray="2 4"/>
-  <text x="\${cx}" y="420" text-anchor="middle" font-family="Georgia,serif" font-size="18" fill="#4A4232">a</text>
-  <text x="\${cx}" y="462" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="\${m.nome.length > 16 ? 27 : 34}" letter-spacing="2" fill="\${k.a}">MEDALHA \${esc(m.nome.toUpperCase())}</text>
-  <text x="\${cx}" y="490" text-anchor="middle" font-family="Georgia,serif" font-size="14" letter-spacing="2" fill="#6B604A">\${esc(NIVEIS[m.nivel].nome.toUpperCase())}\${esc(grauTxt.toUpperCase())} · “\${esc(m.lema)}”</text>
-  \${premia.map((l, i) => \`<text x="\${cx}" y="\${528 + i * 24}" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="18" fill="#2E2A20">\${esc(l)}</text>\`).join("")}
-  <text x="\${cx}" y="\${540 + premia.length * 24 + 10}" text-anchor="middle" font-family="Georgia,serif" font-size="15" fill="#4A4232">Brava, \${esc(dataExtenso(o.data))}.</text>
+  \${T(cx, 272, "A GIP confere a", \`font-family="Georgia,serif" font-style="italic" font-size="19" fill="\${t.suave}"\`)}
+  \${o.patente ? T(cx, 306, esc(o.patente.toUpperCase()), \`font-family="Georgia,serif" font-size="17" letter-spacing="2" fill="\${t.suave}"\`) : ""}
+  \${T(cx, y0, esc(nome), \`font-family="Georgia,'Times New Roman',serif" font-style="italic" font-weight="700" font-size="\${fsNome}" fill="\${t.nome}"\`)}
+  <path d="M\${cx - 260} \${ly} L\${cx + 260} \${ly}" stroke="\${t.acento}" stroke-width="1" stroke-dasharray="2 4"/>
+  \${T(cx, 420, "a", \`font-family="Georgia,serif" font-size="18" fill="\${t.suave}"\`)}
+  \${T(cx, 462, "MEDALHA " + esc(m.nome.toUpperCase()), \`font-family="Georgia,serif" font-weight="700" font-size="\${m.nome.length > 16 ? 27 : 34}" letter-spacing="2" fill="\${t.acento}"\`)}
+  \${T(cx, 490, esc(NIVEIS[m.nivel].nome.toUpperCase()) + esc(grauTxt.toUpperCase()) + " · “" + esc(m.lema) + "”", \`font-family="Georgia,serif" font-size="14" letter-spacing="2" fill="\${t.suave}"\`)}
+  \${premia.map((l, i) => T(cx, 528 + i * 24, esc(l), \`font-family="Georgia,serif" font-style="italic" font-size="18" fill="\${t.tinta}"\`)).join("")}
+  \${T(cx, 540 + premia.length * 24 + 10, "Brava, " + esc(dataExtenso(o.data)) + ".", \`font-family="Georgia,serif" font-size="15" fill="\${t.suave}"\`)}
   \${[[cx - 175, o.ass1, o.car1], [cx + 175, o.ass2, o.car2]].map(([x, n, c]) => \`
-    <path d="M\${x - 120} 688 L\${x + 120} 688" stroke="#3B3426" stroke-width="1.2"/>
-    <text x="\${x}" y="680" text-anchor="middle" font-family="'Brush Script MT','Segoe Script','Lucida Handwriting',cursive" font-size="26" fill="#0B2A5B">\${esc(n || "")}</text>
-    <text x="\${x}" y="708" text-anchor="middle" font-family="Georgia,serif" font-size="14" fill="#1C1A14">\${esc(n || "_______________")}</text>
-    <text x="\${x}" y="726" text-anchor="middle" font-family="Georgia,serif" font-size="12" letter-spacing="1.5" fill="#6B604A">\${esc((c || "").toUpperCase())}</text>\`).join("")}
+    <path d="M\${x - 120} 688 L\${x + 120} 688" stroke="\${t.tinta}" stroke-width="1.2"/>
+    \${T(x, 680, esc(n || ""), \`font-family="'Brush Script MT','Segoe Script','Lucida Handwriting',cursive" font-size="26" fill="\${t.nome}"\`)}
+    \${T(x, 708, esc(n || "_______________"), \`font-family="Georgia,serif" font-size="14" fill="\${t.tinta}"\`)}
+    \${T(x, 726, esc((c || "").toUpperCase()), \`font-family="Georgia,serif" font-size="12" letter-spacing="1.5" fill="\${t.suave}"\`)}\`).join("")}
+  \${t.frente}
   \${medSvg}
-  <text x="205" y="640" text-anchor="middle" font-family="Georgia,serif" font-size="11" letter-spacing="1" fill="#6B604A">Nº \${esc(o.num)}</text>
-  <text x="205" y="660" text-anchor="middle" font-family="Georgia,serif" font-size="10" fill="#8A7E64">Validação: sistema-gip.web.app</text>
-</svg>\`;
+  \${T(205, 640, "Nº " + esc(o.num), \`font-family="Georgia,serif" font-size="11" letter-spacing="1" fill="\${t.suave}"\`)}
+  \${T(205, 660, "Validação: sistema-gip.web.app", \`font-family="Georgia,serif" font-size="10" fill="\${t.suave}" opacity=".8"\`)}
+</svg>\`.replace(/id="([\\w-]+)"/g, 'id="$1_' + m.id + '"').replace(/url\\(#([\\w-]+)\\)/g, 'url(#$1_' + m.id + ')').replace(/href="#([\\w-]+)"/g, 'href="#$1_' + m.id + '"');
 }
 
 function opcoes() {

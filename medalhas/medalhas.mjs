@@ -88,7 +88,7 @@ const METAL = {
 const metalDe = (m, grau) => m.nivel === "maxima" ? "ouro" : m.nivel === "rara" ? "prata" : (["bronze", "prata", "ouro"][grau ?? 0]);
 
 // ---------- emblemas (desenhados num quadro de -40..40, cor = tinta) ----------
-const E = {
+export const E = {
   tocha: t => `<path d="M0 -6 Q14 -20 6 -38 Q2 -28 -4 -30 Q2 -20 -8 -14 Q-12 -22 -10 -30 Q-20 -18 -12 -6 Z" fill="#C2410C" stroke="${t}" stroke-width="1.5"/><path d="M-2 -8 Q6 -16 2 -26 Q-6 -16 -2 -8 Z" fill="#F1C40F"/><path d="M-14 -4 L14 -4 L10 4 L-10 4 Z" fill="${t}"/><path d="M-6 4 L6 4 L3 36 L-3 36 Z" fill="${t}"/><path d="M-7 14 L7 14 M-6 24 L6 24" stroke="#F7F3E6" stroke-width="1.5" opacity=".5"/>`,
   farol: t => `<path d="M-6 -24 L6 -24 L9 -14 L-9 -14 Z" fill="${t}"/><path d="M-9 -14 L9 -14 L14 18 L-14 18 Z" fill="${t}"/><path d="M-18 18 L18 18 L20 30 L-20 30 Z" fill="${t}"/><rect x="-4" y="2" width="8" height="10" fill="#F7F3E6" opacity=".7"/><circle cy="-30" r="6" fill="#F1C40F"/><path d="M-8 -30 L-36 -40 L-36 -20 Z M8 -30 L36 -40 L36 -20 Z" fill="#F1C40F" opacity=".55"/>`,
   arado: t => `<g fill="none" stroke="${t}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M-32 -22 L10 14"/><path d="M-4 2 L-14 26"/><path d="M10 14 L30 18"/></g><path d="M8 10 L32 16 L22 28 Q12 26 6 18 Z" fill="${t}"/><path d="M-32 -22 L-36 -16 M-32 -22 L-26 -26" stroke="${t}" stroke-width="4" stroke-linecap="round"/><path d="M-30 32 Q0 26 32 32" stroke="${t}" stroke-width="2.5" fill="none"/>`,
