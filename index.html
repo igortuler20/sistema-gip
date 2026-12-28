@@ -3215,6 +3215,7 @@ function acadRenderSolicitacoes(body){
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
       <div class="tabs" id="solTabs">${Object.entries(grupos).map(([k,[n,f]])=>`<button data-k="${k}" class="${sub===k?"active":""}">${n}<span class="n">${S.acad.solic.filter(f).length}</span></button>`).join("")}</div>
       <input class="input" id="solBusca" placeholder="🔎 Buscar por nome, ID ou prova" value="${esc(S.acad.solBusca||"")}" style="max-width:280px;margin-left:auto">
+      <button class="btn sm" id="solConsultar" title="Ver se um ID já pediu, tentou ou fez a prova">🪪 Consultar ID</button>
       <button class="btn primary sm" id="solAgendar" title="Marcar a prova direto para um oficial, sem ele precisar pedir">➕ Agendar prova</button>
     </div>
     ${sub==="resultado" ? histHTML(lista, q) : !lista.length ? `<div class="card empty">${q ? "Nenhuma solicitação encontrada para essa busca." : "Nada por aqui."}</div>` : `<div class="card" style="padding:0;overflow:auto"><table class="tbl"><thead><tr>
@@ -3237,6 +3238,7 @@ function acadRenderSolicitacoes(body){
   body.querySelectorAll("[data-det]").forEach(b => b.onclick = () => solDetalhes(ach(b.dataset.det)));
   body.querySelectorAll("[data-reag]").forEach(b => b.onclick = () => solReagendar(ach(b.dataset.reag)));
   $("#solAgendar").onclick = () => solAgendarManual();
+  $("#solConsultar").onclick = () => consultarId(/^\d+$/.test((S.acad.solBusca||"").trim()) ? S.acad.solBusca.trim() : "");
   if(sub==="resultado") histLigar(body, lista);
   body.querySelectorAll("[data-lib]").forEach(b => b.onclick = async () => {
     const s = ach(b.dataset.lib); if(!s || !confirm(`Liberar ${s.nome} para solicitar uma nova prova agora, sem esperar o intervalo?`)) return;
@@ -3316,6 +3318,83 @@ function histHTML(lista, q){
 // Rastreador de vazamento: cada prova tem questões, ordem e alternativas embaralhadas só dela.
 // Com um trecho da questão do print (e, se der, o começo das alternativas na ordem em que aparecem), acha a prova de origem.
 const normTxt = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+// Consulta por ID: tudo o que um ID já fez nas provas (busca direto no banco, inclusive as antigas)
+async function consultarId(idIni){
+  const m = modal(`<h3>🪪 Consultar ID</h3>
+    <p class="muted" style="font-size:12.5px;margin-bottom:12px">Digite o ID (passaporte) para ver se a pessoa já pediu, tentou ou fez alguma prova, e como foi.</p>
+    <form id="ciForm" style="display:flex;gap:8px"><input class="input" id="ciId" inputmode="numeric" maxlength="10" placeholder="Ex.: 17099" value="${esc(idIni||"")}" style="max-width:200px"><button class="btn primary" id="ciBtn">Consultar</button></form>
+    <div id="ciRes" style="margin-top:14px"></div>
+    <div class="foot"><button class="btn" id="cancel">Fechar</button></div>`);
+  m.querySelector(".modal").style.maxWidth = "820px";
+  $("#cancel",m).onclick = () => m.remove();
+  const res = $("#ciRes",m);
+  const buscar = async () => {
+    const id = $("#ciId",m).value.replace(/\D/g,"");
+    if(!id){ res.innerHTML = `<div class="msg err">Digite um ID.</div>`; return; }
+    res.innerHTML = `<div class="card empty">Procurando…</div>`;
+    let sols = [];
+    try{
+      const vistos = new Map();
+      for(const v of [id, Number(id)]){
+        const snap = await getDocs(query(collection(db,"solicitacoes"), where("passaporte","==",v)));
+        snap.docs.forEach(d => vistos.set(d.id, { id:d.id, ...d.data() }));
+      }
+      S.acad.solic.filter(x => String(x.passaporte) === id).forEach(x => vistos.set(x.id, x));
+      sols = [...vistos.values()].filter(x => !x.teste);
+    }catch(e){ res.innerHTML = `<div class="msg err">${esc(errMsg(e))}</div>`; return; }
+    const u = (S.usuarios||[]).find(x => String(x.passaporte) === id);
+    const bl = typeof recBloqueio === "function" && S.rec && S.rec.blacklist ? recBloqueio(id) : null;
+    const nome = u?.nome || sols[0]?.nome || "";
+    const cab = `<div class="card" style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+      <div><b style="font-size:16px">${nome ? esc(nome) : "ID " + esc(id)}</b><div class="muted" style="font-size:12px">${nome ? `ID ${esc(id)}` : ""}${u ? ` · ${esc(u.cargo || u.patente || "")}` : ""}</div></div>
+      <div>${u ? `<span class="badge ${u.status==="ativo"?"ok":"warn"}">Conta ${esc(u.status||"")}</span>` : `<span class="badge muted">Sem conta no sistema</span>`}</div>
+      ${bl ? `<div><span class="badge bad" title="${esc(bl.motivo||"")}">⛔ Na blacklist</span></div>` : ""}
+      <div style="margin-left:auto;text-align:right"><span class="muted" style="font-size:11px">PEDIDOS DE PROVA</span><div style="font-size:18px;font-weight:700">${sols.length}</div></div></div>`;
+    if(!sols.length){ res.innerHTML = cab + `<div class="msg info">🚫 <b>Nunca pediu nem fez prova.</b> Não há nenhuma solicitação de prova para este ID.</div>`; return; }
+    await histCarregarPrevias(sols.filter(feitaSol));
+    const quando = x => tsMs(x.enviadoEm) || tsMs(x.corrigidoEm) || tsMs(x.horario) || tsMs(x.criadoEm);
+    const porProva = {};
+    sols.sort((a,b) => quando(b) - quando(a)).forEach(x => (porProva[x.provaId] ||= []).push(x));
+    const blocos = [];
+    for(const [provaId, L] of Object.entries(porProva)){
+      const titulo = L[0].provaTitulo || provaId;
+      const feitas = L.filter(x => x.status==="corrigida" || feitaSol(x));
+      const aprov = feitas.find(x => { const nt = notaDe(x); return nt && nt.aprov && !x.anulada; });
+      const agora = L.find(x => x.status==="em_andamento" && !feitaSol(x));
+      const agend = L.find(x => stSol(x)==="aprovada");
+      const pend = L.find(x => x.status==="pendente");
+      let ver, cor;
+      if(aprov){ const nt = notaDe(aprov); ver = `✅ <b>Já fez e foi APROVADO</b> em ${fmtHora(new Date(quandoFeita(aprov)))} com ${nt.qtd}/${nt.n} (${Math.round(nt.qtd*100/(nt.n||1))}%)${nt.oficial ? ` · certificado <b>${esc(codigoCert(aprov))}</b>` : " · nota prévia, aguardando correção"}.`; cor = "ok"; }
+      else if(agora){ ver = `⏳ <b>Está fazendo a prova agora</b> (começou ${fmtHora(agora.iniciadoEm)}).`; cor = "info"; }
+      else if(agend){ ver = `📅 <b>Tem prova agendada</b> para ${fmtHora(agend.horario)}.`; cor = "info"; }
+      else if(pend){ ver = `📝 <b>Pediu a prova</b> e está aguardando aprovação (horário pedido: ${fmtHora(pend.horario)}).`; cor = "warn"; }
+      else if(feitas.length){ ver = `❌ <b>Já fez ${feitas.length} vez(es) e não passou.</b>`; cor = "err"; }
+      else { ver = `⚠️ <b>Pediu, mas nunca chegou a fazer</b> (perdeu o horário, foi recusada ou cancelada).`; cor = "warn"; }
+      let espera = "";
+      if(!aprov && !agora && !agend && !pend && feitas.length && L[0].uid){
+        try{ const t = await getDoc(doc(db,"tentativas",`${provaId}_${L[0].uid}`));
+          const ate = t.exists() ? tsMs(t.data().ate) : 0;
+          espera = ate > Date.now() ? ` Pode pedir de novo a partir de <b>${fmtHora(new Date(ate))}</b>.` : " Já pode pedir uma nova tentativa.";
+        }catch(e){}
+      }
+      const linhas = L.map(x => { const nt = notaDe(x), f = x.status==="corrigida" || feitaSol(x);
+        return `<tr><td style="white-space:nowrap">${fmtHora(new Date(quando(x)))}</td>
+          <td>${f && !x.anulada && x.status!=="corrigida" ? `<span class="badge warn">Feita · aguardando correção</span>` : badgeSol(x)}${sinaisSuspeita(x).length && !x.anulada ? ` <span class="badge warn" title="${esc(sinaisSuspeita(x).join(" · "))}">⚠️</span>` : ""}</td>
+          <td style="white-space:nowrap">${f ? (nt ? `<b>${nt.qtd}/${nt.n}</b> · ${Math.round(nt.qtd*100/(nt.n||1))}%${nt.oficial ? "" : ` <span class="muted" style="font-size:11px">(prévia)</span>`}` : "…") : "—"}</td>
+          <td class="muted" style="font-size:12px">${x.status==="recusada" ? `recusada${x.aprovadoPor ? " por " + esc(x.aprovadoPor) : ""}${x.motivo ? ": " + esc(x.motivo) : ""}` : x.agendadoPor ? `agendada por ${esc(x.agendadoPor)}` : x.aprovadoPor ? `aprovada por ${esc(x.aprovadoPor)}` : ""}${x.saidas ? ` · ${x.saidas} saída(s)` : ""}</td>
+          <td class="actions">${f ? `<button class="btn sm" data-cidet="${esc(x.id)}">Detalhes</button>` : ""}</td></tr>`; }).join("");
+      blocos.push(`<div class="card" style="margin-bottom:12px"><div style="font-weight:700;margin-bottom:8px">📝 ${esc(titulo)} <span class="muted" style="font-weight:400;font-size:12px">· ${L.length} pedido(s) · ${feitas.length} feita(s)</span></div>
+        <div class="msg ${cor}" style="margin-bottom:10px">${ver}${espera}</div>
+        <div style="overflow:auto"><table class="tbl"><thead><tr><th>Quando</th><th>Situação</th><th>Nota</th><th>Obs.</th><th></th></tr></thead><tbody>${linhas}</tbody></table></div></div>`);
+    }
+    res.innerHTML = cab + blocos.join("");
+    res.querySelectorAll("[data-cidet]").forEach(b => b.onclick = () => { const x = sols.find(y => y.id === b.dataset.cidet), nt = x && notaDe(x);
+      if(x) solDetalhes(x.status==="corrigida" || !nt ? x : { ...x, acertosQtd:nt.qtd, aprovado:nt.aprov, previa:true }); });
+  };
+  $("#ciForm",m).onsubmit = e => { e.preventDefault(); buscar(); };
+  $("#ciId",m).focus();
+  if(idIni) buscar();
+}
 function rastrearVazamento(){
   const m = modal(`<h3>🔎 Rastrear vazamento de prova</h3>
     <p class="muted" style="font-size:12.5px;margin-bottom:12px">Copie do print um trecho da <b>questão</b> e, se aparecerem, o começo das <b>alternativas na ordem em que estão no print</b>. Como cada prova tem a sua ordem, o site encontra de quem era. O código de 6 letras da marca d'água também serve.</p>
