@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300" width="200" height="300" role="img" aria-label="Medalha Quíron"><ellipse cx="100" cy="288" rx="58" ry="6" fill="#000" opacity=".25"/><defs><clipPath id="vquiron2"><path d="M40 0 L160 0 L160 86 L100 114 L40 86 Z"/></clipPath>
+    <linearGradient id="fsquiron2" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
+    <pattern id="trquiron2" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 4 L4 0" stroke="#000" stroke-opacity=".12" stroke-width="1"/></pattern></defs>
+    <g clip-path="url(#vquiron2)"><rect x="40.00" y="0" width="48.40" height="150" fill="#1E5A32"/><rect x="88.00" y="0" width="24.40" height="150" fill="#C0C7D1"/><rect x="112.00" y="0" width="48.40" height="150" fill="#1E5A32"/><rect width="200" height="150" fill="url(#trquiron2)"/><rect x="40" width="120" height="150" fill="url(#fsquiron2)"/></g>
+    <path d="M40 0 L160 0 L160 86 L100 114 L40 86 Z" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1.5"/>
+    <defs>
+      <radialGradient id="mtquiron2" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#FFF3B0"/><stop offset=".45" stop-color="#E3B341"/><stop offset="1" stop-color="#9A6B12"/></radialGradient>
+      <radialGradient id="miquiron2" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#FFF3B0"/><stop offset=".7" stop-color="#E3B341"/><stop offset="1" stop-color="#9A6B12"/></radialGradient>
+      <path id="atquiron2" d="M42 196 A58 58 0 0 1 158 196"/><path id="abquiron2" d="M50 196 A50 50 0 0 0 150 196"/>
+    </defs>
+    
+    <circle cx="100" cy="196" r="70" fill="url(#mtquiron2)" stroke="#9A6B12" stroke-width="2.5"/>
+    <circle cx="100" cy="196" r="66" fill="none" stroke="#FFF3B0" stroke-opacity=".7" stroke-width="1"/>
+    <circle cx="100" cy="196" r="46" fill="url(#miquiron2)" stroke="#9A6B12" stroke-width="1.5"/>
+    <text font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="11" letter-spacing="1.2" fill="#5A3D06" text-anchor="middle"><textPath href="#atquiron2" startOffset="50%">QUÍRON</textPath></text>
+    <text font-family="Georgia,'Times New Roman',serif" font-size="8" letter-spacing=".8" fill="#5A3D06" text-anchor="middle" dy="7"><textPath href="#abquiron2" startOffset="50%">MESTRE DE HERÓIS</textPath></text>
+    <circle cx="46" cy="196" r="2" fill="#5A3D06"/><circle cx="154" cy="196" r="2" fill="#5A3D06"/>
+    <g transform="translate(100 196) scale(.95)"><path d="M-14 -32 Q24 0 -14 32" fill="none" stroke="#5A3D06" stroke-width="5" stroke-linecap="round"/><path d="M-14 -32 L-14 32" stroke="#5A3D06" stroke-width="1.5"/><path d="M-30 0 L30 0" stroke="#5A3D06" stroke-width="3.5"/><path d="M30 0 L20 -7 L20 7 Z" fill="#5A3D06"/><path d="M-30 0 L-36 -6 M-30 0 L-36 6 M-26 0 L-32 -6 M-26 0 L-32 6" stroke="#5A3D06" stroke-width="2"/></g>
+    <ellipse cx="78" cy="156" rx="26" ry="10" fill="#fff" opacity=".18" transform="rotate(-30 78 156)"/><rect x="90" y="114" width="20" height="14" rx="5" fill="url(#mtquiron2)" stroke="#9A6B12" stroke-width="1.5"/><rect x="95" y="118" width="10" height="6" rx="2" fill="#000" opacity=".35"/></svg>

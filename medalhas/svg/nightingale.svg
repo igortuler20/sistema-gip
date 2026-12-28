@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300" width="200" height="300" role="img" aria-label="Medalha Florence Nightingale"><ellipse cx="100" cy="288" rx="58" ry="6" fill="#000" opacity=".25"/><defs><clipPath id="vnightingale"><path d="M40 0 L160 0 L160 86 L100 114 L40 86 Z"/></clipPath>
+    <linearGradient id="fsnightingale" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
+    <pattern id="trnightingale" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 4 L4 0" stroke="#000" stroke-opacity=".12" stroke-width="1"/></pattern></defs>
+    <g clip-path="url(#vnightingale)"><rect x="40.00" y="0" width="48.40" height="150" fill="#0B2A5B"/><rect x="88.00" y="0" width="24.40" height="150" fill="#E5A524"/><rect x="112.00" y="0" width="48.40" height="150" fill="#0B2A5B"/><rect width="200" height="150" fill="url(#trnightingale)"/><rect x="40" width="120" height="150" fill="url(#fsnightingale)"/></g>
+    <path d="M40 0 L160 0 L160 86 L100 114 L40 86 Z" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1.5"/>
+    <defs>
+      <radialGradient id="mtnightingale" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#FFD9B0"/><stop offset=".45" stop-color="#C47A3A"/><stop offset="1" stop-color="#6E3E14"/></radialGradient>
+      <radialGradient id="minightingale" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#FFD9B0"/><stop offset=".7" stop-color="#C47A3A"/><stop offset="1" stop-color="#6E3E14"/></radialGradient>
+      <path id="atnightingale" d="M42 196 A58 58 0 0 1 158 196"/><path id="abnightingale" d="M50 196 A50 50 0 0 0 150 196"/>
+    </defs>
+    
+    <circle cx="100" cy="196" r="70" fill="url(#mtnightingale)" stroke="#6E3E14" stroke-width="2.5"/>
+    <circle cx="100" cy="196" r="66" fill="none" stroke="#FFD9B0" stroke-opacity=".7" stroke-width="1"/>
+    <circle cx="100" cy="196" r="46" fill="url(#minightingale)" stroke="#6E3E14" stroke-width="1.5"/>
+    <text font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="8.2" letter-spacing="1.2" fill="#3E2008" text-anchor="middle"><textPath href="#atnightingale" startOffset="50%">FLORENCE NIGHTINGALE</textPath></text>
+    <text font-family="Georgia,'Times New Roman',serif" font-size="8" letter-spacing=".8" fill="#3E2008" text-anchor="middle" dy="7"><textPath href="#abnightingale" startOffset="50%">A DAMA DA LÂMPADA</textPath></text>
+    <circle cx="46" cy="196" r="2" fill="#3E2008"/><circle cx="154" cy="196" r="2" fill="#3E2008"/>
+    <g transform="translate(100 196) scale(.95)"><path d="M-30 14 Q-26 4 -8 4 L18 4 Q30 4 34 -4 Q30 14 18 16 L-20 16 Q-28 16 -30 14 Z" fill="#3E2008"/><path d="M-6 4 Q0 -8 6 4" fill="#3E2008"/><path d="M34 -4 Q36 -10 40 -10" fill="none" stroke="#3E2008" stroke-width="3"/><path d="M-30 12 Q-40 8 -38 -2 Q-34 2 -28 6" fill="none" stroke="#3E2008" stroke-width="3"/><path d="M40 -12 Q34 -24 40 -36 Q46 -24 40 -12 Z" fill="#F1C40F"/><rect x="-12" y="16" width="24" height="6" rx="2" fill="#3E2008"/><rect x="-18" y="22" width="36" height="5" rx="2" fill="#3E2008"/></g>
+    <ellipse cx="78" cy="156" rx="26" ry="10" fill="#fff" opacity=".18" transform="rotate(-30 78 156)"/><rect x="90" y="114" width="20" height="14" rx="5" fill="url(#mtnightingale)" stroke="#6E3E14" stroke-width="1.5"/><rect x="95" y="118" width="10" height="6" rx="2" fill="#000" opacity=".35"/></svg>
