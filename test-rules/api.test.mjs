@@ -16,6 +16,13 @@ src = src.replace("&& request.resource.data.horario is timestamp && request.reso
 // Idem para o novo horário do reagendamento
 src = src.replace("&& request.resource.data.horario is timestamp && request.resource.data.horario > request.time // novo horário no futuro", "&& true");
 src = src.replace("&& cresce('sessoes', 1)\n        && request.resource.data.atualizadoEm == request.time;", "&& cresce('sessoes', 1);");
+// Apoio de outras guarnições: os horários (serverTimestamp e prazo de 24h) não são representáveis na API de testes
+src = src.replace("request.resource.data.criadoEm == request.time; // hora-apoio", "true;")
+  .replace("request.resource.data.respondidoEm == request.time // hora-apoio", "true")
+  .replace("request.resource.data.prorrogadoEm == request.time); // hora-apoio", "true);")
+  .replace("\n        && request.time < r.criadoEm + duration.value(2, 'h'); // janela-apoio", ";")
+  .replace("return request.time < resource.data.get('prorrogadoEm', resource.data.criadoEm) + duration.value(24, 'h'); // prazo-apoio", "return true;");
+if(/-apoio/.test(src.replace(/\/\/ ---------- Apoio/g, ""))) { console.log("ERRO: marcador de horário do apoio não substituído"); process.exit(1); }
 const D = p => `/databases/(default)/documents/${p}`;
 const U = { mil:{nome:"Joao",passaporte:"10",status:"ativo",cargo:"Soldado",tipo:"militar"}, mil2:{nome:"Ana",passaporte:"11",status:"ativo",cargo:"Soldado",tipo:"militar"},
   inst:{nome:"Instrutor",passaporte:"20",status:"ativo",cargo:"Instrutor",tipo:"equipe"}, sub:{nome:"Sub",passaporte:"30",status:"ativo",cargo:"Sub Comando",tipo:"equipe"},
@@ -59,7 +66,42 @@ const pvAtiva = mock("get", "provas/cfo", { data:{ ativa:true } });
 const ins = { uid:"mil", div:"cot", nome:"Joao", passaporte:"10", cargo:"Soldado", idade:21, video:"https://youtu.be/abc", obs:"Quero agregar nas ações", status:"pendente", discordOk:false };
 const cotSemCfg = mock("exists", "divisoes/cot", false), coreFechada = [mock("exists", "divisoes/core", true), mock("get", "divisoes/core", { data:{ aberta:false } })];
 const cotFechada = [mock("exists", "divisoes/cot", true), mock("get", "divisoes/cot", { data:{ aberta:false } })];
-const casos = [
+const apNovo = { recId:"R1", recNumero:7, candidatoId:"55", candidatoNome:"Fulano", recrutadorUid:"rec", recrutadorNome:"Recrutador", recrutadorId:"40", apoiadorId:"10", apoiadorNome:"Joao", apoiadorUnidade:"1º BPM", funcao:"acompanhou", status:"aguardando", criadoEm:"x", tardio:false };
+const recApoio = (o = {}) => mock("getAfter", "recrutamentos/R1", { data:{ aplicadorUid:"rec", candidatoId:"55", numero:7, excluido:false, ...o } });
+const conf = { ...apNovo, status:"confirmado", respondidoEm:"t", apoiadorUid:"mil", apoiadorNome:"Joao", provaUrl:"https://medal.tv/clip/abc", provaHash:"a".repeat(64) };
+const val = { ...conf, status:"validado", validadoPor:"Sub", validadoPorUid:"sub", validadoEm:"t", motivoValidacao:"" };
+const imgSim = mock("existsAfter", "apoios/R1_10/prova/img", true), imgNao = mock("existsAfter", "apoios/R1_10/prova/img", false);
+const paiApoio = mock("get", "apoios/R1_10", { data:apNovo });
+const casosApoio = [
+  caso("apoio: recrutador indica oficial de outra guarnição", "ALLOW", "rec", "create", "apoios/R1_10", { novo:apNovo, mocks:[recApoio()] }),
+  caso("apoio: recrutador NÃO se indica", "DENY", "rec", "create", "apoios/R1_40", { novo:{ ...apNovo, apoiadorId:"40" }, mocks:[recApoio()] }),
+  caso("apoio: id do documento tem que bater", "DENY", "rec", "create", "apoios/R1_11", { novo:apNovo, mocks:[recApoio()] }),
+  caso("apoio: NÃO nasce confirmado", "DENY", "rec", "create", "apoios/R1_10", { novo:{ ...apNovo, status:"confirmado" }, mocks:[recApoio()] }),
+  caso("apoio: NÃO indica em recrutamento de outro", "DENY", "rec", "create", "apoios/R1_10", { novo:apNovo, mocks:[recApoio({ aplicadorUid:"inst" })] }),
+  caso("apoio: NÃO indica o próprio conscrito", "DENY", "rec", "create", "apoios/R1_55", { novo:{ ...apNovo, apoiadorId:"55" }, mocks:[recApoio()] }),
+  caso("apoio: militar NÃO indica", "DENY", "mil", "create", "apoios/R1_11", { novo:{ ...apNovo, apoiadorId:"11", recrutadorUid:"mil", recrutadorId:"10" }, mocks:[recApoio({ aplicadorUid:"mil" })] }),
+  caso("apoio: apoiador confirma com link", "ALLOW", "mil", "update", "apoios/R1_10", { novo:conf, atual:apNovo }),
+  caso("apoio: confirmar SEM prova recusado", "DENY", "mil", "update", "apoios/R1_10", { novo:{ ...conf, provaUrl:undefined }, atual:apNovo }),
+  caso("apoio: outro oficial NÃO confirma por ele", "DENY", "mil2", "update", "apoios/R1_10", { novo:{ ...conf, apoiadorUid:"mil2", apoiadorNome:"Ana" }, atual:apNovo }),
+  caso("apoio: apoiador NÃO se valida", "DENY", "mil", "update", "apoios/R1_10", { novo:{ ...conf, status:"validado" }, atual:apNovo }),
+  caso("apoio: apoiador nega", "ALLOW", "mil", "update", "apoios/R1_10", { novo:{ ...apNovo, status:"recusado", respondidoEm:"t", apoiadorUid:"mil", apoiadorNome:"Joao", resposta:"não estava lá" }, atual:apNovo }),
+  caso("apoio: confirma com imagem enviada", "ALLOW", "mil", "update", "apoios/R1_10", { novo:{ ...conf, provaUrl:undefined, provaImg:true }, atual:apNovo, mocks:[imgSim] }),
+  caso("apoio: imagem que não foi enviada", "DENY", "mil", "update", "apoios/R1_10", { novo:{ ...conf, provaUrl:undefined, provaImg:true }, atual:apNovo, mocks:[imgNao] }),
+  caso("apoio: Sub valida", "ALLOW", "sub", "update", "apoios/R1_10", { novo:val, atual:conf }),
+  caso("apoio: recrutador NÃO valida", "DENY", "rec", "update", "apoios/R1_10", { novo:{ ...val, validadoPorUid:"rec" }, atual:conf }),
+  caso("apoio: Sub NÃO valida apoio que ele mesmo indicou", "DENY", "sub", "update", "apoios/R1_10", { novo:val, atual:{ ...conf, recrutadorUid:"sub" } }),
+  caso("apoio: NÃO valida o que ainda não foi confirmado", "DENY", "sub", "update", "apoios/R1_10", { novo:{ ...val, respondidoEm:undefined, apoiadorUid:undefined, provaUrl:undefined, provaHash:undefined }, atual:apNovo }),
+  caso("apoio: invalidar exige motivo", "DENY", "sub", "update", "apoios/R1_10", { novo:{ ...val, status:"invalidado" }, atual:conf }),
+  caso("apoio: Sub invalida validado com motivo", "ALLOW", "sub", "update", "apoios/R1_10", { novo:{ ...val, status:"invalidado", motivoValidacao:"clipe é de outro dia" }, atual:val }),
+  caso("apoio: recrutador cancela antes da resposta", "ALLOW", "rec", "update", "apoios/R1_10", { novo:{ ...apNovo, status:"cancelado", canceladoEm:"t" }, atual:apNovo }),
+  caso("apoio: recrutador NÃO cancela confirmado", "DENY", "rec", "update", "apoios/R1_10", { novo:{ ...conf, status:"cancelado", canceladoEm:"t" }, atual:conf }),
+  caso("apoio: Sub renova prazo", "ALLOW", "sub", "update", "apoios/R1_10", { novo:{ ...apNovo, prorrogadoEm:"t", prorrogadoPor:"Sub" }, atual:apNovo }),
+  caso("apoio: apoiador lê o seu", "ALLOW", "mil", "get", "apoios/R1_10", { atual:apNovo }),
+  caso("apoio: outro militar NÃO lê", "DENY", "mil2", "get", "apoios/R1_10", { atual:apNovo }),
+  caso("apoio: apoiador envia o print", "ALLOW", "mil", "create", "apoios/R1_10/prova/img", { novo:{ img:"data:image/jpeg;base64,AAAA", hash:"b".repeat(64) }, mocks:[paiApoio] }),
+  caso("apoio: outro NÃO envia print por ele", "DENY", "mil2", "create", "apoios/R1_10/prova/img", { novo:{ img:"data:image/jpeg;base64,AAAA", hash:"b".repeat(64) }, mocks:[paiApoio] }),
+];
+const casos = [...casosApoio,
   caso("prova: salva tentativas de print e navegador", "ALLOW", "mil", "update", "solicitacoes/s1", { novo:{ ...emAnd, respostas:[0,1,2], tentativasPrint:2, navegador:"Google Chrome 131" }, atual:emAnd }),
   caso("prova: navegador gigante recusado", "DENY", "mil", "update", "solicitacoes/s1", { novo:{ ...emAnd, respostas:[0,1,2], navegador:"x".repeat(300) }, atual:emAnd }),
   caso("divisão: militar se inscreve na COT", "ALLOW", "mil", "create", "inscricoesDivisao/cot_mil", { novo:ins, mocks:[cotSemCfg] }),

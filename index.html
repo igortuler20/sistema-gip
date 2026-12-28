@@ -88,6 +88,8 @@ pre.code{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:v
 .topbar .crumb{color:var(--muted);font-size:12px}
 .menu-btn{display:none}
 .content{padding:24px 28px 60px;max-width:1300px}
+#avisoApoio:empty{display:none}.apoio-faixa{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0 0;max-width:1244px}
+@media(max-width:700px){#avisoApoio{padding:0 14px!important}#apForm .row3{grid-template-columns:1fr 1fr!important}}
 
 .badge{display:inline-block;font-size:11px;font-weight:700;border-radius:20px;padding:2px 9px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
 .badge.cargo{background:rgba(0,102,255,.15);color:#8FB8FF;border:1px solid rgba(0,102,255,.35)}
@@ -824,6 +826,7 @@ function montarPainel(){
         </div>
         <div class="muted" id="relogio" style="font-size:12px"></div>
       </div>
+      <div id="avisoApoio" style="padding:0 28px"></div>
       <div class="content" id="content"></div>
     </main>
   </div>`;
@@ -842,6 +845,7 @@ function montarPainel(){
   }, e => console.warn(e)));
   if(PERMS.recrutamento(p.cargo)) recIniciarListeners();
   acadIniciarListeners();
+  apoioIniciarListeners();
   render();
 }
 
@@ -4348,7 +4352,7 @@ const PERMS_REC = {
   editarQuestoes: c => rankOf(c) >= 6,
   blacklist: c => rankOf(c) >= 5,   // Supervisor, Sub Comando e Comando incluem e removem IDs da blacklist
 };
-const novoForm = () => ({ nome:"", id:"", sexo:"", roupaOk:false, modo:"guiado", resp:{}, bonus:false, obs:"", notaDireta:"" });
+const novoForm = () => ({ nome:"", id:"", sexo:"", roupaOk:false, modo:"guiado", resp:{}, bonus:false, obs:"", notaDireta:"", apoios:[] });
 S.rec = { lista:[], config:null, tab:"nova", form:novoForm(), busca:"", filtro:"todos", periodo:"30", verId:null, mostrarExcluidos:false };
 
 const recCfg = () => S.rec.config || REC_PADRAO;
@@ -4540,10 +4544,10 @@ function blRemover(b){
 function renderRecrutamento(c){
   const p = S.perfil;
   if(S.rec.verId) return recRenderRelatorio(c, S.rec.lista.find(r=>r.id===S.rec.verId));
-  const tabs = [["nova","Nova avaliação"],["historico","Histórico"],["estatisticas","Estatísticas"],["blacklist","⛔ Blacklist"]];
+  const tabs = [["nova","Nova avaliação"],["historico","Histórico"],["estatisticas","Estatísticas"],["apoios","🤝 Apoios"],["blacklist","⛔ Blacklist"]];
   if(PERMS_REC.editarQuestoes(p.cargo)) tabs.push(["questoes","Configuração"]);
   c.innerHTML = `
-    <div class="toolbar"><div class="tabs" id="recTabs">${tabs.map(([k,n])=>`<button data-t="${k}" class="${S.rec.tab===k?"active":""}">${n}${k==="historico"?`<span class="n">${recAtivos().length}</span>`:""}${k==="blacklist"?`<span class="n">${(S.rec.blacklist||[]).filter(blAtiva).length}</span>`:""}</button>`).join("")}</div></div>
+    <div class="toolbar"><div class="tabs" id="recTabs">${tabs.map(([k,n])=>`<button data-t="${k}" class="${S.rec.tab===k?"active":""}">${n}${k==="historico"?`<span class="n">${recAtivos().length}</span>`:""}${k==="blacklist"?`<span class="n">${(S.rec.blacklist||[]).filter(blAtiva).length}</span>`:""}${k==="apoios"?`<span class="n">${apoioParaValidar()}</span>`:""}</button>`).join("")}</div></div>
     <div id="recBody"></div>`;
   $("#recTabs").onclick = e => { const t=e.target.closest("[data-t]"); if(!t) return; S.rec.tab=t.dataset.t; render(); };
   const body = $("#recBody");
@@ -4552,6 +4556,7 @@ function renderRecrutamento(c){
   if(S.rec.tab==="estatisticas") return recRenderEstatisticas(body);
   if(S.rec.tab==="questoes") return recRenderQuestoes(body);
   if(S.rec.tab==="blacklist") return recRenderBlacklist(body);
+  if(S.rec.tab==="apoios") return recRenderApoios(body);
 }
 
 /* ---------- Nova avaliação ---------- */
@@ -4617,6 +4622,7 @@ function recRenderNova(el){
         <textarea class="input" id="rObs" rows="3" maxlength="600" placeholder="Postura, comunicação, pontos fortes e o que precisa melhorar…">${esc(f.obs)}</textarea></div>
       </div>
       </div>
+      ${apoioFormHTML()}
     </div>
     <div>
       <div class="card score" id="score"></div>
@@ -4659,6 +4665,7 @@ function recRenderNova(el){
   } else {
     $("#rNota").oninput = e => { f.notaDireta = e.target.value; upd(); };
   }
+  apoioFormLigar();
   recAtualizarAvisoId();
   upd();
 }
@@ -4677,6 +4684,7 @@ function recAtualizarScore(){
   if(faltam) pendencias.push(`${faltam} questão(ões) sem marcar`);
   if(!notaOk) pendencias.push("nota");
   if(f.modo==="direto" && f.obs.trim().length < 3) pendencias.push("observação");
+  pendencias.push(...apoioPendencias());
   const pct = Math.max(0, Math.min(100, r.final));
   box.innerHTML = `
     <div class="lbl">Resultado parcial</div>
@@ -4770,7 +4778,8 @@ async function recSalvar(checklist){
     erros, notaBase: Math.round(r.base*10)/10, bonus: r.bonus, notaFinal: Math.round(r.final*10)/10,
     notaMinima: cfg.notaMinima, aprovado: r.aprovado, observacao: f.obs.trim(),
     aplicadorUid: S.user.uid, aplicadorNome: S.perfil.nome, aplicadorCargo: S.perfil.cargo, aplicadorUnidade: unidadeDe(S.perfil),
-    checklist, criadoEm: serverTimestamp(), excluido: false
+    checklist, criadoEm: serverTimestamp(), excluido: false,
+    apoiosIndicados: f.apoios.map(ap => { const u = (S.usuarios||[]).find(x => String(x.passaporte) === String(ap.id)); return { id:String(ap.id), nome:u?.nome || "", unidade:String(ap.unidade).trim(), funcao:ap.funcao }; })
   };
   try{
     const novoRef = doc(collection(db,"recrutamentos"));
@@ -4780,6 +4789,7 @@ async function recSalvar(checklist){
       const n = (c.exists() ? (c.data().recrutamento||0) : 0) + 1;
       if(c.exists()) tx.update(contRef, { recrutamento:n }); else tx.set(contRef, { recrutamento:n });
       tx.set(novoRef, { ...dados, numero:n });
+      apoioDocs(novoRef.id, n, f, false).forEach(([ref, d]) => tx.set(ref, d));
     });
     await log("Recrutamento registrado", {id:null, nome:dados.candidatoNome}, `ID ${dados.candidatoId} · nota ${fmtNota(dados.notaFinal)} · ${dados.aprovado?"aprovado":"reprovado"}`);
     // Sai direto no canal do Discord (se o Comando configurou o webhook)
@@ -4797,6 +4807,322 @@ async function recSalvar(checklist){
     S.rec.verId = novoRef.id; S.rec.recemCriado = novoRef.id;
     render(); return true;
   }catch(e){ toast(errMsg(e), true); const b=$("#rSalvar"); if(b){ b.disabled = false; b.textContent = "Finalizar e gerar relatório"; } return false; }
+}
+
+/* =====================================================================
+   APOIO DE OUTRAS GUARNIÇÕES NO RECRUTAMENTO
+   O recrutador só INDICA quem ajudou. O apoio só conta depois de:
+   1) o próprio apoiador confirmar, com a conta dele, em até 24h
+   2) anexar prova (print ou clipe)
+   3) passar pelos alertas automáticos
+   4) ser VALIDADO por Supervisor para cima (que não seja o recrutador nem o apoiador)
+   ===================================================================== */
+const APOIO_PRAZO_H = 24, APOIO_TARDIO_H = 2, APOIO_MAX = 3;
+const APOIO_FUNCOES = { acompanhou:"Acompanhou a avaliação", aplicou:"Ajudou a aplicar a prova", seguranca:"Segurança / escolta", outro:"Outro apoio" };
+const ST_APOIO = {
+  aguardando:{ t:"⏳ Aguardando o apoiador", c:"warn" }, confirmado:{ t:"🔎 Confirmado · falta validar", c:"info" },
+  validado:{ t:"✅ Validado", c:"ok" }, invalidado:{ t:"⛔ Invalidado", c:"bad" }, recusado:{ t:"❌ Apoiador negou", c:"bad" },
+  expirado:{ t:"⌛ Expirou sem confirmação", c:"muted" }, cancelado:{ t:"Cancelado", c:"muted" } };
+S.apoio = { meus:[], todos:[], filtro:"validar", busca:"" };
+const apoioPrazo = a => (tsMs(a.prorrogadoEm) || tsMs(a.criadoEm) || Date.now()) + APOIO_PRAZO_H * 3600e3;
+const stApoio = a => a.status === "aguardando" && Date.now() > apoioPrazo(a) ? "expirado" : a.status;
+const badgeApoio = a => { const k = stApoio(a), s = ST_APOIO[k] || { t:k, c:"muted" }; return `<span class="badge ${s.c}">${s.t}</span>`; };
+const restante = ms => { const m = Math.max(0, Math.round((ms - Date.now()) / 60000)); return m >= 60 ? `${Math.floor(m/60)}h${String(m%60).padStart(2,"0")}` : `${m} min`; };
+const ehGipEquipe = u => !!u && !ehMilitar(u) && rankOf(u.cargo) >= 1 && unidadeDe(u) === "GIP";
+async function sha256(txt){ const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,"0")).join(""); }
+
+function apoioIniciarListeners(){
+  const p = S.perfil; S.apoio.meus = []; S.apoio.todos = [];
+  if(p?.passaporte) S.unsub.push(onSnapshot(query(collection(db,"apoios"), where("apoiadorId","==",String(p.passaporte))), snap => {
+    S.apoio.meus = snap.docs.map(d => ({ id:d.id, ...d.data() })); apoioBanner();
+  }, e => console.warn("apoios (meus)", e)));
+  if(!ehMilitar(p) && PERMS.recrutamento(p.cargo)) S.unsub.push(onSnapshot(query(collection(db,"apoios"), orderBy("criadoEm","desc"), limit(800)), snap => {
+    S.apoio.todos = snap.docs.map(d => ({ id:d.id, ...d.data() }));
+    if(S.page === "recrutamento" && !document.querySelector(".modal-bg") && (S.rec.verId || S.rec.tab === "apoios")) render();
+    else if(S.page === "recrutamento") { const t = document.querySelector('#recTabs [data-t="apoios"] .n'); if(t) t.textContent = apoioParaValidar(); }
+  }, e => console.warn("apoios", e)));
+  const t = setInterval(apoioBanner, 60000); S.unsub.push(() => clearInterval(t));
+}
+const apoioParaValidar = () => S.apoio.todos.filter(a => a.status === "confirmado").length;
+
+// Faixa no topo para quem foi indicado como apoio (aparece em qualquer tela)
+function apoioBanner(){
+  const box = $("#avisoApoio"); if(!box) return;
+  const L = S.apoio.meus.filter(a => stApoio(a) === "aguardando").sort((a,b) => apoioPrazo(a) - apoioPrazo(b));
+  if(!L.length){ box.innerHTML = ""; return; }
+  box.innerHTML = `<div class="msg warn apoio-faixa"><div style="flex:1;min-width:220px"><b>🤝 Você foi indicado como apoio em ${L.length} recrutamento${L.length>1?"s":""}.</b>
+      <div style="font-size:12.5px">Confirme só se você realmente participou. Sem a sua confirmação (com print ou clipe) o apoio não conta.</div>
+      ${L.map(a => `<div style="font-size:12.5px;margin-top:6px">• ${recNum(a.recNumero)} · conscrito ${esc(a.candidatoNome)} (ID ${esc(a.candidatoId)}) · indicado por <b>${esc(a.recrutadorNome)}</b> · ${fmtHora(a.criadoEm)} · vence em <b>${restante(apoioPrazo(a))}</b>
+        <button class="btn sm primary" data-apresp="${esc(a.id)}" style="margin-left:6px">Responder</button></div>`).join("")}</div></div>`;
+  box.querySelectorAll("[data-apresp]").forEach(b => b.onclick = () => apoioResponder(S.apoio.meus.find(x => x.id === b.dataset.apresp)));
+}
+
+// Reduz a imagem para caber no banco (JPEG até ~700 KB)
+function apoioComprimir(arquivo){
+  return new Promise((ok, erro) => {
+    if(!arquivo || !/^image\//.test(arquivo.type)) return erro(new Error("Escolha uma imagem (print)."));
+    const img = new Image(), url = URL.createObjectURL(arquivo);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      let w = img.naturalWidth, h = img.naturalHeight, lado = 1600, q = .8, out = "";
+      for(let i = 0; i < 6; i++){
+        const k = Math.min(1, lado / Math.max(w, h)), cv = document.createElement("canvas");
+        cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+        cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+        out = cv.toDataURL("image/jpeg", q);
+        if(out.length < 700000) return ok(out);
+        lado *= .8; q = Math.max(.5, q - .08);
+      }
+      out.length < 900000 ? ok(out) : erro(new Error("Imagem grande demais. Recorte o print e tente de novo."));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); erro(new Error("Não consegui abrir essa imagem.")); };
+    img.src = url;
+  });
+}
+
+function apoioResponder(a){
+  if(!a) return;
+  if(stApoio(a) !== "aguardando"){ toast("O prazo para responder este apoio acabou.", true); return; }
+  const st = { modo:"link", img:"" };
+  const m = modal(`<h3>🤝 Você participou deste recrutamento?</h3>
+    <div class="card" style="margin:10px 0 14px;font-size:13px;line-height:1.7">
+      <div><b>${recNum(a.recNumero)}</b> · conscrito <b>${esc(a.candidatoNome)}</b> (ID ${esc(a.candidatoId)})</div>
+      <div>Recrutador: <b>${esc(a.recrutadorNome)}</b> · ${fmtHora(a.criadoEm)}</div>
+      <div>Sua função, segundo o recrutador: <b>${esc(APOIO_FUNCOES[a.funcao] || a.funcao)}</b> · guarnição ${esc(a.apoiadorUnidade || "—")}</div>
+      <div class="muted">Prazo para responder: ${restante(apoioPrazo(a))}</div></div>
+    <div class="field"><label>Prova de que você estava lá (obrigatória)</label>
+      <div class="tabs" id="apModo" style="display:inline-flex;margin-bottom:8px"><button data-m="link" class="active">🔗 Link do clipe ou print</button><button data-m="img">🖼️ Enviar imagem</button></div>
+      <div id="apLink"><input class="input" id="apUrl" maxlength="480" placeholder="https://… (Medal, YouTube, Streamable, Discord, Imgur…)"></div>
+      <div id="apImg" class="hidden"><input type="file" id="apArq" accept="image/*" class="input"><div class="muted" style="font-size:12px;margin-top:4px">Dica: você também pode colar o print aqui com Ctrl+V.</div><div id="apPrev" style="margin-top:8px"></div></div></div>
+    <label class="check"><input type="checkbox" id="apDecl"> <span>Declaro que <b>participei deste recrutamento</b>. Sei que apoio falso é anulado e registrado no meu histórico.</span></label>
+    <div id="apMsg"></div>
+    <div class="foot" style="justify-content:space-between"><button class="btn bad" id="apNao">Não participei</button>
+      <span style="display:flex;gap:8px"><button class="btn" id="cancel">Depois</button><button class="btn ok" id="conf">Confirmar apoio</button></span></div>`);
+  const err = t => $("#apMsg",m).innerHTML = `<div class="msg err" style="margin-top:10px">${esc(t)}</div>`;
+  $("#cancel",m).onclick = () => m.remove();
+  $("#apModo",m).onclick = e => { const b = e.target.closest("[data-m]"); if(!b) return; st.modo = b.dataset.m;
+    $("#apModo",m).querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
+    $("#apLink",m).classList.toggle("hidden", st.modo !== "link"); $("#apImg",m).classList.toggle("hidden", st.modo !== "img"); };
+  const usarArquivo = async f => { try{ st.img = await apoioComprimir(f); $("#apPrev",m).innerHTML = `<img src="${st.img}" style="max-width:100%;max-height:220px;border-radius:8px;border:1px solid var(--line)">`; $("#apMsg",m).innerHTML = ""; } catch(e){ st.img = ""; err(e.message); } };
+  $("#apArq",m).onchange = e => usarArquivo(e.target.files[0]);
+  m.addEventListener("paste", e => { const it = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith("image/")); if(it){ e.preventDefault(); $("#apModo",m).querySelector('[data-m="img"]').click(); usarArquivo(it.getAsFile()); } });
+  $("#conf",m).onclick = async () => {
+    if(stApoio(a) !== "aguardando") return err("O prazo para responder acabou.");
+    if(!$("#apDecl",m).checked) return err("Marque a declaração de que você participou.");
+    const url = $("#apUrl",m).value.trim();
+    if(st.modo === "link" && !/^https?:\/\/\S{4,}$/i.test(url)) return err("Cole o link do clipe ou do print (começando com https://).");
+    if(st.modo === "img" && !st.img) return err("Escolha ou cole a imagem do print.");
+    const bt = $("#conf",m); bt.disabled = true; bt.textContent = "Enviando…";
+    try{
+      const ref = doc(db,"apoios",a.id), b = writeBatch(db);
+      const base = { status:"confirmado", respondidoEm:serverTimestamp(), apoiadorUid:auth.currentUser.uid, apoiadorNome:S.perfil.nome };
+      if(st.modo === "img"){
+        const hash = await sha256(st.img);
+        b.set(doc(db,"apoios",a.id,"prova","img"), { img:st.img, hash });
+        b.update(ref, { ...base, provaImg:true, provaHash:hash });
+      } else {
+        b.update(ref, { ...base, provaUrl:url, provaHash:await sha256(url.toLowerCase().replace(/[?#].*$/,"").replace(/\/+$/,"")) });
+      }
+      await b.commit();
+      toast("Apoio confirmado. Agora a GIP vai validar."); m.remove();
+    }catch(e){ err(errMsg(e)); bt.disabled = false; bt.textContent = "Confirmar apoio"; }
+  };
+  $("#apNao",m).onclick = async () => {
+    const motivo = prompt("Você não participou deste recrutamento? Se quiser, explique (opcional):", "");
+    if(motivo === null) return;
+    try{ await updateDoc(doc(db,"apoios",a.id), { status:"recusado", respondidoEm:serverTimestamp(), apoiadorUid:auth.currentUser.uid, apoiadorNome:S.perfil.nome, resposta:motivo.trim().slice(0,300) });
+      toast("Registrado: você não participou. A GIP será avisada."); m.remove(); }
+    catch(e){ err(errMsg(e)); }
+  };
+}
+
+// Alertas automáticos para quem valida
+function apoioAlertas(a){
+  const r = [], T = S.apoio.todos, t = tsMs(a.criadoEm);
+  if(a.status === "recusado") r.push("O apoiador disse que NÃO participou");
+  if(a.tardio) r.push("Indicado depois que o recrutamento já tinha sido registrado");
+  const dupla = T.filter(x => x.recrutadorUid === a.recrutadorUid && x.apoiadorId === a.apoiadorId && Math.abs(tsMs(x.criadoEm) - t) < 7*86400e3 && x.status !== "cancelado").length;
+  if(dupla >= 3) r.push(`Mesma dupla (recrutador + apoiador) ${dupla} vezes em 7 dias`);
+  const choque = T.find(x => x.id !== a.id && x.apoiadorId === a.apoiadorId && x.recId !== a.recId && x.recrutadorUid !== a.recrutadorUid && Math.abs(tsMs(x.criadoEm) - t) < 20*60e3);
+  if(choque) r.push(`Indicado em outro recrutamento no mesmo horário (${recNum(choque.recNumero)}, de ${choque.recrutadorNome})`);
+  const dia = new Date(t).toDateString(), noDia = T.filter(x => x.apoiadorId === a.apoiadorId && new Date(tsMs(x.criadoEm)).toDateString() === dia && x.status !== "cancelado").length;
+  if(noDia >= 6) r.push(`${noDia} apoios do mesmo oficial no mesmo dia`);
+  if(a.provaHash){ const rep = T.find(x => x.id !== a.id && x.provaHash === a.provaHash); if(rep) r.push(`A mesma prova foi usada em outro apoio (${recNum(rep.recNumero)})`); }
+  if(a.respondidoEm && a.status !== "recusado" && tsMs(a.respondidoEm) - t < 45e3) r.push("Confirmou menos de 1 minuto depois de ser indicado");
+  return r;
+}
+
+async function apoioVerProva(a){
+  const m = modal(`<h3>📎 Prova do apoio · ${recNum(a.recNumero)}</h3><p class="muted" style="font-size:12.5px">${esc(a.apoiadorNome || "")} (ID ${esc(a.apoiadorId)}) · ${esc(a.apoiadorUnidade || "")}</p><div id="pvBox" style="margin:12px 0">Carregando…</div><div class="foot"><button class="btn" id="cancel">Fechar</button></div>`);
+  m.querySelector(".modal").style.maxWidth = "900px";
+  $("#cancel",m).onclick = () => m.remove();
+  const box = $("#pvBox",m);
+  if(a.provaUrl){ const v = typeof divVideoInfo === "function" ? divVideoInfo(a.provaUrl) : null;
+    box.innerHTML = (v && v.embed ? `<div style="aspect-ratio:16/9;margin-bottom:10px"><iframe src="${esc(v.embed)}" style="width:100%;height:100%;border:0;border-radius:8px" allowfullscreen></iframe></div>` : "")
+      + `<a href="${esc(a.provaUrl)}" target="_blank" rel="noopener noreferrer">${esc(a.provaUrl)} ↗</a>`; return; }
+  if(a.provaImg){ try{ const d = (await getDoc(doc(db,"apoios",a.id,"prova","img"))).data(); box.innerHTML = d?.img ? `<img src="${d.img}" style="max-width:100%;border-radius:8px">` : "Imagem não encontrada."; }
+    catch(e){ box.innerHTML = `<div class="msg err">${esc(errMsg(e))}</div>`; } return; }
+  box.innerHTML = `<div class="msg info">Sem prova anexada.</div>`;
+}
+
+async function apoioValidar(a, ok){
+  let motivo = "";
+  if(!ok){ motivo = prompt(`Invalidar o apoio de ${a.apoiadorNome || a.apoiadorId} em ${recNum(a.recNumero)}?\nInforme o motivo (fica registrado no histórico dos dois):`, ""); if(motivo === null) return;
+    if(motivo.trim().length < 5){ toast("Escreva o motivo (mínimo 5 letras).", true); return; } }
+  else if(!confirm(`Validar o apoio de ${a.apoiadorNome || a.apoiadorId} em ${recNum(a.recNumero)}?${apoioAlertas(a).length ? "\n\nATENÇÃO, há alertas:\n• " + apoioAlertas(a).join("\n• ") : ""}`)) return;
+  try{ await updateDoc(doc(db,"apoios",a.id), { status: ok ? "validado" : "invalidado", validadoPor:S.perfil.nome, validadoPorUid:auth.currentUser.uid, validadoEm:serverTimestamp(), motivoValidacao:motivo.trim().slice(0,300) });
+    try{ await log(ok ? "Apoio validado" : "Apoio invalidado", null, `${recNum(a.recNumero)} · apoiador ${a.apoiadorNome || ""} (${a.apoiadorId}) · recrutador ${a.recrutadorNome}${motivo ? " · " + motivo : ""}`); }catch(e){}
+    toast(ok ? "Apoio validado." : "Apoio invalidado."); }
+  catch(e){ toast(errMsg(e), true); }
+}
+
+function recRenderApoios(el){
+  const p = S.perfil, valida = rankOf(p.cargo) >= 5, eu = auth.currentUser.uid;
+  const grupos = {
+    validar:["🔎 Para validar", a => a.status === "confirmado"],
+    aguardando:["⏳ Aguardando apoiador", a => stApoio(a) === "aguardando"],
+    validado:["✅ Validados", a => a.status === "validado"],
+    problema:["⚠️ Negados / expirados / invalidados", a => ["recusado","expirado","invalidado"].includes(stApoio(a))],
+    todos:["Todos", () => true] };
+  const f = S.apoio.filtro in grupos ? S.apoio.filtro : "validar", q = S.apoio.busca.trim().toLowerCase();
+  const bate = a => !q || `${a.apoiadorNome} ${a.apoiadorId} ${a.apoiadorUnidade} ${a.recrutadorNome} ${a.candidatoNome} ${a.candidatoId} ${recNum(a.recNumero)}`.toLowerCase().includes(q);
+  const L = S.apoio.todos.filter(a => grupos[f][1](a) && bate(a));
+  // Resumo por apoiador: só o validado conta (é o que vale para upamento)
+  const por = {};
+  S.apoio.todos.forEach(a => { const k = a.apoiadorId, o = por[k] ||= { nome:a.apoiadorNome || "", id:k, un:a.apoiadorUnidade || "", val:0, pend:0, ruim:0 };
+    if(a.apoiadorNome) o.nome = a.apoiadorNome; const s = stApoio(a);
+    if(s === "validado") o.val++; else if(s === "aguardando" || s === "confirmado") o.pend++; else if(["recusado","invalidado"].includes(s)) o.ruim++; });
+  const rank = Object.values(por).filter(o => o.val || o.pend).sort((a,b) => b.val - a.val || b.pend - a.pend).slice(0, 12);
+  el.innerHTML = `
+    <div class="msg info" style="font-size:12.5px">Quem aplica o recrutamento só <b>indica</b> o oficial de outra guarnição que ajudou. O apoio só conta quando o próprio apoiador <b>confirma na conta dele em até ${APOIO_PRAZO_H}h com print ou clipe</b> e um <b>Supervisor para cima valida</b> (quem valida não pode ser o recrutador nem o apoiador). O sistema marca ⚠️ os casos suspeitos.</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0">
+      <div class="tabs" id="apTabs">${Object.entries(grupos).map(([k,[n,fn]]) => `<button data-k="${k}" class="${f===k?"active":""}">${n}<span class="n">${S.apoio.todos.filter(fn).length}</span></button>`).join("")}</div>
+      <input class="input" id="apBusca" placeholder="🔎 Nome, ID, guarnição ou REC" value="${esc(S.apoio.busca)}" style="max-width:260px;margin-left:auto"></div>
+    ${!L.length ? `<div class="card empty">Nada por aqui.</div>` : `<div class="card" style="padding:0;overflow:auto"><table class="tbl"><thead><tr>
+      <th>Recrutamento</th><th>Apoiador</th><th>Função</th><th>Situação</th><th>Alertas</th><th></th></tr></thead><tbody>
+      ${L.map(a => { const al = apoioAlertas(a), s = stApoio(a), podeVal = valida && a.recrutadorUid !== eu && a.apoiadorUid !== eu && String(a.apoiadorId) !== String(p.passaporte);
+        return `<tr>
+        <td><a data-aprec="${esc(a.recId)}">${recNum(a.recNumero)}</a><div class="muted" style="font-size:11px">${esc(a.candidatoNome)} (ID ${esc(a.candidatoId)})<br>por ${esc(a.recrutadorNome)} · ${fmtHora(a.criadoEm)}</div></td>
+        <td><b>${esc(a.apoiadorNome || "—")}</b><div class="muted" style="font-size:11px">ID ${esc(a.apoiadorId)} · ${esc(a.apoiadorUnidade || "")}</div></td>
+        <td style="font-size:12.5px">${esc(APOIO_FUNCOES[a.funcao] || a.funcao)}</td>
+        <td>${badgeApoio(a)}<div class="muted" style="font-size:11px">${s === "aguardando" ? `vence em ${restante(apoioPrazo(a))}` : a.validadoPor ? `por ${esc(a.validadoPor)}${a.motivoValidacao ? ": " + esc(a.motivoValidacao) : ""}` : a.resposta ? `“${esc(a.resposta)}”` : a.respondidoEm ? `respondeu ${fmtHora(a.respondidoEm)}` : ""}</div></td>
+        <td style="font-size:12px;max-width:260px">${al.length ? al.map(x => `<div style="color:var(--warn)">⚠️ ${esc(x)}</div>`).join("") : `<span class="muted">—</span>`}</td>
+        <td class="actions" style="white-space:nowrap">
+          ${a.provaUrl || a.provaImg ? `<button class="btn sm" data-approva="${esc(a.id)}">📎 Prova</button>` : ""}
+          ${podeVal && a.status === "confirmado" ? `<button class="btn sm ok" data-apval="${esc(a.id)}">Validar</button>` : ""}
+          ${podeVal && ["confirmado","validado"].includes(a.status) ? `<button class="btn sm bad" data-apinv="${esc(a.id)}">Invalidar</button>` : ""}
+          ${valida && a.status === "aguardando" ? `<button class="btn sm" data-approrr="${esc(a.id)}" title="Dá mais ${APOIO_PRAZO_H}h para o apoiador responder (ex.: conta nova aguardando aprovação)">+${APOIO_PRAZO_H}h</button>` : ""}
+          ${a.recrutadorUid === eu && a.status === "aguardando" ? `<button class="btn sm" data-apcanc="${esc(a.id)}">Cancelar</button>` : ""}</td></tr>`; }).join("")}
+      </tbody></table></div>`}
+    ${rank.length ? `<h3 style="font-size:14px;text-transform:uppercase;color:var(--soft);margin:22px 0 10px">Apoios por oficial <span class="muted" style="text-transform:none;font-weight:400">· só os validados contam para upamento</span></h3>
+      <div class="card" style="padding:0;overflow:auto"><table class="tbl"><thead><tr><th>Oficial</th><th>Guarnição</th><th>✅ Validados</th><th>⏳ Em andamento</th><th>⛔ Negados/invalidados</th></tr></thead><tbody>
+      ${rank.map(o => `<tr><td><b>${esc(o.nome || "—")}</b><div class="muted" style="font-size:11px">ID ${esc(o.id)}</div></td><td>${esc(o.un)}</td><td><b>${o.val}</b></td><td>${o.pend}</td><td>${o.ruim || "—"}</td></tr>`).join("")}</tbody></table></div>` : ""}`;
+  const ach = id => S.apoio.todos.find(x => x.id === id);
+  $("#apTabs").onclick = e => { const b = e.target.closest("[data-k]"); if(!b) return; S.apoio.filtro = b.dataset.k; render(); };
+  $("#apBusca").oninput = e => { S.apoio.busca = e.target.value; const pos = e.target.selectionStart; render(); const i = $("#apBusca"); if(i){ i.focus(); i.setSelectionRange(pos,pos); } };
+  el.querySelectorAll("[data-aprec]").forEach(x => x.onclick = () => { S.rec.verId = x.dataset.aprec; render(); });
+  el.querySelectorAll("[data-approva]").forEach(x => x.onclick = () => apoioVerProva(ach(x.dataset.approva)));
+  el.querySelectorAll("[data-apval]").forEach(x => x.onclick = () => apoioValidar(ach(x.dataset.apval), true));
+  el.querySelectorAll("[data-apinv]").forEach(x => x.onclick = () => apoioValidar(ach(x.dataset.apinv), false));
+  el.querySelectorAll("[data-approrr]").forEach(x => x.onclick = async () => { const a = ach(x.dataset.approrr);
+    if(!confirm(`Dar mais ${APOIO_PRAZO_H}h para ${a.apoiadorNome || "ID " + a.apoiadorId} confirmar o apoio em ${recNum(a.recNumero)}?`)) return;
+    try{ await updateDoc(doc(db,"apoios",a.id), { prorrogadoEm:serverTimestamp(), prorrogadoPor:S.perfil.nome }); toast("Prazo renovado."); }catch(e){ toast(errMsg(e), true); } });
+  el.querySelectorAll("[data-apcanc]").forEach(x => x.onclick = async () => { const a = ach(x.dataset.apcanc);
+    if(!confirm(`Cancelar a indicação de ${a.apoiadorNome || "ID " + a.apoiadorId} como apoio?`)) return;
+    try{ await updateDoc(doc(db,"apoios",a.id), { status:"cancelado", canceladoEm:serverTimestamp() }); toast("Indicação cancelada."); }catch(e){ toast(errMsg(e), true); } });
+}
+
+// ---- No formulário do recrutamento: indicar quem ajudou
+function apoioInfo(ap){
+  const f = S.rec.form, id = String(ap.id || "");
+  if(!/^\d{1,10}$/.test(id)) return { ok:false, msg:"" };
+  if(id === String(S.perfil.passaporte)) return { ok:false, msg:"Você não pode se indicar como apoio." };
+  if(id === String(f.id)) return { ok:false, msg:"Esse é o ID do próprio conscrito." };
+  if(f.apoios.filter(x => String(x.id) === id).length > 1) return { ok:false, msg:"Esse ID já foi indicado." };
+  const u = (S.usuarios || []).find(x => String(x.passaporte) === id);
+  if(ehGipEquipe(u)) return { ok:false, msg:`${u.nome} é da GIP. Apoio é só para oficiais de outras guarnições.` };
+  if(!u) return { ok:true, u:null, msg:"⚠️ Este ID não tem conta no Sistema GIP. Ele precisa criar a conta e confirmar o apoio em até 24h, senão não conta." };
+  if(u.status !== "ativo") return { ok:true, u, msg:`⚠️ A conta de ${u.nome} ainda não está ativa (${u.status}). Ele só consegue confirmar depois de aprovada.` };
+  return { ok:true, u, msg:`✓ ${u.nome} · ${cargoExibido(u)} — vai receber o pedido para confirmar.` };
+}
+function apoioFormHTML(){
+  const f = S.rec.form;
+  return `<div class="card" style="margin-top:16px" id="apForm">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">🤝 Apoio de outra guarnição <span class="muted" style="font-size:12px;font-weight:400;text-transform:none">(opcional)</span></h3>
+      ${f.apoios.length < APOIO_MAX ? `<button class="btn sm" id="apAdd">➕ Adicionar oficial de apoio</button>` : ""}</div>
+    <p class="muted" style="font-size:12px;margin:6px 0 ${f.apoios.length ? 10 : 0}px">Só indique quem realmente ajudou. O oficial vai precisar <b>confirmar na conta dele em até ${APOIO_PRAZO_H}h com print ou clipe</b>, e a Supervisão valida antes de contar.</p>
+    ${f.apoios.map((ap, i) => { const inf = apoioInfo(ap); return `<div class="ap-linha" data-api="${i}">
+      <div class="row3" style="display:grid;grid-template-columns:130px 1fr 1fr auto;gap:8px;align-items:end">
+        <div class="field" style="margin:0"><label>ID do oficial</label><input class="input" data-apf="id" inputmode="numeric" maxlength="10" value="${esc(ap.id)}" placeholder="Ex.: 4521"></div>
+        <div class="field" style="margin:0"><label>Guarnição dele</label><input class="input" data-apf="unidade" maxlength="30" value="${esc(ap.unidade)}" placeholder="Ex.: 1º BPM, ROTAM, COT"></div>
+        <div class="field" style="margin:0"><label>O que ele fez</label><select class="input" data-apf="funcao">${Object.entries(APOIO_FUNCOES).map(([k,t]) => `<option value="${k}" ${ap.funcao===k?"selected":""}>${t}</option>`).join("")}</select></div>
+        <button class="btn sm bad" data-aprem="${i}" title="Remover">✕</button></div>
+      <div class="ap-info" style="font-size:12px;margin:6px 0 10px;color:${inf.ok ? (inf.msg.startsWith("✓") ? "var(--ok)" : "var(--warn)") : "var(--bad)"}">${esc(inf.msg)}</div></div>`; }).join("")}</div>`;
+}
+function apoioFormLigar(){
+  const box = $("#apForm"); if(!box) return;
+  const f = S.rec.form, re = () => { const n = $("#apForm"); if(n){ const foco = document.activeElement?.dataset?.apf, linha = document.activeElement?.closest?.("[data-api]")?.dataset.api;
+    n.outerHTML = apoioFormHTML(); apoioFormLigar(); if(foco){ const i = document.querySelector(`[data-api="${linha}"] [data-apf="${foco}"]`); if(i){ i.focus(); try{ i.setSelectionRange(i.value.length, i.value.length); }catch(e){} } } } recAtualizarScore(); };
+  const add = $("#apAdd"); if(add) add.onclick = () => { f.apoios.push({ id:"", unidade:"", funcao:"acompanhou" }); re(); };
+  box.querySelectorAll("[data-aprem]").forEach(b => b.onclick = () => { f.apoios.splice(+b.dataset.aprem, 1); re(); });
+  box.querySelectorAll("[data-api]").forEach(l => {
+    const ap = f.apoios[+l.dataset.api];
+    l.querySelectorAll("[data-apf]").forEach(inp => {
+      const ev = inp.tagName === "SELECT" ? "onchange" : "oninput";
+      inp[ev] = e => { const k = inp.dataset.apf;
+        if(k === "id"){ ap.id = e.target.value.replace(/\D/g,"").replace(/^0+(?=\d)/,""); const u = (S.usuarios||[]).find(x => String(x.passaporte) === ap.id); if(u && u.unidade && !ap.unidade) ap.unidade = u.unidade; re(); }
+        else { ap[k] = e.target.value; if(k === "funcao") re(); else recAtualizarScore(); } };
+    });
+  });
+}
+function apoioPendencias(){
+  const p = [];
+  S.rec.form.apoios.forEach((ap, i) => { const inf = apoioInfo(ap);
+    if(!/^\d{1,10}$/.test(String(ap.id))) p.push(`ID do apoio ${i+1}`);
+    else if(!inf.ok) p.push(`apoio ${i+1}: ${inf.msg.replace(/\.$/,"")}`);
+    if(String(ap.unidade || "").trim().length < 2) p.push(`guarnição do apoio ${i+1}`); });
+  return p;
+}
+function apoioDocs(recId, numero, f, tardio){
+  return f.apoios.map(ap => { const u = (S.usuarios || []).find(x => String(x.passaporte) === String(ap.id));
+    return [doc(db,"apoios",`${recId}_${ap.id}`), {
+      recId, recNumero:numero, candidatoId:String(f.id ?? f.candidatoId), candidatoNome:String(f.nome ?? f.candidatoNome).trim(),
+      recrutadorUid:auth.currentUser.uid, recrutadorNome:S.perfil.nome, recrutadorId:String(S.perfil.passaporte),
+      apoiadorId:String(ap.id), apoiadorNome:u?.nome || "", apoiadorUnidade:String(ap.unidade).trim().slice(0,30), funcao:ap.funcao,
+      status:"aguardando", criadoEm:serverTimestamp(), tardio:!!tardio }]; });
+}
+// Relatório: apoios deste recrutamento (e indicar depois, até 2h)
+function apoioRelatorioHTML(r){
+  const L = S.apoio.todos.filter(a => a.recId === r.id);
+  const pode = !r.excluido && r.aplicadorUid === S.user.uid && Date.now() - tsMs(r.criadoEm) < APOIO_TARDIO_H * 3600e3;
+  if(!L.length && !pode) return "";
+  return `<h3 style="margin:20px 0 8px">🤝 Apoio de outra guarnição</h3>
+    ${L.length ? `<ul class="erros">${L.map(a => `<li><b>${esc(a.apoiadorNome || "ID " + a.apoiadorId)}</b> (ID ${esc(a.apoiadorId)} · ${esc(a.apoiadorUnidade || "")}) · ${esc(APOIO_FUNCOES[a.funcao] || a.funcao)} · ${badgeApoio(a)}</li>`).join("")}</ul>` : `<p class="muted" style="font-size:12.5px">Ninguém indicado.</p>`}
+    ${pode ? `<button class="btn sm" id="apTarde">➕ Indicar apoio (até ${APOIO_TARDIO_H}h depois)</button>` : ""}`;
+}
+function apoioIndicarDepois(r){
+  const f = { id:r.candidatoId, nome:r.candidatoNome, apoios:[{ id:"", unidade:"", funcao:"acompanhou" }] };
+  const m = modal(`<h3>🤝 Indicar apoio · ${recNum(r.numero)}</h3>
+    <p class="muted" style="font-size:12.5px;margin-bottom:12px">Indicações feitas depois do registro ficam marcadas com ⚠️ para a Supervisão.</p>
+    <div class="row2"><div class="field"><label>ID do oficial</label><input class="input" id="atId" inputmode="numeric" maxlength="10"></div>
+    <div class="field"><label>Guarnição dele</label><input class="input" id="atUn" maxlength="30"></div></div>
+    <div class="field"><label>O que ele fez</label><select class="input" id="atFn">${Object.entries(APOIO_FUNCOES).map(([k,t]) => `<option value="${k}">${t}</option>`).join("")}</select></div>
+    <div id="atMsg" style="font-size:12.5px"></div>
+    <div class="foot"><button class="btn" id="cancel">Cancelar</button><button class="btn primary" id="conf">Indicar</button></div>`);
+  $("#cancel",m).onclick = () => m.remove();
+  const atual = () => { const ant = S.rec.form; S.rec.form = { ...f, apoios:[{ id:$("#atId",m).value.replace(/\D/g,""), unidade:$("#atUn",m).value, funcao:$("#atFn",m).value }] };
+    const inf = apoioInfo(S.rec.form.apoios[0]); S.rec.form = ant; return inf; };
+  $("#atId",m).oninput = () => { const inf = atual(); $("#atMsg",m).innerHTML = inf.msg ? `<div style="color:${inf.ok ? "var(--warn)" : "var(--bad)"}">${esc(inf.msg)}</div>` : "";
+    const u = (S.usuarios||[]).find(x => String(x.passaporte) === $("#atId",m).value); if(u?.unidade && !$("#atUn",m).value) $("#atUn",m).value = u.unidade; };
+  $("#conf",m).onclick = async () => {
+    const ap = { id:$("#atId",m).value.replace(/\D/g,""), unidade:$("#atUn",m).value.trim(), funcao:$("#atFn",m).value };
+    const inf = atual();
+    if(!inf.ok) return $("#atMsg",m).innerHTML = `<div class="msg err">${esc(inf.msg || "Informe o ID.")}</div>`;
+    if(ap.unidade.length < 2) return $("#atMsg",m).innerHTML = `<div class="msg err">Informe a guarnição.</div>`;
+    if(S.apoio.todos.some(a => a.recId === r.id && a.apoiadorId === ap.id)) return $("#atMsg",m).innerHTML = `<div class="msg err">Esse oficial já foi indicado neste recrutamento.</div>`;
+    try{ const [[ref, dados]] = apoioDocs(r.id, r.numero, { ...f, apoios:[ap] }, true); await setDoc(ref, dados); toast("Apoio indicado. O oficial precisa confirmar em até 24h."); m.remove(); }
+    catch(e){ $("#atMsg",m).innerHTML = `<div class="msg err">${esc(errMsg(e))}</div>`; }
+  };
 }
 
 /* ---------- Envio automático ao canal de recrutamento do Discord ---------- */
@@ -4833,6 +5159,7 @@ function recTextoDiscord(r){
   ];
   if(r.modo==="guiado") linhas.push(`**Acertos:** ${r.acertos}/${r.totalQuestoes}${r.erros?.length?` · errou: ${r.erros.map(e=>e.n).join(", ")}`:""}`);
   if(r.observacao) linhas.push(`**Observação:** ${r.observacao}`);
+  if(r.apoiosIndicados?.length) linhas.push(`**Apoio de outra guarnição:** ${r.apoiosIndicados.map(a => `${a.nome || "ID " + a.id} (ID ${a.id} · ${a.unidade})`).join(", ")} — aguardando confirmação do próprio oficial e validação da GIP`);
   linhas.push(`**Aplicado por:** ${r.aplicadorNome}${r.aplicadorUnidade && r.aplicadorUnidade!=="GIP" ? ` (${r.aplicadorUnidade} · exceção autorizada)` : ""}`, `**Data:** ${fmtData(r.criadoEm)}`);
   return linhas.join("\n");
 }
@@ -4928,6 +5255,7 @@ function recRenderRelatorio(c, r){
         ${r.erros?.length?`<h3 style="margin:20px 0 8px">Questões que errou (${r.erros.length})</h3>
           <ul class="erros">${r.erros.map(e=>`<li><b>${e.n}.</b> ${esc(e.texto)}</li>`).join("")}</ul>`:""}
         ${r.observacao?`<h3 style="margin:20px 0 8px">Observação</h3><p style="white-space:pre-wrap">${esc(r.observacao)}</p>`:""}
+        ${apoioRelatorioHTML(r)}
         ${r.checklist?`<h3 style="margin:20px 0 8px">Checklist</h3><ul class="erros">
           <li>${r.checklist.roupaConscrito?"✅":"—"} Roupa de conscrito enviada</li>
           ${r.aprovado?`<li>${r.checklist.discord?"✅":"—"} Discord da Brava Police enviado</li>
@@ -4938,6 +5266,7 @@ function recRenderRelatorio(c, r){
   if(novo) $("#nova").onclick = () => { S.rec.verId = null; S.rec.recemCriado = null; S.rec.tab="nova"; render(); };
   $("#copiarTxt").onclick = async () => { try{ await navigator.clipboard.writeText(texto); toast("Texto copiado. Cole no Discord com Ctrl+V."); }catch(e){ toast("Não foi possível copiar. Selecione o texto manualmente.", true); } };
   if(podeExcluir) $("#excluir").onclick = () => recExcluir(r);
+  if($("#apTarde")) $("#apTarde").onclick = () => apoioIndicarDepois(r);
   if($("#envDiscord")) $("#envDiscord").onclick = async () => {
     const cfg = await recDiscordCfg(true);
     if(!cfg.webhook){ toast(PERMS_REC.editarQuestoes(S.perfil.cargo) ? "Configure o canal em Recrutamento → Configuração." : "O canal do Discord ainda não foi configurado pelo Comando.", true); return; }

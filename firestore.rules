@@ -600,6 +600,92 @@ service cloud.firestore {
         || (equipe() && meuRank() >= 5);
     }
 
+
+    // ---------- Apoio de outras guarnições no recrutamento ----------
+    // O recrutador só INDICA. O apoio só conta depois que o próprio apoiador confirma (na conta dele,
+    // em até 24h, com prova) e um Supervisor+ que não seja o recrutador nem o apoiador VALIDA.
+    function meuPassaporte() { return eu().passaporte; }
+    function apoioPath(aid) { return /databases/$(database)/documents/apoios/$(aid); }
+    function recDoAplicador(d) {
+      let r = getAfter(/databases/$(database)/documents/recrutamentos/$(d.recId)).data;
+      return r.aplicadorUid == request.auth.uid && r.candidatoId == d.candidatoId && r.numero == d.recNumero && r.excluido == false
+        && request.time < r.criadoEm + duration.value(2, 'h'); // janela-apoio
+    }
+    function prazoApoioOk() {
+      return request.time < resource.data.get('prorrogadoEm', resource.data.criadoEm) + duration.value(24, 'h'); // prazo-apoio
+    }
+    match /apoios/{aid} {
+      allow read: if equipe() || (ativo() && resource.data.apoiadorId == meuPassaporte());
+      allow create: if equipe()
+        && request.resource.data.keys().hasOnly(['recId','recNumero','candidatoId','candidatoNome','recrutadorUid','recrutadorNome','recrutadorId','apoiadorId','apoiadorNome','apoiadorUnidade','funcao','status','criadoEm','tardio'])
+        && aid == request.resource.data.recId + '_' + request.resource.data.apoiadorId
+        && request.resource.data.apoiadorId is string && request.resource.data.apoiadorId.matches('^[0-9]{1,10}$')
+        && request.resource.data.apoiadorId != meuPassaporte()
+        && request.resource.data.apoiadorId != request.resource.data.candidatoId
+        && request.resource.data.recrutadorUid == request.auth.uid
+        && request.resource.data.recrutadorId == meuPassaporte()
+        && request.resource.data.status == 'aguardando'
+        && request.resource.data.funcao in ['acompanhou', 'aplicou', 'seguranca', 'outro']
+        && request.resource.data.apoiadorUnidade is string && request.resource.data.apoiadorUnidade.size() >= 2 && request.resource.data.apoiadorUnidade.size() <= 30
+        && request.resource.data.apoiadorNome is string && request.resource.data.apoiadorNome.size() <= 60
+        && request.resource.data.tardio is bool
+        && recDoAplicador(request.resource.data)
+        && request.resource.data.criadoEm == request.time; // hora-apoio
+      allow update: if
+        // 1) O próprio apoiador confirma (com prova) ou nega, dentro do prazo
+        (ativo() && resource.data.apoiadorId == meuPassaporte() && resource.data.status == 'aguardando'
+          && prazoApoioOk()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','respondidoEm','apoiadorUid','apoiadorNome','provaUrl','provaImg','provaHash','resposta'])
+          && request.resource.data.apoiadorUid == request.auth.uid
+          && request.resource.data.apoiadorNome == eu().nome
+          && request.resource.data.respondidoEm == request.time // hora-apoio
+          && (
+            (request.resource.data.status == 'confirmado'
+              && request.resource.data.provaHash is string && request.resource.data.provaHash.size() == 64
+              && ((request.resource.data.get('provaImg', false) == true && existsAfter(/databases/$(database)/documents/apoios/$(aid)/prova/img))
+                  || (request.resource.data.get('provaUrl', '') is string && request.resource.data.get('provaUrl', '').matches('^https?://[^ ]{4,480}$'))))
+            ||
+            (request.resource.data.status == 'recusado' && request.resource.data.get('resposta', '') is string && request.resource.data.get('resposta', '').size() <= 300)
+          ))
+        ||
+        // 2) Quem indicou pode cancelar enquanto ninguém respondeu
+        (equipe() && resource.data.recrutadorUid == request.auth.uid && resource.data.status == 'aguardando'
+          && request.resource.data.status == 'cancelado'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','canceladoEm']))
+        ||
+        // 3) Supervisor+ valida ou invalida (nunca o próprio recrutador ou o apoiador)
+        (equipe() && meuRank() >= 5
+          && request.auth.uid != resource.data.recrutadorUid
+          && request.auth.uid != resource.data.get('apoiadorUid', '')
+          && meuPassaporte() != resource.data.apoiadorId
+          && ((resource.data.status == 'confirmado' && request.resource.data.status in ['validado', 'invalidado'])
+              || (resource.data.status == 'validado' && request.resource.data.status == 'invalidado'))
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','validadoPor','validadoPorUid','validadoEm','motivoValidacao'])
+          && request.resource.data.validadoPorUid == request.auth.uid
+          && request.resource.data.motivoValidacao is string && request.resource.data.motivoValidacao.size() <= 300
+          && (request.resource.data.status == 'validado' || request.resource.data.motivoValidacao.size() >= 5))
+        ||
+        // 4) Supervisor+ renova o prazo de quem ainda não respondeu (ex.: conta nova aguardando aprovação)
+        (equipe() && meuRank() >= 5 && resource.data.status == 'aguardando'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['prorrogadoEm','prorrogadoPor'])
+          && request.resource.data.prorrogadoEm == request.time); // hora-apoio
+      allow delete: if equipe() && meuRank() >= 6;
+
+      // Print enviado pelo apoiador (fica separado para não pesar a lista)
+      match /prova/{pid} {
+        allow read: if equipe() && (meuRank() >= 5 || get(apoioPath(aid)).data.recrutadorUid == request.auth.uid)
+          || (ativo() && get(apoioPath(aid)).data.apoiadorId == meuPassaporte());
+        allow create: if pid == 'img' && ativo()
+          && get(apoioPath(aid)).data.apoiadorId == meuPassaporte()
+          && get(apoioPath(aid)).data.status == 'aguardando'
+          && request.resource.data.keys().hasOnly(['img','hash'])
+          && request.resource.data.img is string && request.resource.data.img.size() < 950000
+          && request.resource.data.img.matches('^data:image/(jpeg|png|webp);base64,.*')
+          && request.resource.data.hash is string && request.resource.data.hash.size() == 64;
+        allow update, delete: if false;
+      }
+    }
+
     // Qualquer outra coleção fica bloqueada até os próximos módulos
     match /{document=**} {
       allow read, write: if false;
