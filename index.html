@@ -1419,16 +1419,35 @@ async function edEnviarDiscord(){
       const urlBotoes = url + (url.includes("?") ? "&" : "?") + "with_components=true&wait=true";
       const botoes = [{ type:2, style:5, label:"Analisar no Sistema GIP", url:abrir }];
       if(temClipe && c.clipe.length <= 512) botoes.push({ type:2, style:5, label:"Abrir clipe", url:c.clipe });
-      const r = await fetch(urlBotoes, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ username:"Edital COT · GIP", avatar_url:logo,
+      const linha = l => String(l || "").replace(/[*_`~|>#-]/g, m => "\\" + m);
+      const horarios = (c.turnos||[]).map(t => (ED_TURNO[t]||t).replace(/^\S+\s/, "")).join(" · ") || "—";
+      const quando = Math.floor((tsMs(c.criadoEm) || Date.now()) / 1000);
+      const motivo = String(c.motivo||"—").slice(0, 1200).split("\n").map(l => `> ${l}`).join("\n");
+      // Visual novo do Discord (Components V2): painel com faixa azul, brasão, blocos e botões
+      const v2 = { username:"Edital COT · GIP", avatar_url:logo, flags:32768, components:[{ type:17, accent_color:0x0066ff, components:[
+        { type:9, components:[ { type:10, content:`-# 🦍  EDITAL COT · NOVA CANDIDATURA\n# ${linha(c.nome)}\n-# Recebida <t:${quando}:F> · <t:${quando}:R>` } ], accessory:{ type:11, media:{ url:logo }, description:"COT" } },
+        { type:14, divider:true, spacing:1 },
+        { type:10, content:`🪪 **ID** \`${c.passaporte}\`　·　🎂 **Idade** ${c.idade} anos　·　💬 **Discord** ${linha(c.discord)}` },
+        { type:10, content:`🕒 **Horários** ${horarios}\n🧭 **Experiência** ${ED_EXP[c.experiencia] || c.experiencia || "—"}\n🎬 **Clipe** ${temClipe ? "logo abaixo deste cartão" : "não enviou"}` },
+        { type:14, divider:true, spacing:1 },
+        { type:10, content:`### 📝 Por que quer entrar na COT\n${motivo}` },
+        { type:14, divider:true, spacing:2 },
+        { type:1, components:botoes },
+        { type:10, content:`-# Protocolo \`${c.id}\` · Sistema GIP · Divisões Táticas → Edital COT` } ] }] };
+      // Formato clássico, usado se o Discord recusar o novo
+      const classico = { username:"Edital COT · GIP", avatar_url:logo,
         embeds:[{ color:0x0066ff, author:{ name:"NOVA CANDIDATURA · EDITAL COT", icon_url:logo }, title:c.nome, url:abrir, thumbnail:{ url:logo },
           fields:[
             { name:"ID", value:`\`${c.passaporte}\``, inline:true }, { name:"Idade", value:`${c.idade} anos`, inline:true }, { name:"Discord", value:String(c.discord||"—").slice(0,100), inline:true },
-            { name:"Horários", value:(c.turnos||[]).map(t => (ED_TURNO[t]||t).replace(/^\S+\s/, "")).join(", ") || "—", inline:true },
+            { name:"Horários", value:horarios, inline:true },
             { name:"Experiência", value:ED_EXP[c.experiencia] || c.experiencia || "—", inline:true },
             { name:"Clipe", value: temClipe ? "Logo abaixo" : "Não enviou", inline:true },
             { name:"Por que quer entrar na COT", value:String(c.motivo||"—").slice(0, 1000) } ],
           footer:{ text:`Protocolo ${c.id} · Sistema GIP`, icon_url:location.origin + "/logo-gip.png" }, timestamp:new Date().toISOString() }],
-        components:[{ type:1, components:botoes }] }) });
+        components:[{ type:1, components:botoes }] };
+      const enviar = corpo => fetch(urlBotoes, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(corpo) });
+      let r = await enviar(v2);
+      if(!r.ok && r.status === 400){ console.warn("Discord recusou o cartão novo; usando o clássico", await r.text().catch(() => "")); r = await enviar(classico); }
       // O link sozinho numa mensagem própria faz o Discord mostrar o player (YouTube, Streamable, Twitch, Medal…)
       if(r.ok && temClipe) await fetch(url, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ username:"Edital COT · GIP", avatar_url:logo, content:c.clipe }) }).catch(() => {});
       if(!r.ok) throw new Error("discord " + r.status);
