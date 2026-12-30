@@ -684,10 +684,10 @@ const dcPintar = () => {
   if(dcUser){
     box.innerHTML = `<div class="dc-ok"><img src="${dcAvatar(dcUser)}" alt="" width="44" height="44"><div><em>✓ Discord conectado</em><b>${esc(dcUser.global_name || dcUser.username)}</b><span>@${esc(dcUser.username)}</span></div></div><button type="button" class="lnk" id="dcSair">Trocar conta</button>`;
     inp.value = dcUser.username; inp.readOnly = true; inp.removeAttribute("aria-invalid");
-    $("#dcSair").onclick = () => { dcUser = null; try{ sessionStorage.removeItem("cotDc"); }catch(e){} inp.readOnly = false; inp.value = ""; dcPintar(); };
+    $("#dcSair").onclick = () => { dcUser = null; try{ sessionStorage.removeItem("cotDc"); }catch(e){} inp.value = ""; dcPintar(); };
   } else {
-    box.innerHTML = `<button type="button" class="btn dc" id="dcEntrar">${DC_ICO}Entrar com Discord</button><p class="ajuda">Opcional. Preenche seu usuário automaticamente e facilita o contato da COT com você.</p>`;
-    inp.readOnly = false;
+    box.innerHTML = `<button type="button" class="btn dc" id="dcEntrar">${DC_ICO}Entrar com Discord</button><p class="ajuda"><b>Obrigatório.</b> Confirma sua conta do Discord, que é por onde a COT entra em contato com você. Nenhuma senha é compartilhada.</p>`;
+    inp.readOnly = true; inp.value = ""; inp.placeholder = "Preenchido ao entrar com Discord";
     $("#dcEntrar").onclick = () => {
       const st = crypto.getRandomValues(new Uint32Array(4)).join("-");
       try{
@@ -753,6 +753,7 @@ if(f){
     if(nome.length < 3) return err("Informe o nome do seu personagem.", "fNome");
     if(!/^\d{1,7}$/.test(passaporte)) return err("Informe o seu ID na cidade, usando apenas números.", "fId");
     if(!(idade >= 12 && idade <= 80)) return err("Informe a sua idade.", "fIdade");
+    if(DISCORD_CLIENT_ID && !dcUser){ err("Entre com o Discord para enviar a inscrição. É por ele que a COT entra em contato com você."); $("#dcEntrar")?.focus(); $("#dcBox")?.scrollIntoView({ block:"center", behavior:"smooth" }); return; }
     if(discord.length < 2) return err("Informe o seu usuário do Discord. É por ele que a COT entra em contato.", "fDiscord");
     if(!turnos.length) return err("Marque pelo menos um horário em que você costuma jogar.");
     if(!experiencia) return err("Selecione a opção que descreve a sua experiência.");
