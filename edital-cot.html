@@ -316,7 +316,7 @@ footer img{width:34px;height:34px}
     <p class="lead">A COT é a unidade tática do Departamento de Polícia Brava, responsável pelas ocorrências de maior risco da cidade. Este processo seletivo está aberto a jogadores de fora da polícia, com ou sem experiência policial.</p>
     <div class="ctas">
       <a class="btn pri" href="#inscricao">Iniciar inscrição <svg aria-hidden="true"><use href="#i-seta"/></svg></a>
-      <a class="btn" href="#conheca">▶ Ver a COT em ação</a>
+      <a class="btn" href="#conheca">▶ O que é ser #EQPCOT</a>
     </div>
     <dl class="ficha">
       <div><dt>Inscrições</dt><dd><i class="dot" id="hDot"></i><span id="hStatus">Abertas</span></dd></div>
@@ -332,14 +332,14 @@ footer img{width:34px;height:34px}
 <section id="conheca" class="alt"><div class="wrap cine">
   <div class="cine-cab rv">
     <span class="eyebrow">Conheça a unidade</span>
-    <h2>Isso é a <em>COT</em></h2>
-    <p class="lead">Ações em andamento, cerco, entrada coordenada e acompanhamento. Veja em menos de um minuto como a unidade trabalha nas ruas de Brava.</p>
+    <h2>Descubra o que é ser <em>#EQPCOT</em></h2>
+    <p class="lead">Ações em andamento, cerco, entrada coordenada e acompanhamento. Veja como a unidade trabalha nas ruas de Brava.</p>
   </div>
   <div class="tela rv" id="tela">
-    <button type="button" class="capa" id="capaPlay" aria-label="Assistir ao vídeo da COT, com som">
+    <button type="button" class="capa" id="capaPlay" aria-label="Assistir ao vídeo: descubra o que é ser #EQPCOT, com som">
       <img src="/img/cot-compilado.jpg" alt="" loading="lazy" decoding="async">
       <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span>
-      <span class="capa-txt"><b>COT em ação</b><span>▶ Assistir · com som</span></span>
+      <span class="capa-txt"><b>#EQPCOT</b><span>▶ Assistir · com som</span></span>
     </button>
   </div>
   <div class="cine-pos rv"><a class="btn pri" href="#inscricao">Quero fazer parte <svg aria-hidden="true"><use href="#i-seta"/></svg></a><a class="btn" href="#atuacao">Como a COT atua</a></div>
@@ -583,7 +583,7 @@ document.querySelectorAll(".rv").forEach(el => io.observe(el));
   b.addEventListener("click", () => {
     const v = document.createElement("video");
     v.src = "/videos/cot-compilado.mp4"; v.controls = true; v.playsInline = true; v.preload = "auto";
-    v.setAttribute("poster", "/img/cot-compilado.jpg"); v.setAttribute("aria-label", "Vídeo: COT em ação");
+    v.setAttribute("poster", "/img/cot-compilado.jpg"); v.setAttribute("aria-label", "Vídeo: descubra o que é ser #EQPCOT");
     b.replaceWith(v); v.play().catch(() => {});
   });
 })();
