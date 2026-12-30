@@ -800,6 +800,7 @@ const PAGES = [
 function montarPainel(){
   const p = S.perfil;
   const paginas = PAGES.filter(pg => pg.pode(p.cargo));
+  if(edAbrirPend && PERMS_DIV.ver(p.cargo) && !ehMilitar(p)) S.page = "divisoes";
   if(!paginas.find(pg=>pg.id===S.page)) S.page = paginas[0]?.id || "academia";
   let navHTML = "", grupo = "";
   for(const pg of paginas){
@@ -1119,6 +1120,7 @@ function divOuvir(){
   if(staff){
     S.div.unsub.push(onSnapshot(query(collection(db,"candidaturasCot"), orderBy("criadoEm","desc"), limit(500)), q => {
       S.div.cands = q.docs.map(d => ({ id:d.id, ...d.data() })); edEnviarDiscord();
+      if(edAbrirPend){ const x = S.div.cands.find(c => c.id === edAbrirPend); if(x){ edAbrirPend = null; setTimeout(() => edAbrir(x), 50); } }
       if(S.page==="divisoes" && !document.querySelector(".modal-bg")) render(); }, e => console.warn("candidaturasCot", e)));
     S.div.unsub.push(onSnapshot(doc(db,"editais","cot"), d => { S.div.edital = d.exists() ? d.data() : null; if(S.page==="divisoes" && S.div.aba==="edital" && !document.querySelector(".modal-bg")) render(); }, e => console.warn(e)));
   }
@@ -1192,8 +1194,11 @@ async function divReenviarPendentes(){
   }
 }
 
+let edAbrirPend = new URLSearchParams(location.search).get("edital");
+if(edAbrirPend) history.replaceState(null, "", location.pathname);
 function renderDivisoes(c){
   divOuvir();
+  if(edAbrirPend && PERMS_DIV.ver(S.perfil.cargo) && !ehMilitar(S.perfil)) S.div.aba = "edital";
   const p = S.perfil, staff = PERMS_DIV.ver(p.cargo) && !ehMilitar(p), cfgOk = PERMS_DIV.config(p.cargo) && !ehMilitar(p);
   const aba = staff ? S.div.aba : "divisoes";
   const pend = S.div.todas.filter(i => i.status==="pendente").length;
@@ -1310,6 +1315,7 @@ function edHTML(cfgOk){
           ${c.avaliadoPor ? `<span class="muted" style="font-size:11.5px">última mudança: ${esc(c.avaliadoPor)}</span>` : ""}
           ${c.discordOk ? "" : `<span class="muted" style="font-size:11px" title="Configure o webhook em Configurar edital; o site reenvia sozinho">não chegou ao Discord</span>`}
           <span style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">${botoes(c).map(([st,t,cl]) => `<button class="btn sm ${cl}" data-edst="${esc(c.id)}" data-st="${st}">${t}</button>`).join("")}
+            <button class="btn sm" data-edver="${esc(c.id)}">▶ Abrir</button>
             <button class="btn sm" data-edmsg="${esc(c.id)}" title="Recado que o candidato vê ao consultar o protocolo">💬</button>
             <button class="btn sm bad" data-eddel="${esc(c.id)}" title="Excluir candidatura">🗑</button></span></div></div>`; }).join("")}</div>`}`;
 }
@@ -1321,9 +1327,33 @@ function edLigar(c, cfgOk){
   const cf = $("#edCfg"); if(cf) cf.onclick = edConfigurar;
   c.querySelectorAll("[data-edst]").forEach(b => b.onclick = () => edMudar(ach(b.dataset.edst), b.dataset.st));
   c.querySelectorAll("[data-edmsg]").forEach(b => b.onclick = () => edMudar(ach(b.dataset.edmsg), null));
+  c.querySelectorAll("[data-edver]").forEach(b => b.onclick = () => edAbrir(ach(b.dataset.edver)));
   c.querySelectorAll("[data-eddel]").forEach(b => b.onclick = async () => {
     const x = ach(b.dataset.eddel); if(!x || !confirm(`Excluir a candidatura de ${x.nome} (ID ${x.passaporte})? Isso não pode ser desfeito.`)) return;
     try{ await deleteDoc(doc(db,"candidaturasCot",x.id)); await log("Candidatura do edital COT excluída", null, `${x.nome} (${x.passaporte})`); toast("Candidatura excluída."); }catch(e){ toast(errMsg(e), true); } });
+}
+// Ficha completa da candidatura, com o clipe tocando ali mesmo
+function edAbrir(x){
+  if(!x) return;
+  const st = ED_ST[x.status] || ["muted", x.status], v = divLinkOk(x.clipe) ? divVideoInfo(x.clipe) : null;
+  const acoes = ({ recebida:[["analise","🔎 Analisar",""]], analise:[["teste","🎯 Chamar p/ avaliação","ok"],["reprovado","Reprovar","bad"]],
+    teste:[["aprovado","✅ Aprovar","ok"],["reprovado","Reprovar","bad"]], aprovado:[["teste","Voltar etapa",""]], reprovado:[["analise","Reabrir",""]] }[x.status] || []);
+  const m = modal(`<div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
+      <div><h3 style="margin:0">${esc(x.nome)}</h3><div class="muted" style="font-size:12.5px">ID ${esc(x.passaporte)} · ${esc(x.idade)} anos · Discord <b style="color:var(--text)">${esc(x.discord)}</b> · enviada ${fmtHora(x.criadoEm)}</div></div>
+      <span class="badge ${st[0]}">${st[1]}</span></div>
+    ${v?.embed ? `<div style="position:relative;padding-top:56.25%;margin:14px 0;border-radius:12px;overflow:hidden;background:#000"><iframe src="${esc(v.embed)}" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe></div>`
+      : divLinkOk(x.clipe) ? `<div class="card" style="margin:14px 0;display:flex;justify-content:space-between;align-items:center;gap:10px"><span>🎬 Clipe no ${esc(v?.site || "link")} (esse site não deixa tocar aqui)</span><a class="btn sm primary" href="${esc(x.clipe)}" target="_blank" rel="noopener noreferrer">Assistir ↗</a></div>`
+      : `<div class="muted" style="margin:12px 0;font-size:13px">Sem clipe.</div>`}
+    <div class="ed-tags">${(x.turnos||[]).map(t => `<span>${ED_TURNO[t] || esc(t)}</span>`).join("")}<span class="exp">${esc(ED_EXP[x.experiencia] || x.experiencia || "—")}</span></div>
+    <div class="ed-mot">${esc(x.motivo)}</div>
+    ${x.retorno ? `<div class="ed-ret" style="margin-top:10px">💬 ${esc(x.retorno)}</div>` : ""}
+    <div class="muted" style="font-size:11.5px;margin-top:10px">Protocolo <code>${esc(x.id)}</code>${x.avaliadoPor ? ` · última mudança: ${esc(x.avaliadoPor)}` : ""}</div>
+    <div class="foot" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><button class="btn" id="cancel">Fechar</button>
+      <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="edRec">💬 Recado</button>${acoes.map(([s2,t,cl]) => `<button class="btn ${cl}" data-st="${s2}">${t}</button>`).join("")}</span></div>`);
+  m.querySelector(".modal").style.maxWidth = "820px";
+  $("#cancel",m).onclick = () => m.remove();
+  $("#edRec",m).onclick = () => { m.remove(); edMudar(x, null); };
+  m.querySelectorAll("[data-st]").forEach(b => b.onclick = () => { m.remove(); edMudar(x, b.dataset.st); });
 }
 // Muda a etapa (ou só o recado, quando st é null) — o candidato vê tudo ao consultar o protocolo
 function edMudar(x, st){
@@ -1385,14 +1415,22 @@ async function edEnviarDiscord(){
     try{
       const peguei = await runTransaction(db, async tx => { const d = await tx.get(ref); if(!d.exists() || d.data().discordOk) return false; tx.update(ref, { discordOk:true }); return true; });
       if(!peguei) continue;
-      const r = await fetch(url, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ username:"Edital COT · GIP", avatar_url:logo,
-        content: divLinkOk(c.clipe) ? `🎬 **Clipe de ${c.nome}** · ${c.clipe}` : "",
-        embeds:[{ color:0x0066ff, author:{ name:"NOVA CANDIDATURA · EDITAL COT", icon_url:logo }, title:`🦍 ${c.nome}`, thumbnail:{ url:logo },
-          description:[`🪪 **ID:** \`${c.passaporte}\``, `🎂 **Idade (RL):** ${c.idade} anos`, `💬 **Discord:** ${c.discord}`,
-            `🕒 **Horários:** ${(c.turnos||[]).map(t => (ED_TURNO[t]||t).replace(/^\S+\s/, "")).join(", ")}`, `🧭 **Experiência:** ${ED_EXP[c.experiencia] || c.experiencia}`,
-            `🎬 **Clipe:** ${divLinkOk(c.clipe) ? `[▶ Assistir](${c.clipe})` : "não enviou"}`, "", "📝 **Por que a COT**", String(c.motivo||"").slice(0, 900).split("\n").map(l => `> ${l}`).join("\n"), "",
-            "⏳ *Analise no Sistema GIP → Divisões Táticas → Edital COT*"].join("\n"),
-          footer:{ text:`Protocolo ${c.id}`, icon_url:location.origin + "/logo-gip.png" }, timestamp:new Date().toISOString() }] }) });
+      const temClipe = divLinkOk(c.clipe), abrir = `${location.origin}/?edital=${encodeURIComponent(c.id)}`;
+      const urlBotoes = url + (url.includes("?") ? "&" : "?") + "with_components=true&wait=true";
+      const botoes = [{ type:2, style:5, label:"Analisar no Sistema GIP", url:abrir }];
+      if(temClipe && c.clipe.length <= 512) botoes.push({ type:2, style:5, label:"Abrir clipe", url:c.clipe });
+      const r = await fetch(urlBotoes, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ username:"Edital COT · GIP", avatar_url:logo,
+        embeds:[{ color:0x0066ff, author:{ name:"NOVA CANDIDATURA · EDITAL COT", icon_url:logo }, title:c.nome, url:abrir, thumbnail:{ url:logo },
+          fields:[
+            { name:"ID", value:`\`${c.passaporte}\``, inline:true }, { name:"Idade", value:`${c.idade} anos`, inline:true }, { name:"Discord", value:String(c.discord||"—").slice(0,100), inline:true },
+            { name:"Horários", value:(c.turnos||[]).map(t => (ED_TURNO[t]||t).replace(/^\S+\s/, "")).join(", ") || "—", inline:true },
+            { name:"Experiência", value:ED_EXP[c.experiencia] || c.experiencia || "—", inline:true },
+            { name:"Clipe", value: temClipe ? "Logo abaixo" : "Não enviou", inline:true },
+            { name:"Por que quer entrar na COT", value:String(c.motivo||"—").slice(0, 1000) } ],
+          footer:{ text:`Protocolo ${c.id} · Sistema GIP`, icon_url:location.origin + "/logo-gip.png" }, timestamp:new Date().toISOString() }],
+        components:[{ type:1, components:botoes }] }) });
+      // O link sozinho numa mensagem própria faz o Discord mostrar o player (YouTube, Streamable, Twitch, Medal…)
+      if(r.ok && temClipe) await fetch(url, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ username:"Edital COT · GIP", avatar_url:logo, content:c.clipe }) }).catch(() => {});
       if(!r.ok) throw new Error("discord " + r.status);
     }catch(e){ console.warn("edital → discord", e); try{ await updateDoc(ref, { discordOk:false }); }catch(_){} }
   }
