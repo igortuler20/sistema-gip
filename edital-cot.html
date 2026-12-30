@@ -192,6 +192,54 @@ summary::after{content:"+";color:var(--blue);font-size:22px;line-height:1}
 details[open] summary::after{content:"−"}
 details p{color:var(--soft);margin-top:10px;font-size:14.5px}
 
+
+/* do zero */
+.zero{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+@media(max-width:860px){.zero{grid-template-columns:1fr}}
+.zero-box{position:relative;border-radius:20px;padding:30px;background:linear-gradient(150deg,#0b1a33,#081120 70%);border:1px solid #0066ff55;overflow:hidden}
+.zero-box::after{content:"0%";position:absolute;right:-6px;bottom:-30px;font-family:Anton;font-size:170px;line-height:1;color:#0066ff0b}
+.zero-box .it{position:relative;display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-bottom:1px dashed #22324f}
+.zero-box .it:last-child{border:0}
+.zero-box .it b.ic{flex:none;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:#0066ff22;border:1px solid #0066ff55;font-size:19px}
+.zero-box .it strong{display:block;font-size:15.5px}
+.zero-box .it span{color:var(--soft);font-size:14px}
+/* carreira */
+.carreira{background:linear-gradient(180deg,var(--bg2),var(--bg))}
+.escada{margin-top:44px;display:grid;gap:10px;counter-reset:r}
+.degrau{position:relative;display:grid;grid-template-columns:64px 230px 1fr;gap:18px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px;transition:.25s}
+.degrau:hover{border-color:#0066ff88;transform:translateX(4px)}
+.degrau .lv{font-family:Anton;font-size:34px;line-height:1;color:#ffffff22;text-align:center}
+.degrau h3{font-family:Anton;font-weight:400;font-size:24px;letter-spacing:.5px;text-transform:uppercase;line-height:1.05}
+.degrau h3 small{display:block;font-family:Inter;font-size:11px;letter-spacing:1.5px;color:var(--muted);font-weight:700;margin-top:4px}
+.degrau p{color:var(--soft);font-size:14.5px}
+.degrau.entra{border-color:#22c77a88;background:linear-gradient(90deg,#22c77a14,var(--panel) 45%)}
+.degrau.entra .lv{color:#22c77a}
+.degrau.entra h3 small{color:#7ff0b5}
+.degrau.lid{background:linear-gradient(90deg,#0066ff1c,var(--panel) 50%);border-color:#0066ff55}
+.degrau.lid .lv{color:#0066ff99}
+.degrau.top{background:linear-gradient(90deg,#0066ff33,#0b1a33 60%);border-color:var(--blue);box-shadow:0 14px 40px #0066ff26}
+.degrau.top .lv{color:var(--blue2)}
+@media(max-width:760px){.degrau{grid-template-columns:44px 1fr}.degrau p{grid-column:1/-1}.degrau .lv{font-size:26px}}
+.escada-leg{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px;font-size:12.5px;color:var(--muted)}
+.escada-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+/* benefício */
+.beneficio{padding:40px 0 96px}
+.g63{position:relative;overflow:hidden;border-radius:24px;padding:46px 44px;display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center;
+  background:radial-gradient(ellipse 60% 90% at 85% 50%,#0066ff55,transparent 65%),linear-gradient(120deg,#05080f,#0a1630);border:1px solid #0066ff77;box-shadow:0 40px 100px #0066ff2a}
+.g63::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,#ffffff06 0 2px,transparent 2px 22px)}
+@media(max-width:820px){.g63{grid-template-columns:1fr;padding:32px 24px}}
+.g63 .tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:2.5px;padding:7px 14px;border-radius:999px;background:var(--blue);margin-bottom:16px}
+.g63 h2{font-family:Anton;font-weight:400;font-size:clamp(34px,4.6vw,60px);line-height:1.05;text-transform:uppercase}
+.g63 h2 span{color:var(--blue2)}
+.g63 p{color:var(--soft);font-size:17px;margin-top:14px;max-width:520px}
+.g63 .chk{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.g63 .chk span{font-size:13px;font-weight:700;padding:8px 14px;border-radius:999px;border:1px solid #ffffff2a;background:#ffffff0d}
+.g63 .badge-g{position:relative;justify-self:center;width:min(300px,100%);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;text-align:center;
+  background:radial-gradient(circle,#0b1a33 55%,transparent 56%),conic-gradient(var(--blue),#5aa0ff,var(--blue),#0a3a8a,var(--blue));padding:14px}
+.g63 .badge-g div{font-family:Anton;line-height:.95;text-transform:uppercase}
+.g63 .badge-g b{display:block;font-size:84px;font-weight:400;color:#fff;text-shadow:0 0 30px #0066ff}
+.g63 .badge-g em{display:block;font-style:normal;font-size:22px;color:var(--cyan);letter-spacing:2px}
+.g63 .badge-g small{display:block;font-family:Inter;font-size:12px;font-weight:800;letter-spacing:3px;color:#fff;margin-top:10px;background:var(--blue);padding:5px 12px;border-radius:999px}
 footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-size:13px}
 footer .wrap{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 footer img{width:34px;height:34px;vertical-align:middle;margin-right:8px}
@@ -207,7 +255,7 @@ footer img{width:34px;height:34px;vertical-align:middle;margin-right:8px}
 <header class="bar" id="bar"><div class="wrap">
   <img src="/logo-cot.png" alt="COT">
   <div class="nm"><b>COT</b><span>DEPT. DE POLÍCIA BRAVA</span></div>
-  <nav><a class="lk" href="#foco">A COT</a><a class="lk" href="#perfil">Perfil</a><a class="lk" href="#etapas">Etapas</a><a class="lk" href="#faq">Dúvidas</a>
+  <nav><a class="lk" href="#foco">A COT</a><a class="lk" href="#carreira">Carreira</a><a class="lk" href="#perfil">Perfil</a><a class="lk" href="#etapas">Etapas</a><a class="lk" href="#faq">Dúvidas</a>
     <a class="btn pri sm" href="#inscricao">Quero entrar</a></nav>
 </div></header>
 
@@ -223,7 +271,8 @@ footer img{width:34px;height:34px;vertical-align:middle;margin-right:8px}
     <div class="stats">
       <div id="stVagas" class="hidden"><b id="sVagas"></b><span>Vagas</span></div>
       <div id="stPrazo" class="hidden"><b id="sPrazo"></b><span>Inscrições até</span></div>
-      <div><b>100%</b><span>Foco em ação</span></div>
+      <div><b>G63</b><span>Blindada grátis</span></div>
+      <div><b>8</b><span>Níveis de carreira</span></div>
       <div><b>4</b><span>Etapas</span></div>
     </div>
   </div>
@@ -253,11 +302,56 @@ footer img{width:34px;height:34px;vertical-align:middle;margin-right:8px}
   </div>
 </div></section>
 
+<section id="zero"><div class="wrap zero">
+  <div class="rv">
+    <span class="kicker">Sem experiência tática?</span>
+    <h2 class="t">Aqui tem espaço<br>para quem <em>começa do zero</em>.</h2>
+    <p class="lead">Você <b>não precisa</b> saber entrar em formação, fazer cerco ou falar código no rádio. Isso a COT ensina. O que a gente precisa é de gente com vontade de aprender e de estar onde a ação acontece.</p>
+  </div>
+  <div class="zero-box rv">
+    <div class="it"><b class="ic">🎓</b><div><strong>A gente te ensina</strong><span>Rádio, posicionamento, cerco e entrada tática, passo a passo, com quem já faz.</span></div></div>
+    <div class="it"><b class="ic">🧭</b><div><strong>Aprende na prática</strong><span>Você entra em ação ao lado dos membros mais experientes e evolui a cada call.</span></div></div>
+    <div class="it"><b class="ic">⏱️</b><div><strong>Probatório curto</strong><span>Uma fase rápida de testes e observação. Mostrou comprometimento, você sobe.</span></div></div>
+    <div class="it"><b class="ic">🤝</b><div><strong>Ninguém fica para trás</strong><span>Os Coordenadores acompanham de perto quem acabou de chegar.</span></div></div>
+  </div>
+</div></section>
+
+<section class="carreira" id="carreira"><div class="wrap">
+  <div class="rv" style="max-width:720px">
+    <span class="kicker">Hierarquia e crescimento</span>
+    <h2 class="t">Entre como probatório.<br><em>Cresça até o comando.</em></h2>
+    <p class="lead">A COT tem hierarquia clara e espaço real para subir. Comprometimento é observado, e quem se destaca ganha mais responsabilidade e missões maiores.</p>
+  </div>
+  <div class="escada rv">
+    <div class="degrau entra"><span class="lv">01</span><h3>Probatório<small>VOCÊ ENTRA AQUI</small></h3><p>Curta fase de testes e observação. É onde você conhece a equipe e mostra quem é na ação.</p></div>
+    <div class="degrau"><span class="lv">02</span><h3>Membro<small>INTEGRANTE</small></h3><p>Mostrou comprometimento e está sendo observado para oportunidades de maior destaque.</p></div>
+    <div class="degrau"><span class="lv">03</span><h3>Operador<small>MISSÕES COMPLEXAS</small></h3><p>Escolhidos para atuar e operar em missões e calls mais complexas, geralmente planejadas pelo Executor.</p></div>
+    <div class="degrau"><span class="lv">04</span><h3>Executor<small>CALLS NAS AÇÕES</small></h3><p>Responsável por colaborar com as calls nas ações e por planejar as operações.</p></div>
+    <div class="degrau lid"><span class="lv">05</span><h3>Coordenador<small>LIDERANÇA DA TROPA</small></h3><p>Coordena os integrantes mais recentes, os Operadores e os Executores. É o cargo com mais responsabilidade pela tropa e também recruta novos integrantes.</p></div>
+    <div class="degrau lid"><span class="lv">06</span><h3>Coordenador Geral<small>PONTO FOCAL</small></h3><p>Poucos ou um único integrante. Observa a coordenação dos Coordenadores e é o ponto focal de liderança na ausência dos Comandos.</p></div>
+    <div class="degrau top"><span class="lv">07</span><h3>Sub Comando<small>DIREÇÃO</small></h3><p>Braço direito na direção de toda a guarnição. Junto com o Comando, responde pela gestão, exonerações e punições.</p></div>
+    <div class="degrau top"><span class="lv">08</span><h3>Comando<small>AUTORIDADE MÁXIMA</small></h3><p>Autoridade e gestão máxima da COT.</p></div>
+  </div>
+  <div class="escada-leg"><span><i style="background:#22c77a"></i>Porta de entrada</span><span><i style="background:#22324f"></i>Operação</span><span><i style="background:#0066ff88"></i>Coordenação</span><span><i style="background:#0066ff"></i>Comando</span></div>
+</div></section>
+
+<section class="beneficio"><div class="wrap">
+  <div class="g63 rv">
+    <div style="position:relative">
+      <span class="tag">BENEFÍCIO EXCLUSIVO COT</span>
+      <h2>Todo policial da COT tem uma <span>G63 blindada</span>. De graça.</h2>
+      <p>Na COT você não chega na ação de qualquer jeito. Todo integrante recebe a sua <b>G63 blindada grátis</b>, pronta para entrar em cerco, acompanhamento e resposta rápida.</p>
+      <div class="chk"><span>🛡️ Blindada</span><span>💸 Sem custo</span><span>🦍 Para todos da COT</span></div>
+    </div>
+    <div class="badge-g"><div><b>G63</b><em>Blindada</em><small>GRÁTIS</small></div></div>
+  </div>
+</div></section>
+
 <section id="perfil"><div class="wrap perfil">
   <div class="rv">
     <span class="kicker">Quem procuramos</span>
     <h2 class="t">Tem perfil<br>de <em>COT</em>?</h2>
-    <p class="lead">Não precisa de experiência como policial. A COT te ensina o resto: o que importa é a vontade de estar onde a ação acontece.</p>
+    <p class="lead">Não precisa de experiência como policial nem de conhecimento tático. O que importa é a vontade de estar onde a ação acontece.</p>
     <div class="nao">🚫 Só não é para você se quer apenas "andar de viatura", se não aceita ordem ou se some no meio da ação.</div>
   </div>
   <ul class="lista rv" id="requisitos"></ul>
@@ -272,7 +366,7 @@ footer img{width:34px;height:34px;vertical-align:middle;margin-right:8px}
     <div><b>Inscrição</b><p>Você preenche o formulário abaixo em poucos minutos e recebe um protocolo na hora.</p></div>
     <div><b>Análise</b><p>A equipe da COT avalia o seu perfil e a sua disponibilidade, e chama você pelo Discord.</p></div>
     <div><b>Teste prático</b><p>Os selecionados são chamados para um teste em situação de ação, com a equipe.</p></div>
-    <div><b>Resultado</b><p>Aprovado, você entra no Departamento junto com a COT e começa a formação.</p></div>
+    <div><b>Resultado</b><p>Aprovado, você entra na COT como <strong>Probatório</strong>, recebe a sua G63 e começa a formação.</p></div>
   </div>
 </div></section>
 
@@ -337,7 +431,9 @@ footer img{width:34px;height:34px;vertical-align:middle;margin-right:8px}
   <div class="rv" style="text-align:center"><span class="kicker">Dúvidas</span><h2 class="t">Perguntas <em>frequentes</em>.</h2></div>
   <div class="faq rv">
     <details><summary>Preciso já ser policial para me inscrever?</summary><p>Não. Este edital é justamente para quem joga na Brava e <b>ainda não é da polícia</b>. Se for aprovado, você entra no Departamento junto com a COT.</p></details>
-    <details><summary>Nunca joguei de polícia. Tenho chance?</summary><p>Tem. A COT ensina procedimento, rádio e tática. O que a gente procura é disposição para ação, trabalho em equipe e respeito.</p></details>
+    <details><summary>Nunca joguei de polícia e não entendo de tática. Tenho chance?</summary><p>Tem. A COT tem espaço para quem começa do zero: ensina procedimento, rádio e tática na prática. O que a gente procura é disposição para ação, trabalho em equipe e respeito.</p></details>
+    <details><summary>Dá para crescer dentro da COT?</summary><p>Dá. Você entra como Probatório e pode subir para Membro, Operador, Executor, Coordenador, Coordenador Geral e até o Comando. Quem mostra comprometimento é observado e ganha espaço.</p></details>
+    <details><summary>A G63 blindada é para todos mesmo?</summary><p>Sim. Todo policial da COT tem a sua G63 blindada, de graça.</p></details>
     <details><summary>Preciso mandar clipe?</summary><p>Não é obrigatório. Mas, se tiver, mande: o clipe mostra como você se comporta na ação e ajuda bastante na análise. Vale clipe de qualquer lado.</p></details>
     <details><summary>Quanto tempo demora a análise?</summary><p>Depende do volume de inscrições. Guarde o seu protocolo e acompanhe a situação nesta página. Os selecionados também são chamados pelo Discord.</p></details>
     <details><summary>Posso me inscrever mais de uma vez?</summary><p>Não. Inscrições repetidas são identificadas e podem ser descartadas. Se errou algo, procure a COT no Discord e informe o seu protocolo.</p></details>
@@ -371,7 +467,7 @@ const aberto0 = Date.now();
 addEventListener("scroll", () => $("#bar").classList.toggle("solid", scrollY > 30), { passive:true });
 const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add("vis"); io.unobserve(e.target); } }), { threshold:.12 });
 document.querySelectorAll(".rv").forEach(el => io.observe(el));
-const TK = ["AQUI O FOCO É AÇÃO","CERCO","ENTRADA TÁTICA","CONTENÇÃO","ACOMPANHAMENTO","RESPOSTA RÁPIDA","EQUIPE","COT · BRAVA"];
+const TK = ["AQUI O FOCO É AÇÃO","NÃO PRECISA SER POLICIAL","G63 BLINDADA GRÁTIS","CERCO","ENTRADA TÁTICA","PLANO DE CARREIRA","RESPOSTA RÁPIDA","COT · BRAVA"];
 $("#tk").innerHTML = [...TK, ...TK, ...TK, ...TK].map(t => `<span>${t}</span>`).join("");
 
 // requisitos padrão (a COT pode trocar no Sistema GIP)
