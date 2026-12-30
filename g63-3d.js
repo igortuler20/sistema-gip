@@ -8,7 +8,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 const carregarImg = src => new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = src; });
 
 // ---------- texturas desenhadas no canvas ----------
-function camuflado(w = 1024, h = 512, base = "#4a4d52"){
+function camuflado(w = 1024, h = 512, base = "#3f4246"){
   const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d");
   g.fillStyle = base; g.fillRect(0, 0, w, h);
   let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -19,7 +19,7 @@ function camuflado(w = 1024, h = 512, base = "#4a4d52"){
         const x = cx + Math.cos(ang) * rr * 1.6, y = cy + Math.sin(ang) * rr;
         p ? g.lineTo(x, y) : g.moveTo(x, y); }
       g.closePath(); g.fill(); } };
-  mancha("#3a3d41", 70, 46); mancha("#2a2c30", 55, 34); mancha("#5a5e63", 30, 22); mancha("#1f2124", 40, 16);
+  mancha("#2f3135", 26, 90); mancha("#1c1d20", 30, 60); mancha("#55585d", 16, 40); mancha("#141517", 30, 28);
   g.strokeStyle = "#00000055"; g.lineWidth = 2;
   for(let k = 0; k < 40; k++){ g.beginPath(); let x = rnd() * w, y = rnd() * h; g.moveTo(x, y);
     for(let q = 0; q < 5; q++){ x += (rnd() - .5) * 90; y += (rnd() - .5) * 50; g.lineTo(x, y); } g.stroke(); }
@@ -50,7 +50,7 @@ function adesivoLateral(cobra, frenteADireita){
   texto(g, "190", X(170), 150, 96, { alinhar:"center" });
   texto(g, "EMERGÊNCIA", X(170), 180, 26, { alinhar:"center", fonte:"Arial, sans-serif", peso:700, cor:"#cfcdc6" });
   // cobra (traseira), virada para a frente do carro
-  if(cobra){ const cw = 470, ch = cw * cobra.height / cobra.width, cx = X(560) - cw / 2, cy = H - ch + 26;
+  if(cobra){ const ch = H * 1.02, cw = ch * cobra.width / cobra.height, cx = X(600) - cw / 2, cy = H - ch + 6;
     g.save(); if(!frenteADireita){ g.translate(cx + cw / 2, 0); g.scale(-1, 1); g.translate(-(cx + cw / 2), 0); }
     g.drawImage(cobra, cx, cy, cw, ch); g.restore(); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
@@ -73,8 +73,8 @@ function brilhoChao(){
 // ---------- montagem do veículo ----------
 function montarG63(cobra){
   const car = new THREE.Group();
-  const camo = camuflado(); camo.repeat.set(2.2, 1.1);
-  const camoCabine = camuflado(1024, 512, "#46494e"); camoCabine.repeat.set(2, .8);
+  const camo = camuflado(); camo.repeat.set(1.1, .55);
+  const camoCabine = camuflado(1024, 512, "#43464a"); camoCabine.repeat.set(1, .45);
   const pintura = new THREE.MeshStandardMaterial({ map:camo, roughness:.62, metalness:.25 });
   const pinturaCab = new THREE.MeshStandardMaterial({ map:camoCabine, roughness:.62, metalness:.25 });
   const preto = new THREE.MeshStandardMaterial({ color:0x0c0d0f, roughness:.55, metalness:.4 });
@@ -162,15 +162,17 @@ function montarG63(cobra){
   // rodas
   const roda = (x, z) => {
     const r = new THREE.Group(); r.position.set(x, .44, z); const s = Math.sign(z);
-    const pneu = new THREE.Mesh(new THREE.CylinderGeometry(.44, .44, .33, 48), borracha); pneu.rotation.x = Math.PI / 2; pneu.castShadow = true; r.add(pneu);
+    const pneu = new THREE.Mesh(new THREE.CylinderGeometry(.44, .44, .33, 48, 1, true), borracha); pneu.rotation.x = Math.PI / 2; pneu.castShadow = true; r.add(pneu);
+    [1, -1].forEach(l => { const parede = new THREE.Mesh(new THREE.RingGeometry(.33, .44, 48), borracha); parede.position.z = l * .165; if(l < 0) parede.rotation.y = Math.PI; r.add(parede); });
+    const fundo = new THREE.Mesh(new THREE.CircleGeometry(.33, 40), new THREE.MeshStandardMaterial({ color:0x050506, roughness:.9 })); fundo.position.z = 0; if(s < 0) fundo.rotation.y = Math.PI; r.add(fundo);
     const faixa = new THREE.Mesh(new THREE.TorusGeometry(.375, .008, 6, 60), branco); faixa.position.z = s * .166; r.add(faixa);
-    const aro = new THREE.Mesh(new THREE.CylinderGeometry(.33, .33, .34, 48), new THREE.MeshStandardMaterial({ color:0x0d0d0f, roughness:.35, metalness:.8 })); aro.rotation.x = Math.PI / 2; r.add(aro);
-    const lip = new THREE.Mesh(new THREE.TorusGeometry(.33, .012, 8, 60), cromo); lip.position.z = s * .171; r.add(lip);
-    const disco = new THREE.Mesh(new THREE.CylinderGeometry(.24, .24, .02, 40), new THREE.MeshStandardMaterial({ color:0x8a8a8a, roughness:.5, metalness:.8 })); disco.rotation.x = Math.PI / 2; disco.position.z = s * .12; r.add(disco);
-    const pinca = caixa(.12, .16, .07, branco, 0, 0, 0, .02); car.remove(pinca); pinca.position.set(.17, .12, s * .14); r.add(pinca);
+    const aro = new THREE.Mesh(new THREE.CylinderGeometry(.33, .33, .32, 48, 1, true), new THREE.MeshStandardMaterial({ color:0x0d0d0f, roughness:.35, metalness:.8, side:THREE.DoubleSide })); aro.rotation.x = Math.PI / 2; r.add(aro);
+    const lip = new THREE.Mesh(new THREE.TorusGeometry(.33, .012, 8, 60), cromo); lip.position.z = s * .163; r.add(lip);
+    const disco = new THREE.Mesh(new THREE.CylinderGeometry(.24, .24, .02, 40), new THREE.MeshStandardMaterial({ color:0x8a8a8a, roughness:.5, metalness:.8 })); disco.rotation.x = Math.PI / 2; disco.position.z = s * .08; r.add(disco);
+    const pinca = caixa(.12, .16, .07, branco, 0, 0, 0, .02); car.remove(pinca); pinca.position.set(.15, .1, s * .11); r.add(pinca);
     for(let k = 0; k < 10; k++){ const raio = new THREE.Mesh(new THREE.BoxGeometry(.3, .035, .03), new THREE.MeshStandardMaterial({ color:0x0b0b0d, roughness:.3, metalness:.9 }));
-      raio.geometry.translate(.15, 0, 0); raio.rotation.z = k / 10 * Math.PI * 2; raio.position.z = s * .17; r.add(raio); }
-    const cubo = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, .04, 20), cromo); cubo.rotation.x = Math.PI / 2; cubo.position.z = s * .18; r.add(cubo);
+      raio.geometry.translate(.15, 0, 0); raio.rotation.z = k / 10 * Math.PI * 2; raio.position.z = s * .145; r.add(raio); }
+    const cubo = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, .04, 20), cromo); cubo.rotation.x = Math.PI / 2; cubo.position.z = s * .155; r.add(cubo);
     car.add(r); return r;
   };
   const rodas = [roda(1.45, .86), roda(1.45, -.86), roda(-1.45, .86), roda(-1.45, -.86)];
@@ -192,7 +194,7 @@ export async function iniciarG63(el){
   const { car, giro, rodas } = montarG63(cobra); scene.add(car);
 
   // luz
-  scene.add(new THREE.HemisphereLight(0xbfd4ff, 0x0a0c10, .55));
+  scene.add(new THREE.HemisphereLight(0xe8eefc, 0x0a0c10, .5));
   const sol = new THREE.DirectionalLight(0xffffff, 2.2); sol.position.set(4, 8, 5); sol.castShadow = true;
   sol.shadow.mapSize.set(2048, 2048); Object.assign(sol.shadow.camera, { left:-4, right:4, top:4, bottom:-4, near:1, far:20 }); sol.shadow.bias = -.0005; scene.add(sol);
   const contra = new THREE.DirectionalLight(0x5c8dff, 1.6); contra.position.set(-6, 3, -4); scene.add(contra);
@@ -205,7 +207,7 @@ export async function iniciarG63(el){
   const anel = new THREE.Mesh(new THREE.RingGeometry(3.05, 3.08, 96), new THREE.MeshBasicMaterial({ color:0x2f6bff, transparent:true, opacity:.5 })); anel.rotation.x = -Math.PI / 2; anel.position.y = .003; scene.add(anel);
 
   const ctrl = new OrbitControls(cam, renderer.domElement);
-  Object.assign(ctrl, { enableDamping:true, dampingFactor:.08, enablePan:false, enableZoom:true, minDistance:6, maxDistance:12,
+  Object.assign(ctrl, { enableDamping:true, dampingFactor:.08, enablePan:false, enableZoom:true, minDistance:5.5, maxDistance:11,
     minPolarAngle:.35, maxPolarAngle:1.45, autoRotate:true, autoRotateSpeed:1.6 });
   ctrl.target.set(0, .95, 0);
   renderer.domElement.style.touchAction = "pan-y";
@@ -216,7 +218,7 @@ export async function iniciarG63(el){
   renderer.domElement.addEventListener("wheel", e => { ctrl.enableZoom = e.ctrlKey || e.metaKey; }, { capture:true, passive:true });
 
   const ajusta = () => { const w = el.clientWidth, h = el.clientHeight; if(!w || !h) return; renderer.setSize(w, h, false); cam.aspect = w / h;
-    const longe = w < 520 ? 1.18 : 1; cam.position.setLength(9.6 * longe); cam.updateProjectionMatrix(); };
+    const longe = w < 520 ? 1.25 : 1; cam.position.setLength(8.1 * longe); cam.updateProjectionMatrix(); };
   new ResizeObserver(ajusta).observe(el); ajusta();
 
   let visivel = true; new IntersectionObserver(es => visivel = es[0].isIntersecting, { threshold:0 }).observe(el);

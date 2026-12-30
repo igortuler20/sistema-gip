@@ -137,6 +137,7 @@ section.alt{background:linear-gradient(180deg,var(--bg2),var(--bg))}
 .modo{display:inline-flex;pointer-events:auto;background:#00000080;border:1px solid #ffffff2a;border-radius:999px;padding:3px;backdrop-filter:blur(6px)}
 .modo button{border:0;background:transparent;color:var(--soft);font-size:12px;font-weight:800;letter-spacing:.06em;padding:5px 12px;border-radius:999px}
 .modo button.on{background:var(--blue);color:#fff}
+@media(max-width:640px){.palco{aspect-ratio:4/3.4}.palco-ui{left:10px;right:10px;bottom:10px}.palco-ui .giro-dica{font-size:11px;padding:6px 10px;white-space:nowrap}.palco-ui .giro-dica svg{width:13px;height:13px}.modo button{padding:4px 10px;font-size:11px}}
 .giro{position:relative;aspect-ratio:16/10;perspective:1400px;border-radius:12px;overflow:hidden;background:#000;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;box-shadow:0 20px 60px #000a,0 0 0 1px #0066ff44}
 .giro.arrastando{cursor:grabbing}
 .giro .f{position:absolute;inset:0;will-change:transform,opacity;transform-style:preserve-3d;backface-visibility:hidden}
@@ -624,7 +625,7 @@ if(db){
       ABERTO = c.aberto !== false;
       if(c.vagas){ $("#sVagas").textContent = c.vagas; $("#stVagas").classList.remove("hidden"); }
       if(c.prazo){ $("#sPrazo").textContent = c.prazo; $("#stPrazo").classList.remove("hidden"); }
-      const rq = String(c.requisitos || "").split("\n").map(s => s.replace(/^[-•*]\s*/, "").trim()).filter(Boolean);
+      const rq = String(c.requisitos || "").split("\n").map(s => s.replace(/^(?:[-•]\s*|\*\s+)/, "").trim()).filter(Boolean);
       if(rq.length) pintarReq(rq);
     }
   }catch(e){ console.warn("edital", e); }
