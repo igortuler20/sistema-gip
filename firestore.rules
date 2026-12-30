@@ -701,6 +701,15 @@ service cloud.firestore {
         && request.resource.data.get('prazo', '') is string && request.resource.data.get('prazo', '').size() <= 24
         && request.resource.data.get('requisitos', '') is string && request.resource.data.get('requisitos', '').size() <= 1500;
     }
+    // Webhook do Discord só do edital (canal próprio da COT): lido pela equipe que envia, nunca listado
+    match /editaisHook/{e} {
+      allow get: if e == 'cot' && equipe() && meuRank() >= 5;
+      allow list: if false;
+      allow write: if e == 'cot' && equipe() && meuRank() >= 6
+        && request.resource.data.keys().hasOnly(['url','atualizadoPor','atualizadoEm'])
+        && request.resource.data.url is string
+        && (request.resource.data.url == '' || request.resource.data.url.matches('https://(discord|discordapp)[.]com/api/webhooks/[0-9]+/[A-Za-z0-9_-]+'));
+    }
     // Candidaturas: qualquer pessoa envia (sem login); só a equipe lista. O protocolo (id aleatório) permite ao candidato consultar a sua.
     match /candidaturasCot/{cid} {
       allow get: if true;
@@ -716,7 +725,7 @@ service cloud.firestore {
         && request.resource.data.turnos is list && request.resource.data.turnos.size() >= 1 && request.resource.data.turnos.size() <= 4
         && request.resource.data.turnos.hasOnly(['manha','tarde','noite','madrugada'])
         && request.resource.data.experiencia in ['nunca','outra_cidade','ja_brava','lado_crime']
-        && request.resource.data.clipe is string && request.resource.data.clipe.size() <= 300 && request.resource.data.clipe.matches('https://[^ ]+[.][^ ]+')
+        && request.resource.data.clipe is string && request.resource.data.clipe.size() <= 300 && (request.resource.data.clipe == '' || request.resource.data.clipe.matches('https://[^ ]+[.][^ ]+'))
         && request.resource.data.motivo is string && request.resource.data.motivo.size() >= 30 && request.resource.data.motivo.size() <= 1200
         && request.resource.data.criadoEm == request.time; // hora-cand
       allow update: if equipe() && meuRank() >= 5 && (
