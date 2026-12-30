@@ -1268,7 +1268,7 @@ function divLigar(c, cfgOk){
    EDITAL COT — candidaturas de quem está fora da polícia (página pública /edital-cot.html)
    Supervisor para cima analisa; Sub Comando e Comando configuram o edital.
    ===================================================================== */
-const ED_ST = { recebida:["warn","📨 Nova"], analise:["info","🔎 Em análise"], teste:["info","🎯 Teste prático"], aprovado:["ok","✅ Aprovado"], reprovado:["bad","❌ Reprovado"] };
+const ED_ST = { recebida:["warn","📨 Nova"], analise:["info","🔎 Em análise"], teste:["info","🎯 Avaliação prática"], aprovado:["ok","✅ Aprovado"], reprovado:["bad","❌ Reprovado"] };
 const ED_EXP = { nunca:"Nunca foi policial no RP", outra_cidade:"Já foi policial em outra cidade", ja_brava:"Já foi policial na Brava", lado_crime:"Jogava do outro lado (ações)" };
 const ED_TURNO = { manha:"☀️ Manhã", tarde:"🌤️ Tarde", noite:"🌙 Noite", madrugada:"🦉 Madrugada" };
 const edNovas = () => (S.div?.cands || []).filter(c => c.status === "recebida").length;
@@ -1281,8 +1281,8 @@ function edHTML(cfgOk){
   // mesma pessoa mandando mais de uma vez (mesmo ID ou mesmo Discord)
   const rep = new Map(); L0.forEach(c => [`id:${c.passaporte}`, `dc:${String(c.discord||"").toLowerCase()}`].forEach(k => rep.set(k, (rep.get(k)||0) + 1)));
   const dup = c => (rep.get(`id:${c.passaporte}`) > 1 || rep.get(`dc:${String(c.discord||"").toLowerCase()}`) > 1);
-  const filtros = [["recebida","📨 Novas"],["analise","🔎 Em análise"],["teste","🎯 Teste prático"],["aprovado","✅ Aprovados"],["reprovado","❌ Reprovados"],["todas","Todas"]];
-  const botoes = c => ({ recebida:[["analise","🔎 Analisar",""]], analise:[["teste","🎯 Chamar p/ teste","ok"],["reprovado","Reprovar","bad"]],
+  const filtros = [["recebida","📨 Novas"],["analise","🔎 Em análise"],["teste","🎯 Avaliação prática"],["aprovado","✅ Aprovados"],["reprovado","❌ Reprovados"],["todas","Todas"]];
+  const botoes = c => ({ recebida:[["analise","🔎 Analisar",""]], analise:[["teste","🎯 Chamar p/ avaliação","ok"],["reprovado","Reprovar","bad"]],
     teste:[["aprovado","✅ Aprovar","ok"],["reprovado","Reprovar","bad"]], aprovado:[["teste","Voltar etapa",""]], reprovado:[["analise","Reabrir",""]] }[c.status] || []);
   return `<div class="card ed-topo">
       <div style="display:flex;gap:14px;align-items:center;flex:1;min-width:260px"><img src="/logo-cot.png" alt="" style="width:54px;height:54px">
@@ -1292,7 +1292,7 @@ function edHTML(cfgOk){
         <button class="btn sm" id="edCopiar">🔗 Copiar link</button>
         <a class="btn sm" href="/edital-cot.html" target="_blank" rel="noopener">↗ Abrir edital</a>
         ${cfgOk ? `<button class="btn sm primary" id="edCfg">⚙️ Configurar edital</button>` : ""}</div></div>
-    <div class="ed-kpis">${[["recebida","Novas"],["analise","Em análise"],["teste","Teste prático"],["aprovado","Aprovados"],["reprovado","Reprovados"]].map(([k,t]) => `<div class="${k}"><b>${conta(k)}</b><span>${t}</span></div>`).join("")}</div>
+    <div class="ed-kpis">${[["recebida","Novas"],["analise","Em análise"],["teste","Avaliação prática"],["aprovado","Aprovados"],["reprovado","Reprovados"]].map(([k,t]) => `<div class="${k}"><b>${conta(k)}</b><span>${t}</span></div>`).join("")}</div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0">
       <div class="tabs" style="margin:0">${filtros.map(([k,t]) => `<button class="tab ${f===k?"active":""}" data-edf="${k}">${t}${k!=="todas" && conta(k) ? ` <span class="n">${conta(k)}</span>` : ""}</button>`).join("")}</div>
       <input class="input" id="edBusca" placeholder="🔎 Nome, ID, Discord ou protocolo" value="${esc(S.div.edBusca||"")}" style="max-width:280px;margin-left:auto"></div>
@@ -1329,7 +1329,7 @@ function edLigar(c, cfgOk){
 function edMudar(x, st){
   if(!x) return;
   const novo = st || x.status, t = ED_ST[novo]?.[1] || novo;
-  const sug = { teste:"Você foi chamado para o teste prático. Fique de olho no Discord: vamos te chamar com dia e horário.", aprovado:"Parabéns! Você foi aprovado na COT. Procure a COT no Discord para os próximos passos.", reprovado:"" }[novo] ?? "";
+  const sug = { teste:"Você foi selecionado para a avaliação prática. A COT vai entrar em contato pelo Discord com dia e horário.", aprovado:"Você foi aprovado e ingressa na COT como Probatório. Procure a COT no Discord para os próximos passos.", reprovado:"" }[novo] ?? "";
   const m = modal(`<h3>${st ? `Mover para ${t}` : "💬 Recado para o candidato"}</h3>
     <p class="muted" style="margin:4px 0 12px">${esc(x.nome)} · ID ${esc(x.passaporte)}. O candidato lê este recado na página do edital, usando o protocolo.</p>
     <div class="field"><label>Recado ${novo === "reprovado" ? "(motivo, obrigatório)" : "(opcional)"}</label><textarea class="input" id="edRet" maxlength="400" rows="4">${esc(st ? (x.retorno && !sug ? x.retorno : sug) : (x.retorno || ""))}</textarea></div>
@@ -1348,7 +1348,7 @@ function edMudar(x, st){
 async function edConfigurar(){
   const c = S.div.edital || {};
   let hook = ""; try{ hook = (await getDoc(doc(db,"editaisHook","cot"))).data()?.url || ""; }catch(e){}
-  const pad = ["Gostar de **ação** e manter a cabeça fria na **trocação**","Dar **call limpa** no rádio, sem poluir","Respeitar a **hierarquia** e jogar em **time**","Estar **on** nos horários das ações","**Mic** funcionando e **Discord** ativo","Respeitar as **regras da cidade** e fazer RP de qualidade"].join("\n");
+  const pad = ["**Comunicação** objetiva no rádio","**Trabalho em equipe** e respeito à hierarquia","**Tomada de decisão** e adaptação durante a ocorrência","**Disponibilidade** nos horários de maior movimento","Microfone funcionando e **Discord** ativo","Respeito às **regras da cidade** e qualidade de RP"].join("\n");
   const m = modal(`<h3>⚙️ Configurar edital COT</h3>
     <label class="check" style="margin:10px 0 4px"><input type="checkbox" id="ecAb" ${c.aberto !== false ? "checked" : ""}> <span><b>Inscrições abertas</b> (desmarque para encerrar o edital)</span></label>
     <div class="row2" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">

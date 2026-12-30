@@ -3,447 +3,452 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Edital COT · Departamento de Polícia Brava</title>
-<meta name="description" content="Edital de ingresso na COT. Aqui o foco é ação. Inscrições pelo site.">
-<meta property="og:title" content="EDITAL COT · Quer trocação? Vem pra COT">
-<meta property="og:description" content="Joga na Brava e quer PVP de verdade do lado da lei? A COT tá recrutando. Não precisa ser polícia. G63 blindada grátis.">
+<title>Processo seletivo COT · Departamento de Polícia Brava</title>
+<meta name="description" content="Processo seletivo da COT, unidade tática do Departamento de Polícia Brava. Aberto a jogadores sem experiência policial.">
+<meta property="og:title" content="Processo seletivo COT · Departamento de Polícia Brava">
+<meta property="og:description" content="A unidade tática do Departamento de Polícia Brava está selecionando novos integrantes. Não é necessário ter experiência policial.">
 <meta property="og:image" content="/logo-cot.png">
-<meta name="theme-color" content="#0066FF">
+<meta name="theme-color" content="#07090D">
 <link rel="icon" href="/logo-cot.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-@font-face{font-family:Anton;src:url(/fonts/anton.woff) format("woff");font-display:swap}
 :root{
-  --bg:#030508; --bg2:#070B12; --panel:#0A111C; --panel2:#0F1828; --line:#18243A; --line2:#22324F;
-  --blue:#0066FF; --blue2:#3B8BFF; --cyan:#6FB6FF; --text:#F3F6FB; --soft:#C3CCD9; --muted:#7F8BA0;
-  --ok:#22C77A; --warn:#F2B33D; --bad:#F0565B; --r:14px;
+  --bg:#07090D; --bg2:#0B0E13; --ink:#0F1319; --line:#1D2430; --line2:#283142;
+  --blue:#2F6BFF; --blue-d:#1F4FD1; --blue-l:#8DB0FF;
+  --text:#ECEFF4; --soft:#B4BDCB; --muted:#808A9B;
+  --ok:#3CC78A; --bad:#EF6B6B; --r:10px; --w:1160px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;overflow-x:hidden}
-body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.6;overflow-x:hidden;position:relative;width:100%}
-.bebas{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.5px}
-a{color:var(--cyan)}
-button,input,select,textarea{font:inherit;color:inherit}
+html{scroll-behavior:smooth;overflow-x:hidden;-webkit-text-size-adjust:100%}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);font-size:16px;line-height:1.65;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-.wrap{max-width:1140px;margin:0 auto;padding:0 22px}
-section{position:relative;padding:96px 0}
-.kicker{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:var(--blue2)}
-.kicker::before{content:"";width:28px;height:2px;background:var(--blue)}
-h2.t{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(36px,5vw,58px);line-height:1.02;letter-spacing:.5px;text-transform:uppercase;margin:12px 0 18px}
-h2.t em{font-style:normal;color:var(--blue)}
-.lead{color:var(--soft);font-size:17px;max-width:640px}
-
-/* barra */
-.bar{position:fixed;inset:0 0 auto;z-index:50;transition:.25s;border-bottom:1px solid transparent}
-.bar.solid{background:#030508e6;backdrop-filter:blur(12px);border-color:var(--line)}
-.bar .wrap{display:flex;align-items:center;gap:14px;height:68px}
-.bar img{width:40px;height:40px}
-.bar .nm{line-height:1.1}.bar .nm b{font-family:Anton;font-size:24px;font-weight:400;letter-spacing:1.5px}.bar .nm span{display:block;font-size:11px;color:var(--muted);letter-spacing:1px}
-.bar nav{margin-left:auto;display:flex;align-items:center;gap:22px}
-.bar nav a{color:var(--soft);text-decoration:none;font-size:13px;font-weight:600}
-.bar nav a:hover{color:#fff}
-@media(max-width:820px){.bar nav a.lk{display:none}}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid var(--line2);background:var(--panel2);border-radius:999px;padding:12px 22px;font-weight:700;text-decoration:none;color:#fff;transition:.18s}
-.btn:hover{border-color:var(--blue);transform:translateY(-1px)}
-.btn.pri{background:var(--blue);border-color:var(--blue);box-shadow:0 10px 34px #0066ff55}
-.btn.pri:hover{background:var(--blue2)}
-.btn.sm{padding:8px 16px;font-size:13px}
-.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
-
-/* hero */
-.hero{min-height:100vh;display:flex;align-items:center;padding:110px 0 70px;overflow:hidden;
-  background:radial-gradient(ellipse 70% 60% at 78% 45%,#0066ff2e,transparent 65%),radial-gradient(ellipse 50% 40% at 0% 100%,#0066ff14,transparent 60%),var(--bg)}
-.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#ffffff05 0 1px,transparent 1px 48px),repeating-linear-gradient(90deg,#ffffff05 0 1px,transparent 1px 48px);mask:radial-gradient(ellipse at 60% 45%,#000 20%,transparent 75%)}
-.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:40px;align-items:center}
-@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero .art{order:-1;max-width:220px;width:100%;margin:0 auto}}
-.status{display:inline-flex;align-items:center;gap:9px;font-size:12px;font-weight:800;letter-spacing:2px;padding:7px 14px;border-radius:999px;border:1px solid #22c77a55;background:#22c77a14;color:#7ff0b5}
-.status i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 #22c77a;animation:pulse 1.6s infinite}
-.status.off{border-color:#f0565b55;background:#f0565b14;color:#ff9a9d}.status.off i{background:var(--bad);animation:none}
-@keyframes pulse{70%{box-shadow:0 0 0 10px #22c77a00}100%{box-shadow:0 0 0 0 #22c77a00}}
-.hero h1{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(46px,7vw,96px);line-height:1.04;letter-spacing:.5px;text-transform:uppercase;margin:22px 0 22px}
-.hero h1 span{display:block;overflow-wrap:anywhere}
-.hero h1 .bl{color:var(--blue);text-shadow:0 0 40px #0066ff66}
-.hero h1 .ol{color:transparent;-webkit-text-stroke:2px #ffffffcc}
-.hero p.sub{font-size:18px;color:var(--soft);max-width:560px}
-.hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin:30px 0 34px}
-.stats{display:flex;gap:0;border:1px solid var(--line);border-radius:var(--r);background:#0a111cb3;width:fit-content;max-width:100%;flex-wrap:wrap}
-.stats div{padding:13px 20px;border-right:1px solid var(--line)}
-.stats div:last-child{border:0}
-.stats b{display:block;font-family:Anton;font-weight:400;font-size:32px;line-height:1;letter-spacing:1px}
-@media(max-width:560px){.stats{display:grid;grid-template-columns:1fr 1fr;width:100%}.stats div{border-right:0;border-bottom:1px solid var(--line)}.stats div:nth-child(odd){border-right:1px solid var(--line)}}
-.stats span{font-size:11px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;font-weight:700}
-.art{position:relative;aspect-ratio:1}
-.art::before{content:"";position:absolute;inset:6%;border-radius:50%;border:1px dashed #0066ff55;animation:spin 40s linear infinite}
-.art::after{content:"";position:absolute;inset:-2%;border-radius:50%;border:1px solid #0066ff22}
-.art img{position:relative;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 30px 60px #0066ff55);animation:float 6s ease-in-out infinite}
-.mira{position:absolute;inset:0;pointer-events:none}
-.mira i{position:absolute;width:26px;height:26px;border:2px solid var(--blue)}
-.mira i:nth-child(1){top:4%;left:4%;border-right:0;border-bottom:0}.mira i:nth-child(2){top:4%;right:4%;border-left:0;border-bottom:0}
-.mira i:nth-child(3){bottom:4%;left:4%;border-right:0;border-top:0}.mira i:nth-child(4){bottom:4%;right:4%;border-left:0;border-top:0}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes float{50%{transform:translateY(-12px)}}
-
-/* faixa rolante */
-.ticker{background:var(--blue);overflow:hidden;white-space:nowrap;border-block:1px solid #5aa0ff;transform:rotate(-1.2deg) scale(1.04);margin:-14px 0 0;position:relative;z-index:2;box-shadow:0 20px 60px #0066ff40}
-.ticker div{display:inline-block;padding:13px 0;animation:tk 32s linear infinite;font-family:Anton;font-size:22px;letter-spacing:1.5px}
-.ticker span{margin:0 26px}.ticker span::after{content:"✦";margin-left:52px;opacity:.6}
-@keyframes tk{to{transform:translateX(-50%)}}
-
-/* foco em ações */
-.foco{background:linear-gradient(180deg,var(--bg) 0,var(--bg2) 100%)}
-.foco-top{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;margin-bottom:46px}
-@media(max-width:860px){.foco-top{grid-template-columns:1fr}}
-.aviso-acao{border:1px solid #0066ff66;background:linear-gradient(135deg,#0066ff22,#0066ff08);border-radius:var(--r);padding:22px 24px;display:flex;gap:16px;align-items:flex-start}
-.aviso-acao .ic{font-size:30px;line-height:1}
-.aviso-acao .tt{display:block;font-size:16px;font-weight:700;margin-bottom:4px}
-.aviso-acao p{color:var(--soft);font-size:14px}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-@media(max-width:900px){.cards{grid-template-columns:1fr 1fr}}@media(max-width:560px){.cards{grid-template-columns:1fr}}
-.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:26px 24px;overflow:hidden;transition:.25s}
-.card:hover{border-color:#0066ff88;transform:translateY(-3px);box-shadow:0 18px 50px #0066ff1f}
-.card .n{position:absolute;right:16px;top:8px;font-family:Anton;font-size:64px;color:#ffffff08;line-height:1}
-.card .ic{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-size:24px;background:#0066ff1f;border:1px solid #0066ff44;margin-bottom:16px}
-.card h3{font-family:Anton;font-weight:400;font-size:23px;letter-spacing:.5px;line-height:1.1;text-transform:uppercase;margin-bottom:8px}
-.card p{color:var(--soft);font-size:14px}
-.card.dest{grid-column:span 2;background:linear-gradient(120deg,#0b1a33,#0a111c 60%);border-color:#0066ff55}
-@media(max-width:560px){.card.dest{grid-column:auto}}
-.card.dest h3{font-size:30px}
-
-/* perfil */
-.perfil{display:grid;grid-template-columns:.9fr 1.1fr;gap:50px;align-items:start}
-@media(max-width:860px){.perfil{grid-template-columns:1fr}}
-.lista{list-style:none;display:grid;gap:10px}
-.lista li{display:flex;gap:14px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-.lista li b.ck{flex:none;width:26px;height:26px;border-radius:8px;background:var(--blue);display:grid;place-items:center;font-size:13px}
-.lista li span{color:var(--soft)}
-.lista li strong{color:#fff}
-.nao{margin-top:18px;border:1px dashed #f0565b66;border-radius:12px;padding:14px 16px;color:#ffb3b5;font-size:14px;background:#f0565b0a}
-
-/* etapas */
-.etapas{background:var(--bg2);border-block:1px solid var(--line)}
-.tl{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:40px;counter-reset:e}
-@media(max-width:860px){.tl{grid-template-columns:1fr 1fr}}@media(max-width:520px){.tl{grid-template-columns:1fr}}
-.tl div{position:relative;padding:28px 22px 24px;border-radius:var(--r);background:var(--panel);border:1px solid var(--line)}
-.tl div::before{counter-increment:e;content:"0" counter(e);font-family:Anton;font-size:46px;line-height:1;color:var(--blue);display:block;margin-bottom:8px}
-.tl div::after{content:"";position:absolute;top:50px;right:-18px;width:18px;height:2px;background:linear-gradient(90deg,var(--blue),transparent)}
-.tl div:last-child::after{display:none}
-.tl b{display:block;font-size:16px;margin-bottom:6px}
-.tl p{color:var(--soft);font-size:13.5px}
-
-/* formulário */
-.form-sec{background:radial-gradient(ellipse 60% 50% at 50% 0%,#0066ff1c,transparent 70%),var(--bg)}
-.form-box{max-width:820px;margin:36px auto 0;background:linear-gradient(180deg,#0c1524,#0a111c);border:1px solid var(--line2);border-radius:20px;padding:34px;box-shadow:0 40px 100px #0009}
-@media(max-width:560px){.form-box{padding:22px 18px}}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
-@media(max-width:620px){.grid2{grid-template-columns:1fr}}
-label.l{display:block;font-size:12px;color:var(--soft);font-weight:700;margin:18px 0 7px;text-transform:uppercase;letter-spacing:1px}
-label.l small{color:var(--muted);text-transform:none;letter-spacing:0;font-weight:500}
-.in{width:100%;background:#060a11;border:1px solid var(--line2);border-radius:12px;padding:13px 14px;outline:none;transition:.15s}
-.in:focus{border-color:var(--blue);box-shadow:0 0 0 4px #0066ff22}
-textarea.in{min-height:130px;resize:vertical}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips label{cursor:pointer}
-.chips input{display:none}
-.chips span{display:inline-block;padding:9px 16px;border-radius:999px;border:1px solid var(--line2);background:#060a11;font-size:13.5px;font-weight:600;color:var(--soft);transition:.15s}
-.chips input:checked+span{background:var(--blue);border-color:var(--blue);color:#fff}
-.opts{display:grid;gap:8px}
-.opts label{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line2);border-radius:12px;background:#060a11;cursor:pointer;font-size:14px}
-.opts input{accent-color:var(--blue);width:17px;height:17px}
-.opts label:has(input:checked){border-color:var(--blue);background:#0066ff12}
-.clip{border:1px solid #0066ff55;background:#0066ff0d;border-radius:14px;padding:4px 16px 16px;margin-top:20px}
-.clip label.l{color:#9fc7ff}
-.hint{font-size:12.5px;color:var(--muted);margin-top:6px}
-.cnt{float:right;font-weight:500;color:var(--muted)}
-.check{display:flex;gap:12px;align-items:flex-start;margin-top:22px;font-size:14px;color:var(--soft);cursor:pointer}
-.check input{accent-color:var(--blue);width:18px;height:18px;margin-top:3px;flex:none}
-.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
-.msg{margin-top:16px;padding:13px 16px;border-radius:12px;font-size:14px}
-.msg.err{background:#f0565b16;border:1px solid #f0565b55;color:#ffb3b5}
-.enviar{width:100%;margin-top:24px;padding:17px;font-size:17px;border-radius:14px}
-.fechado{text-align:center;padding:40px 20px}
-.fechado .ic{font-size:44px}
-.fechado h3{font-family:Anton;font-weight:400;font-size:38px;letter-spacing:1px;margin:8px 0}
-
-/* sucesso / acompanhar */
-.ok-box{text-align:center;padding:10px 0}
-.ok-box .sel{width:84px;height:84px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;font-size:40px;background:#22c77a1f;border:2px solid var(--ok)}
-.ok-box h3{font-family:Anton;font-weight:400;font-size:42px;letter-spacing:1px}
-.proto{display:inline-flex;gap:10px;align-items:center;margin:16px 0;padding:12px 18px;border-radius:12px;background:#060a11;border:1px dashed var(--blue2);font-family:ui-monospace,Consolas,monospace;font-size:17px;letter-spacing:1px}
-.acomp{max-width:820px;margin:28px auto 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;color:var(--soft);font-size:14px}
-.acomp .in{max-width:300px;padding:10px 14px;font-family:ui-monospace,Consolas,monospace}
-.st-card{max-width:820px;margin:18px auto 0;background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:22px}
-.st-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
-.passos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-@media(max-width:560px){.passos{grid-template-columns:1fr 1fr}}
-.passos div{padding:12px;border-radius:12px;border:1px solid var(--line);background:#060a11;text-align:center;font-size:12.5px;color:var(--muted);font-weight:600}
-.passos div b{display:block;font-size:20px;margin-bottom:2px}
-.passos .feito{border-color:#0066ff66;color:#cfe2ff;background:#0066ff12}
-.passos .atual{border-color:var(--blue);color:#fff;background:#0066ff26;box-shadow:0 0 0 3px #0066ff22}
-.passos .ok{border-color:#22c77a88;background:#22c77a18;color:#9ff3c8}
-.passos .no{border-color:#f0565b88;background:#f0565b14;color:#ffb3b5}
-.retorno{margin-top:14px;padding:14px 16px;border-radius:12px;background:#060a11;border-left:3px solid var(--blue);color:var(--soft);white-space:pre-line}
-
-/* faq */
-.faq{max-width:820px;margin:30px auto 0;display:grid;gap:10px}
-details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px}
-details[open]{border-color:#0066ff55}
-summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:12px}
-summary::after{content:"+";color:var(--blue);font-size:22px;line-height:1}
-details[open] summary::after{content:"−"}
-details p{color:var(--soft);margin-top:10px;font-size:14.5px}
-
-
-/* do zero */
-.zero{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
-@media(max-width:860px){.zero{grid-template-columns:1fr}}
-.zero-box{position:relative;border-radius:20px;padding:30px;background:linear-gradient(150deg,#0b1a33,#081120 70%);border:1px solid #0066ff55;overflow:hidden}
-.zero-box::after{content:"0%";position:absolute;right:-6px;bottom:-30px;font-family:Anton;font-size:170px;line-height:1;color:#0066ff0b}
-.zero-box .it{position:relative;display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-bottom:1px dashed #22324f}
-.zero-box .it:last-child{border:0}
-.zero-box .it b.ic{flex:none;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:#0066ff22;border:1px solid #0066ff55;font-size:19px}
-.zero-box .it strong{display:block;font-size:15.5px}
-.zero-box .it span{color:var(--soft);font-size:14px}
-/* carreira */
-.carreira{background:linear-gradient(180deg,var(--bg2),var(--bg))}
-.escada{margin-top:44px;display:grid;gap:10px;counter-reset:r}
-.degrau{position:relative;display:grid;grid-template-columns:64px 230px 1fr;gap:18px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px;transition:.25s}
-.degrau:hover{border-color:#0066ff88;transform:translateX(4px)}
-.degrau .lv{font-family:Anton;font-size:34px;line-height:1;color:#ffffff22;text-align:center}
-.degrau h3{font-family:Anton;font-weight:400;font-size:24px;letter-spacing:.5px;text-transform:uppercase;line-height:1.05}
-.degrau h3 small{display:block;font-family:Inter;font-size:11px;letter-spacing:1.5px;color:var(--muted);font-weight:700;margin-top:4px}
-.degrau p{color:var(--soft);font-size:14.5px}
-.degrau.entra{border-color:#22c77a88;background:linear-gradient(90deg,#22c77a14,var(--panel) 45%)}
-.degrau.entra .lv{color:#22c77a}
-.degrau.entra h3 small{color:#7ff0b5}
-.degrau.lid{background:linear-gradient(90deg,#0066ff1c,var(--panel) 50%);border-color:#0066ff55}
-.degrau.lid .lv{color:#0066ff99}
-.degrau.top{background:linear-gradient(90deg,#0066ff33,#0b1a33 60%);border-color:var(--blue);box-shadow:0 14px 40px #0066ff26}
-.degrau.top .lv{color:var(--blue2)}
-@media(max-width:760px){.degrau{grid-template-columns:44px 1fr}.degrau p{grid-column:1/-1}.degrau .lv{font-size:26px}}
-.escada-leg{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px;font-size:12.5px;color:var(--muted)}
-.escada-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-/* benefício */
-.beneficio{padding:40px 0 96px}
-.g63{position:relative;overflow:hidden;border-radius:24px;padding:46px 44px;display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center;
-  background:radial-gradient(ellipse 60% 90% at 85% 50%,#0066ff55,transparent 65%),linear-gradient(120deg,#05080f,#0a1630);border:1px solid #0066ff77;box-shadow:0 40px 100px #0066ff2a}
-.g63::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,#ffffff06 0 2px,transparent 2px 22px)}
-@media(max-width:820px){.g63{grid-template-columns:1fr;padding:32px 24px}}
-.g63 .tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:2.5px;padding:7px 14px;border-radius:999px;background:var(--blue);margin-bottom:16px}
-.g63 h2{font-family:Anton;font-weight:400;font-size:clamp(34px,4.6vw,60px);line-height:1.05;text-transform:uppercase}
-.g63 h2 span{color:var(--blue2)}
-.g63 p{color:var(--soft);font-size:17px;margin-top:14px;max-width:520px}
-.g63 .chk{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
-.g63 .chk span{font-size:13px;font-weight:700;padding:8px 14px;border-radius:999px;border:1px solid #ffffff2a;background:#ffffff0d}
-.g63 .badge-g{position:relative;justify-self:center;width:min(300px,100%);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;text-align:center;
-  background:radial-gradient(circle,#0b1a33 55%,transparent 56%),conic-gradient(var(--blue),#5aa0ff,var(--blue),#0a3a8a,var(--blue));padding:14px}
-.g63 .badge-g div{font-family:Anton;line-height:.95;text-transform:uppercase}
-.g63 .badge-g b{display:block;font-size:84px;font-weight:400;color:#fff;text-shadow:0 0 30px #0066ff}
-.g63 .badge-g em{display:block;font-style:normal;font-size:22px;color:var(--cyan);letter-spacing:2px}
-.g63 .badge-g small{display:block;font-family:Inter;font-size:12px;font-weight:800;letter-spacing:3px;color:#fff;margin-top:10px;background:var(--blue);padding:5px 12px;border-radius:999px}
-footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-size:13px}
-footer .wrap{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-footer img{width:34px;height:34px;vertical-align:middle;margin-right:8px}
-.rv{opacity:0;transform:translateY(24px);transition:.7s cubic-bezier(.2,.7,.2,1)}
-.rv.vis{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+img{display:block;max-width:100%}
+.wrap{max-width:var(--w);margin:0 auto;padding:0 24px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:2px solid var(--blue-l);outline-offset:3px;border-radius:4px}
 .hidden{display:none!important}
-.muted{color:var(--muted)}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--blue-l)}
+h1,h2,h3{font-weight:800;letter-spacing:-.025em;line-height:1.08}
+h2{font-size:clamp(30px,4vw,46px);margin:14px 0 18px}
+h3{font-size:19px;letter-spacing:-.01em;line-height:1.3}
+.lead{font-size:18px;color:var(--soft);max-width:640px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 24px;border-radius:8px;font-weight:700;font-size:15px;text-decoration:none;border:1px solid var(--line2);background:transparent;color:var(--text);transition:background .2s,border-color .2s}
+.btn:hover{border-color:#3a4660;background:#ffffff08}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.pri:hover{background:var(--blue-d);border-color:var(--blue-d)}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn svg{width:16px;height:16px}
+.bar{position:fixed;inset:0 0 auto;z-index:50;transition:background .25s,border-color .25s;border-bottom:1px solid transparent}
+.bar.solid{background:#07090Df0;backdrop-filter:blur(10px);border-color:var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:14px;height:72px}
+.bar img{width:38px;height:38px}
+.bar .id{line-height:1.2}.bar .id b{display:block;font-size:15px;letter-spacing:.02em}.bar .id span{font-size:12px;color:var(--muted)}
+.bar nav{margin-left:auto;display:flex;align-items:center;gap:28px}
+.bar nav a.lk{text-decoration:none;font-size:14px;color:var(--soft);font-weight:500}
+.bar nav a.lk:hover{color:#fff}
+.bar .btn{min-height:40px;padding:0 18px;font-size:14px}
+@media(max-width:900px){.bar nav a.lk{display:none}}
+@media(max-width:420px){.bar .id span{display:none}}
+.hero{position:relative;padding:150px 0 90px;border-bottom:1px solid var(--line);overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 70% at 82% 40%,#2f6bff1f,transparent 70%);pointer-events:none}
+.hero::after{content:"";position:absolute;inset:0;opacity:.35;pointer-events:none;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:64px 64px;-webkit-mask:linear-gradient(90deg,transparent 40%,#000 75%);mask:linear-gradient(90deg,transparent 40%,#000 75%)}
+.hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:56px;align-items:center}
+.hero h1{font-size:clamp(38px,6vw,74px);margin:18px 0 22px}
+.hero h1 span{color:var(--blue-l)}
+.hero .lead{font-size:19px}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}
+.ficha{display:flex;flex-wrap:wrap;margin-top:48px;border-top:1px solid var(--line)}
+.ficha div{padding:18px 0 0;margin-right:44px;min-width:110px}
+.ficha dt{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.ficha dd{font-size:17px;font-weight:700;margin-top:4px;display:flex;align-items:center;gap:9px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px #3cc78a22}
+.dot.off{background:var(--bad);box-shadow:0 0 0 4px #ef6b6b22}
+.brasao{justify-self:end;width:100%;max-width:380px;aspect-ratio:1}
+.brasao img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 30px 60px #000a)}
+@media(max-width:900px){.hero{padding:116px 0 64px}.hero .wrap{grid-template-columns:minmax(0,1fr);gap:8px}.brasao{order:-1;justify-self:start;max-width:92px}.ficha div{margin-right:28px}}
+section{padding:104px 0;border-bottom:1px solid var(--line)}
+section.alt{background:var(--bg2)}
+.cab{max-width:720px;margin-bottom:56px}
+.split{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:72px;align-items:start}
+@media(max-width:900px){section{padding:76px 0}.split{grid-template-columns:minmax(0,1fr);gap:36px}.cab{margin-bottom:40px}}
+.linhas{border-top:1px solid var(--line)}
+.linha{display:grid;grid-template-columns:44px minmax(0,1fr);gap:20px;padding:26px 0;border-bottom:1px solid var(--line)}
+.linha .ico{width:44px;height:44px;border-radius:8px;border:1px solid var(--line2);display:grid;place-items:center;color:var(--blue-l)}
+.linha .ico svg{width:20px;height:20px}
+.linha p{color:var(--soft);margin-top:6px}
+.origens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.origens div{background:var(--bg);padding:30px 28px}
+.origens h3{margin-bottom:10px}
+.origens p{color:var(--soft);font-size:15px}
+@media(max-width:900px){.origens{grid-template-columns:minmax(0,1fr)}}
+.criterios{margin-top:64px}
+.criterios h3{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:12px}
+.criterios ul{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
+.criterios li{padding:14px 0 14px 28px;border-bottom:1px solid var(--line);position:relative;color:var(--soft)}
+.criterios li::before{content:"";position:absolute;left:0;top:25px;width:12px;height:2px;background:var(--blue)}
+.criterios li strong{color:var(--text);font-weight:600}
+@media(max-width:700px){.criterios ul{grid-template-columns:minmax(0,1fr)}}
+.marcos{border-left:1px solid var(--line2);margin-left:6px}
+.marco{position:relative;padding:0 0 34px 32px}
+.marco:last-child{padding-bottom:0}
+.marco::before{content:"";position:absolute;left:-6px;top:7px;width:11px;height:11px;border-radius:50%;background:var(--bg);border:2px solid var(--blue)}
+.marco b{display:block;font-size:17px}
+.marco p{color:var(--soft);margin-top:4px}
+.nota{margin-top:30px;padding:18px 20px;border-left:2px solid var(--blue);background:#2f6bff0d;color:var(--soft);font-size:15px}
+.estrutura{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.estrutura > div{background:var(--bg2);padding:36px 34px}
+.estrutura .vtr{grid-row:span 2;background:linear-gradient(160deg,#101828,#0b0e13 70%);display:flex;flex-direction:column;justify-content:flex-end;min-height:320px;position:relative;overflow:hidden}
+.estrutura .tag{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--blue-l)}
+.estrutura h3{font-size:24px;margin:10px 0}
+.estrutura p{color:var(--soft);font-size:15px}
+@media(max-width:900px){.estrutura{grid-template-columns:minmax(0,1fr)}.estrutura .vtr{grid-row:auto;min-height:250px}}
+.niveis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line2)}
+.grupo{position:relative;padding:28px 24px 0 0}
+.grupo + .grupo{padding-left:24px;border-left:1px solid var(--line)}
+.grupo > span{display:block;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:22px}
+.grupo::before{content:"";position:absolute;top:-1px;left:0;right:0;height:2px;background:var(--blue)}
+.grupo:nth-child(1)::before{opacity:.3}.grupo:nth-child(2)::before{opacity:.5}.grupo:nth-child(3)::before{opacity:.75}
+.cargo{padding:0 0 26px}
+.cargo h3{font-size:18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cargo h3 small{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ok);border:1px solid #3cc78a55;padding:2px 8px;border-radius:4px}
+.cargo p{color:var(--soft);font-size:14.5px;margin-top:6px}
+.cargo .aut{display:block;font-size:12.5px;color:var(--muted);margin-top:8px}
+@media(max-width:1000px){.niveis{grid-template-columns:repeat(2,minmax(0,1fr))}.grupo:nth-child(3){padding-left:0;border-left:0}.grupo:nth-child(n+3){margin-top:8px}}
+@media(max-width:620px){.niveis{grid-template-columns:minmax(0,1fr)}.grupo,.grupo + .grupo{padding-left:0;border-left:0}.grupo + .grupo{margin-top:6px}}
+.etapas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));counter-reset:e;border-top:1px solid var(--line2)}
+.etapa{padding:26px 28px 0 0}
+.etapa + .etapa{padding-left:28px;border-left:1px solid var(--line)}
+.etapa::before{counter-increment:e;content:"Etapa " counter(e);display:block;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--blue-l);margin-bottom:12px}
+.etapa p{color:var(--soft);font-size:15px;margin-top:8px}
+@media(max-width:900px){.etapas{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.etapa:nth-child(3){padding-left:0;border-left:0}.etapa:nth-child(n+3){margin-top:30px}}
+@media(max-width:560px){.etapas{grid-template-columns:minmax(0,1fr)}.etapa,.etapa + .etapa{padding-left:0;border-left:0}.etapa + .etapa{margin-top:28px}}
+.form-sec .split{grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr)}
+@media(max-width:900px){.form-sec .split{grid-template-columns:minmax(0,1fr)}}
+.aside p{color:var(--soft);font-size:15px}
+.aside ul{list-style:none;margin-top:22px;display:grid;gap:12px;font-size:14.5px;color:var(--soft)}
+.aside li{display:flex;gap:10px;align-items:flex-start}
+.aside li svg{flex:none;width:18px;height:18px;margin-top:3px;color:var(--blue-l)}
+.form-box{background:var(--ink);border:1px solid var(--line);border-radius:12px;padding:8px 36px 36px}
+@media(max-width:560px){.form-box{padding:4px 18px 22px}}
+fieldset{border:0;padding:28px 0;border-bottom:1px solid var(--line);min-width:0}
+legend{float:left;width:100%;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
+legend + *{clear:both}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media(max-width:620px){.g2{grid-template-columns:minmax(0,1fr)}}
+.campo{display:flex;flex-direction:column}
+.campo + .campo{margin-top:20px}
+.g2 .campo + .campo{margin-top:0}
+.l{font-size:14px;font-weight:600;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px}
+.l small{font-weight:500;color:var(--muted)}
+.in{width:100%;min-height:48px;background:var(--bg);border:1px solid var(--line2);border-radius:8px;padding:12px 14px;outline:none;transition:border-color .15s,box-shadow .15s}
+.in::placeholder{color:#5f6878}
+.in:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2f6bff2e}
+.in[aria-invalid="true"]{border-color:var(--bad)}
+textarea.in{min-height:140px;resize:vertical;line-height:1.55}
+.ajuda{font-size:13px;color:var(--muted);margin-top:7px}
+.opcoes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:560px){.opcoes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.opcoes label,.radios label{position:relative;cursor:pointer}
+.opcoes input,.radios input{position:absolute;opacity:0;pointer-events:none}
+.opcoes span{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--line2);border-radius:8px;font-size:14px;font-weight:600;color:var(--soft);background:var(--bg);transition:.15s}
+.opcoes input:checked + span{border-color:var(--blue);background:#2f6bff1f;color:#fff}
+.opcoes input:focus-visible + span,.radios input:focus-visible + span{outline:2px solid var(--blue-l);outline-offset:2px}
+.radios{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+@media(max-width:620px){.radios{grid-template-columns:minmax(0,1fr)}}
+.radios span{display:flex;gap:12px;align-items:center;min-height:52px;padding:10px 14px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);font-size:14.5px;transition:.15s}
+.radios span::before{content:"";flex:none;width:16px;height:16px;border-radius:50%;border:2px solid #4a5568;transition:.15s}
+.radios input:checked + span{border-color:var(--blue);background:#2f6bff14}
+.radios input:checked + span::before{border-color:var(--blue);box-shadow:inset 0 0 0 3px var(--bg);background:var(--blue)}
+.decl{display:flex;gap:12px;align-items:flex-start;cursor:pointer;font-size:14.5px;color:var(--soft);margin-top:24px}
+.decl input{width:18px;height:18px;margin-top:3px;accent-color:var(--blue);flex:none}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.msg{margin-top:18px;padding:14px 16px;border-radius:8px;font-size:14.5px}
+.msg.err{background:#ef6b6b14;border:1px solid #ef6b6b55;color:#ffc2c2}
+.enviar{width:100%;margin-top:22px;min-height:54px;font-size:16px}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid #ffffff55;border-top-color:#fff;animation:gira .7s linear infinite;flex:none}
+@keyframes gira{to{transform:rotate(360deg)}}
+.estado{text-align:center;padding:48px 8px}
+.estado .ic{width:56px;height:56px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line2);color:var(--muted)}
+.estado .ic svg{width:26px;height:26px}
+.estado.ok .ic{border-color:#3cc78a66;color:var(--ok);background:#3cc78a12}
+.estado h3{font-size:24px}
+.estado p{color:var(--soft);margin:10px auto 0;max-width:460px}
+.proto{display:inline-flex;align-items:center;gap:12px;margin-top:22px;padding:8px 8px 8px 18px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:16px;letter-spacing:.04em;max-width:100%;flex-wrap:wrap;justify-content:center}
+.proto span{overflow-wrap:anywhere}
+.proto .btn{min-height:36px;padding:0 14px;font-family:Inter,sans-serif;font-size:13px;letter-spacing:0}
+.consulta{display:flex;gap:10px;flex-wrap:wrap}
+.consulta .in{flex:1 1 240px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.st{margin-top:24px;border:1px solid var(--line);border-radius:12px;background:var(--ink);padding:26px}
+.st-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;margin-bottom:24px}
+.st-top b{font-size:18px}
+.st-top span{font-size:13px;color:var(--muted)}
+.trilha{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.trilha div{position:relative;padding-top:24px;padding-right:10px;font-size:13.5px;color:var(--muted);font-weight:600}
+.trilha div::before{content:"";position:absolute;left:0;right:0;top:6px;height:2px;background:var(--line2)}
+.trilha div::after{content:"";position:absolute;left:0;top:0;width:14px;height:14px;border-radius:50%;background:var(--ink);border:2px solid var(--line2)}
+.trilha .feito{color:var(--soft)}.trilha .feito::before{background:var(--blue)}.trilha .feito::after{background:var(--blue);border-color:var(--blue)}
+.trilha .atual{color:#fff}.trilha .atual::after{border-color:var(--blue);box-shadow:0 0 0 4px #2f6bff33}
+.trilha .ok{color:var(--ok)}.trilha .ok::after{background:var(--ok);border-color:var(--ok)}
+.trilha .no{color:var(--bad)}.trilha .no::after{background:var(--bad);border-color:var(--bad)}
+@media(max-width:560px){.trilha{grid-template-columns:minmax(0,1fr);gap:14px}.trilha div{padding:0 0 0 26px}.trilha div::before{display:none}.trilha div::after{top:4px}}
+.recado{margin-top:22px;padding:16px 18px;border-left:2px solid var(--blue);background:#2f6bff0d;color:var(--soft);white-space:pre-line;font-size:15px}
+.recado b{color:var(--text)}
+.faq{border-top:1px solid var(--line);margin-top:32px}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 0;font-weight:600;font-size:16.5px}
+summary::-webkit-details-marker{display:none}
+summary svg{flex:none;width:18px;height:18px;color:var(--muted);transition:transform .2s}
+details[open] summary svg{transform:rotate(45deg);color:var(--blue-l)}
+details p{color:var(--soft);padding:0 40px 24px 0;margin-top:-6px}
+footer{padding:40px 0;color:var(--muted);font-size:13.5px}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+footer span{display:flex;align-items:center;gap:12px}
+footer img{width:30px;height:30px}
+.rv{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+.rv.vis{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 </style>
 </head>
 <body>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-alvo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+  <symbol id="i-perimetro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="i-radio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="7" width="12" height="15" rx="2"/><path d="M9 7V2M9 12h6M9 16h6"/></symbol>
+  <symbol id="i-rota" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-mais" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-cadeado" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+</svg>
+
 <header class="bar" id="bar"><div class="wrap">
-  <img src="/logo-cot.png" alt="COT">
-  <div class="nm"><b>COT</b><span>DEPT. DE POLÍCIA BRAVA</span></div>
-  <nav><a class="lk" href="#foco">A COT</a><a class="lk" href="#carreira">Carreira</a><a class="lk" href="#perfil">Perfil</a><a class="lk" href="#etapas">Etapas</a><a class="lk" href="#faq">Dúvidas</a>
-    <a class="btn pri sm" href="#inscricao">Quero colar</a></nav>
+  <img src="/logo-cot.png" alt="" width="38" height="38">
+  <div class="id"><b>COT</b><span>Departamento de Polícia Brava</span></div>
+  <nav aria-label="Seções">
+    <a class="lk" href="#atuacao">Atuação</a><a class="lk" href="#perfil">Perfil</a><a class="lk" href="#carreira">Carreira</a><a class="lk" href="#processo">Processo</a><a class="lk" href="#acompanhar">Acompanhar</a>
+    <a class="btn pri" href="#inscricao">Inscrever-se</a>
+  </nav>
 </div></header>
 
-<section class="hero"><div class="wrap">
+<main>
+<div class="hero"><div class="wrap">
   <div>
-    <span class="status" id="hStatus"><i></i><b id="hStatusTx">INSCRIÇÕES ABERTAS</b></span>
-    <h1><span>Quer trocação?</span><span class="bl">Vem pra COT.</span><span class="ol">Aqui é ação.</span></h1>
-    <p class="sub">A <b>COT</b> é a tática do Departamento de Polícia Brava. Tocou ação na cidade, a COT cola: cerco, acompanhamento e trocação do lado da lei. <b>Nunca foi polícia?</b> Tranquilo, esse edital é pra quem joga na Brava e quer PVP de verdade com a farda.</p>
+    <span class="eyebrow">Processo seletivo · Unidade tática</span>
+    <h1>Seleção de novos integrantes da <span>COT</span></h1>
+    <p class="lead">A COT é a unidade tática do Departamento de Polícia Brava, responsável pelas ocorrências de maior risco da cidade. Este processo seletivo está aberto a jogadores de fora da polícia, com ou sem experiência policial.</p>
     <div class="ctas">
-      <a class="btn pri" href="#inscricao">🦍 Quero colar na COT</a>
-      <a class="btn" href="#foco">Entender a COT ↓</a>
+      <a class="btn pri" href="#inscricao">Iniciar inscrição <svg aria-hidden="true"><use href="#i-seta"/></svg></a>
+      <a class="btn" href="#acompanhar">Consultar protocolo</a>
     </div>
-    <div class="stats">
-      <div id="stVagas" class="hidden"><b id="sVagas"></b><span>Vagas</span></div>
-      <div id="stPrazo" class="hidden"><b id="sPrazo"></b><span>Inscrições até</span></div>
-      <div><b>G63</b><span>Blindada grátis</span></div>
-      <div><b>8</b><span>Níveis de carreira</span></div>
-    </div>
+    <dl class="ficha">
+      <div><dt>Inscrições</dt><dd><i class="dot" id="hDot"></i><span id="hStatus">Abertas</span></dd></div>
+      <div id="stVagas" class="hidden"><dt>Vagas</dt><dd id="sVagas"></dd></div>
+      <div id="stPrazo" class="hidden"><dt>Encerramento</dt><dd id="sPrazo"></dd></div>
+      <div><dt>Ingresso</dt><dd>Probatório</dd></div>
+    </dl>
   </div>
-  <div class="art"><img src="/logo-cot.png" alt="Brasão da COT"><div class="mira"><i></i><i></i><i></i><i></i></div></div>
-</div></section>
+  <div class="brasao"><img src="/logo-cot.png" alt="Brasão da COT, Departamento de Polícia Brava" width="380" height="380"></div>
+</div></div>
 
-<div class="ticker" aria-hidden="true"><div id="tk"></div></div>
-
-<section class="foco" id="foco"><div class="wrap">
-  <div class="foco-top rv">
-    <div>
-      <span class="kicker">O que a COT faz</span>
-      <h2 class="t">Tocou ação?<br>A <em>COT cola</em>.</h2>
-      <p class="lead">Nada de ficar parado de viatura esperando QRU. A COT vive de ação: chega rápido, fecha a fuga, segura a posição e resolve na trocação se precisar.</p>
-    </div>
-    <div class="aviso-acao">
-      <div class="ic">⚠️</div>
-      <div><span class="tt">Papo reto</span><p>O foco da COT é <b>ação</b>: loja, banco, joalheria, fuga, acompanhamento e trocação. Se é isso que te dá adrenalina, você tá no lugar certo.</p></div>
-    </div>
-  </div>
-  <div class="cards">
-    <div class="card dest rv"><span class="n">01</span><div class="ic">🚨</div><h3>Linha de frente nas ações</h3><p>Assalto em loja, banco, joalheria, refém na mão. A COT é a primeira call: chega, cerca, negocia se der e troca se precisar.</p></div>
-    <div class="card rv"><span class="n">02</span><div class="ic">🎯</div><h3>Cerco e fuga fechada</h3><p>Ninguém sai da ação. Fecha as saídas, monta o perímetro e segura até o fim.</p></div>
-    <div class="card rv"><span class="n">03</span><div class="ic">🚪</div><h3>Entrada e trocação</h3><p>Entra em equipe, cada um no seu ângulo, com call limpa no rádio. PVP com tática, não na loucura.</p></div>
-    <div class="card rv"><span class="n">04</span><div class="ic">🏎️</div><h3>Acompanhamento</h3><p>Fuga em alta? A COT gruda. Formação, call de posição e encurralar até o bandido parar.</p></div>
-    <div class="card rv"><span class="n">05</span><div class="ic">🤝</div><h3>Tropa fechada</h3><p>Ninguém joga solo. Aqui é time: um cobre o outro, hierarquia respeitada e confiança no parceiro.</p></div>
-  </div>
-</div></section>
-
-<section id="zero"><div class="wrap zero">
+<section id="atuacao"><div class="wrap split">
   <div class="rv">
-    <span class="kicker">Não manja de tática?</span>
-    <h2 class="t">Tem vaga pra quem<br><em>tá começando</em>.</h2>
-    <p class="lead">Não sabe entrar em formação, fazer cerco ou dar call no rádio? <b>Relaxa.</b> Isso a COT ensina. O que a gente quer é gente que gosta de ação, que cola junto e que tá a fim de evoluir.</p>
+    <span class="eyebrow">Atuação operacional</span>
+    <h2>Onde a COT atua</h2>
+    <p class="lead">A unidade é acionada quando uma ocorrência exige mais do que o patrulhamento comum: ações em andamento, situações com reféns e fugas que precisam de uma equipe coordenada para serem encerradas.</p>
   </div>
-  <div class="zero-box rv">
-    <div class="it"><b class="ic">🎓</b><div><strong>A gente te ensina</strong><span>Call no rádio, posicionamento, cerco e entrada, na prática, com quem já tá na linha de frente.</span></div></div>
-    <div class="it"><b class="ic">🧭</b><div><strong>Aprende na ação</strong><span>Você cola nas ações junto com os mais brabos e evolui a cada QRU.</span></div></div>
-    <div class="it"><b class="ic">⏱️</b><div><strong>Probatório rápido</strong><span>Fase curta de teste e observação. Mostrou serviço, sobe.</span></div></div>
-    <div class="it"><b class="ic">🤝</b><div><strong>Ninguém fica pra trás</strong><span>Os Coordenadores ficam de olho em quem acabou de chegar.</span></div></div>
-  </div>
-</div></section>
-
-<section class="carreira" id="carreira"><div class="wrap">
-  <div class="rv" style="max-width:720px">
-    <span class="kicker">Hierarquia e crescimento</span>
-    <h2 class="t">Entra de probatório.<br><em>Sobe até o comando.</em></h2>
-    <p class="lead">Aqui tem hierarquia e tem como subir. Quem mostra serviço nas ações é visto, ganha moral e passa a operar nas calls mais pesadas.</p>
-  </div>
-  <div class="escada rv">
-    <div class="degrau entra"><span class="lv">01</span><h3>Probatório<small>VOCÊ ENTRA AQUI</small></h3><p>Fase curta de teste e observação. É aqui que você conhece a tropa e mostra o que faz na ação.</p></div>
-    <div class="degrau"><span class="lv">02</span><h3>Membro<small>INTEGRANTE</small></h3><p>Mostrou comprometimento e está sendo observado para oportunidades de maior destaque.</p></div>
-    <div class="degrau"><span class="lv">03</span><h3>Operador<small>MISSÕES COMPLEXAS</small></h3><p>Escolhidos para atuar e operar em missões e calls mais complexas, geralmente planejadas pelo Executor.</p></div>
-    <div class="degrau"><span class="lv">04</span><h3>Executor<small>CALLS NAS AÇÕES</small></h3><p>Responsável por colaborar com as calls nas ações e por planejar as operações.</p></div>
-    <div class="degrau lid"><span class="lv">05</span><h3>Coordenador<small>LIDERANÇA DA TROPA</small></h3><p>Coordena os integrantes mais recentes, os Operadores e os Executores. É o cargo com mais responsabilidade pela tropa e também recruta novos integrantes.</p></div>
-    <div class="degrau lid"><span class="lv">06</span><h3>Coordenador Geral<small>PONTO FOCAL</small></h3><p>Poucos ou um único integrante. Observa a coordenação dos Coordenadores e é o ponto focal de liderança na ausência dos Comandos.</p></div>
-    <div class="degrau top"><span class="lv">07</span><h3>Sub Comando<small>DIREÇÃO</small></h3><p>Braço direito na direção de toda a guarnição. Junto com o Comando, responde pela gestão, exonerações e punições.</p></div>
-    <div class="degrau top"><span class="lv">08</span><h3>Comando<small>AUTORIDADE MÁXIMA</small></h3><p>Autoridade e gestão máxima da COT.</p></div>
-  </div>
-  <div class="escada-leg"><span><i style="background:#22c77a"></i>Porta de entrada</span><span><i style="background:#22324f"></i>Operação</span><span><i style="background:#0066ff88"></i>Coordenação</span><span><i style="background:#0066ff"></i>Comando</span></div>
-</div></section>
-
-<section class="beneficio"><div class="wrap">
-  <div class="g63 rv">
-    <div style="position:relative">
-      <span class="tag">BENEFÍCIO EXCLUSIVO COT</span>
-      <h2>Todo policial da COT tem uma <span>G63 blindada</span>. De graça.</h2>
-      <p>Na COT ninguém chega na ação de qualquer jeito. Todo integrante tem a sua <b>G63 blindada de graça</b>, pra tankar bala no cerco, colar no acompanhamento e chegar primeiro na QRU.</p>
-      <div class="chk"><span>🛡️ Blindada</span><span>💸 Zero custo</span><span>🦍 Pra toda a tropa</span></div>
-    </div>
-    <div class="badge-g"><div><b>G63</b><em>Blindada</em><small>GRÁTIS</small></div></div>
+  <div class="linhas rv">
+    <div class="linha"><span class="ico"><svg aria-hidden="true"><use href="#i-alvo"/></svg></span><div><h3>Resposta a ações em andamento</h3><p>Atendimento às ocorrências de maior risco, com chegada organizada, divisão de funções e decisão rápida entre negociação e intervenção.</p></div></div>
+    <div class="linha"><span class="ico"><svg aria-hidden="true"><use href="#i-perimetro"/></svg></span><div><h3>Cerco e contenção</h3><p>Isolamento do local, controle das rotas de fuga e manutenção do perímetro até o encerramento da ocorrência.</p></div></div>
+    <div class="linha"><span class="ico"><svg aria-hidden="true"><use href="#i-radio"/></svg></span><div><h3>Entrada e confronto coordenados</h3><p>Atuação em equipe com posições definidas e comunicação objetiva no rádio. O desempenho individual conta, desde que dentro da estratégia da equipe.</p></div></div>
+    <div class="linha"><span class="ico"><svg aria-hidden="true"><use href="#i-rota"/></svg></span><div><h3>Acompanhamento</h3><p>Perseguições conduzidas com formação, chamada de posição e cooperação entre viaturas até a abordagem.</p></div></div>
   </div>
 </div></section>
 
-<section id="perfil"><div class="wrap perfil">
+<section id="perfil" class="alt"><div class="wrap">
+  <div class="cab rv">
+    <span class="eyebrow">Perfil dos candidatos</span>
+    <h2>Experiência policial não é exigida</h2>
+    <p class="lead">A seleção considera como você joga, se comunica e trabalha em equipe. A trajetória construída na cidade, de qualquer lado, é levada em conta.</p>
+  </div>
+  <div class="origens rv">
+    <div><h3>Sem experiência policial</h3><p>Procedimentos, rádio e posicionamento são ensinados na formação. Disposição para aprender e constância pesam mais do que o histórico.</p></div>
+    <div><h3>Vindos do ilegal</h3><p>Quem já planejou e executou ações conhece por dentro como elas funcionam. Essa leitura é útil do lado da polícia e é considerada na análise.</p></div>
+    <div><h3>Experiência em PvP</h3><p>Mira, controle de recuo e tomada de decisão sob pressão são habilidades valorizadas, desde que aplicadas em equipe.</p></div>
+  </div>
+  <div class="criterios rv">
+    <h3>O que observamos na seleção</h3>
+    <ul id="requisitos"></ul>
+  </div>
+</div></section>
+
+<section id="formacao"><div class="wrap split">
   <div class="rv">
-    <span class="kicker">Quem procuramos</span>
-    <h2 class="t">Tem perfil<br>de <em>COT</em>?</h2>
-    <p class="lead">Não precisa ter sido polícia nem manjar de tática. Precisa gostar de ação, ter mira de vontade e jogar em time.</p>
-    <div class="nao">🚫 Só não é pra você se quer só "dar rolê de viatura", se não aceita call de superior ou se some no meio da ação.</div>
+    <span class="eyebrow">Formação e desenvolvimento</span>
+    <h2>Acompanhamento desde o primeiro dia</h2>
+    <p class="lead">Quem é aprovado não entra sozinho nas ocorrências. O período inicial serve para ensinar o padrão da unidade e para avaliar, com tempo, o encaixe de cada integrante.</p>
   </div>
-  <ul class="lista rv" id="requisitos"></ul>
-</div></section>
-
-<section class="etapas" id="etapas"><div class="wrap">
-  <div class="rv" style="text-align:center">
-    <span class="kicker">Processo seletivo</span>
-    <h2 class="t">Do formulário<br>à <em>primeira QRU</em>.</h2>
-  </div>
-  <div class="tl rv">
-    <div><b>Inscrição</b><p>Preenche o formulário aqui embaixo em 2 minutos e já recebe o seu protocolo.</p></div>
-    <div><b>Análise</b><p>A COT olha o seu perfil e os seus horários e chama você no Discord.</p></div>
-    <div><b>Teste prático</b><p>Os selecionados colam num teste de ação junto com a tropa.</p></div>
-    <div><b>Resultado</b><p>Passou? Você entra na COT como <strong>Probatório</strong>, pega a sua G63 e já começa a colar nas ações.</p></div>
+  <div class="rv">
+    <div class="marcos">
+      <div class="marco"><b>Período probatório</b><p>Fase curta de avaliação prática e observação. O integrante participa das ocorrências ao lado de membros experientes.</p></div>
+      <div class="marco"><b>Acompanhamento da coordenação</b><p>Os Coordenadores acompanham os integrantes mais recentes e orientam sobre procedimentos, comunicação e posicionamento.</p></div>
+      <div class="marco"><b>Evolução por desempenho</b><p>A permanência e a progressão dependem do comprometimento e da qualidade demonstrados nas ocorrências.</p></div>
+    </div>
+    <p class="nota">Não há aprovação ou promoção automática. Cada etapa é avaliada pela coordenação e pelo comando da unidade.</p>
   </div>
 </div></section>
 
-<section class="form-sec" id="inscricao"><div class="wrap">
-  <div class="rv" style="text-align:center">
-    <span class="kicker">Inscrição</span>
-    <h2 class="t">Bora pra<br><em>linha de frente</em>?</h2>
-    <p class="lead" style="margin:0 auto">Leva 2 minutos. Não precisa de experiência, só falar a real.</p>
+<section id="estrutura" class="alt"><div class="wrap">
+  <div class="cab rv">
+    <span class="eyebrow">Estrutura operacional</span>
+    <h2>Recursos da unidade</h2>
+    <p class="lead">Os integrantes contam com estrutura própria para atuar nas ocorrências da COT.</p>
+  </div>
+  <div class="estrutura rv">
+    <div class="vtr"><span class="tag">Viatura</span><h3>G63 blindada</h3><p>Todo integrante da COT opera com uma G63 blindada, disponibilizada pela unidade sem custo individual. É a viatura padrão para cerco, acompanhamento e resposta às ocorrências.</p></div>
+    <div><span class="tag">Organização</span><h3>Hierarquia definida</h3><p>Cada nível tem responsabilidades claras, do probatório ao comando. Em toda ocorrência, a equipe sabe a quem responde e quem conduz a ação.</p></div>
+    <div><span class="tag">Formação</span><h3>Treinamento na prática</h3><p>O aprendizado acontece nas ocorrências, com acompanhamento dos Coordenadores e retorno sobre o desempenho.</p></div>
+  </div>
+</div></section>
+
+<section id="carreira"><div class="wrap">
+  <div class="cab rv">
+    <span class="eyebrow">Carreira e hierarquia</span>
+    <h2>Progressão por competência</h2>
+    <p class="lead">A estrutura da COT tem oito níveis. Cada avanço amplia responsabilidades e autonomia, e depende do desempenho observado pela coordenação.</p>
+  </div>
+  <div class="niveis rv">
+    <div class="grupo"><span>Ingresso</span>
+      <div class="cargo"><h3>Probatório <small>Entrada</small></h3><p>Período curto de avaliação prática. Atua nas ocorrências sob orientação e aprende o padrão da unidade.</p><span class="aut">Atua sempre acompanhado</span></div>
+      <div class="cargo"><h3>Membro</h3><p>Integrante que demonstrou comprometimento e segue em observação para funções de maior destaque.</p><span class="aut">Atua conforme as orientações da ocorrência</span></div>
+    </div>
+    <div class="grupo"><span>Operação</span>
+      <div class="cargo"><h3>Operador</h3><p>Selecionado para atuar em missões e ocorrências de maior complexidade, geralmente planejadas pelo Executor.</p><span class="aut">Executa funções específicas dentro do plano</span></div>
+      <div class="cargo"><h3>Executor</h3><p>Colabora com a condução das ocorrências e planeja as operações executadas pelos Operadores.</p><span class="aut">Participa das decisões em campo</span></div>
+    </div>
+    <div class="grupo"><span>Coordenação</span>
+      <div class="cargo"><h3>Coordenador</h3><p>Coordena os integrantes recentes, os Operadores e os Executores. Tem a maior responsabilidade direta pela tropa e conduz o recrutamento.</p><span class="aut">Responde pelo desempenho da equipe</span></div>
+      <div class="cargo"><h3>Coordenador Geral</h3><p>Função ocupada por poucos integrantes. Acompanha o trabalho dos Coordenadores e é a referência de liderança na ausência do comando.</p><span class="aut">Supervisiona a coordenação</span></div>
+    </div>
+    <div class="grupo"><span>Comando</span>
+      <div class="cargo"><h3>Subcomando</h3><p>Braço direito na direção da unidade. Divide com o Comando a gestão, as punições e as exonerações.</p><span class="aut">Gestão da unidade</span></div>
+      <div class="cargo"><h3>Comando</h3><p>Autoridade máxima e responsável final pela gestão da COT.</p><span class="aut">Decisão final</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="processo" class="alt"><div class="wrap">
+  <div class="cab rv">
+    <span class="eyebrow">Processo seletivo</span>
+    <h2>Como funciona a seleção</h2>
+  </div>
+  <div class="etapas rv">
+    <div class="etapa"><h3>Inscrição</h3><p>Você preenche o formulário nesta página e recebe um número de protocolo.</p></div>
+    <div class="etapa"><h3>Análise</h3><p>A COT avalia o perfil, a disponibilidade e o material enviado. O contato é feito pelo Discord.</p></div>
+    <div class="etapa"><h3>Avaliação prática</h3><p>Os candidatos selecionados participam de uma avaliação em situação de ocorrência, com a equipe.</p></div>
+    <div class="etapa"><h3>Resultado</h3><p>O resultado fica disponível pelo protocolo. Os aprovados ingressam como Probatório.</p></div>
+  </div>
+</div></section>
+
+<section id="inscricao" class="form-sec"><div class="wrap split">
+  <div class="aside rv">
+    <span class="eyebrow">Formulário de inscrição</span>
+    <h2>Inscrição</h2>
+    <p>O preenchimento leva poucos minutos. As informações são usadas apenas no processo seletivo da COT.</p>
+    <ul>
+      <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Não é necessário ter conta no sistema nem experiência policial.</span></li>
+      <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>O envio de clipe é opcional, mas ajuda na análise.</span></li>
+      <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Ao final, você recebe um protocolo para acompanhar a candidatura.</span></li>
+    </ul>
   </div>
 
   <div class="form-box" id="formBox">
     <form id="form" novalidate autocomplete="off">
-      <div class="grid2">
-        <div><label class="l" for="fNome">Nome do personagem</label><input class="in" id="fNome" maxlength="40" placeholder="Ex.: Lucas Ferraz"></div>
-        <div><label class="l" for="fId">ID / passaporte na cidade</label><input class="in" id="fId" inputmode="numeric" maxlength="7" placeholder="Ex.: 18452"></div>
-        <div><label class="l" for="fIdade">Idade (vida real)</label><input class="in" id="fIdade" inputmode="numeric" maxlength="2" placeholder="Ex.: 21"></div>
-        <div><label class="l" for="fDiscord">Seu Discord <small>(usuário)</small></label><input class="in" id="fDiscord" maxlength="40" placeholder="Ex.: lucasferraz"></div>
-      </div>
+      <fieldset>
+        <legend>Identificação</legend>
+        <div class="g2">
+          <div class="campo"><label class="l" for="fNome">Nome do personagem</label><input class="in" id="fNome" maxlength="40" placeholder="Ex.: Lucas Ferraz"></div>
+          <div class="campo"><label class="l" for="fId">ID na cidade</label><input class="in" id="fId" inputmode="numeric" maxlength="7" placeholder="Ex.: 18452"></div>
+          <div class="campo"><label class="l" for="fIdade">Idade <small>vida real</small></label><input class="in" id="fIdade" inputmode="numeric" maxlength="2" placeholder="Ex.: 21"></div>
+          <div class="campo"><label class="l" for="fDiscord">Usuário do Discord</label><input class="in" id="fDiscord" maxlength="40" placeholder="Ex.: lucasferraz" autocapitalize="off" spellcheck="false"></div>
+        </div>
+      </fieldset>
 
-      <label class="l">Em que horários você costuma jogar? <small>(marque todos)</small></label>
-      <div class="chips" id="fTurnos">
-        <label><input type="checkbox" value="manha"><span>☀️ Manhã</span></label>
-        <label><input type="checkbox" value="tarde"><span>🌤️ Tarde</span></label>
-        <label><input type="checkbox" value="noite"><span>🌙 Noite</span></label>
-        <label><input type="checkbox" value="madrugada"><span>🦉 Madrugada</span></label>
-      </div>
+      <fieldset>
+        <legend>Disponibilidade e experiência</legend>
+        <div class="campo" role="group" aria-labelledby="lTurnos">
+          <span class="l" id="lTurnos">Horários em que costuma jogar <small>marque todos</small></span>
+          <div class="opcoes" id="fTurnos">
+            <label><input type="checkbox" value="manha"><span>Manhã</span></label>
+            <label><input type="checkbox" value="tarde"><span>Tarde</span></label>
+            <label><input type="checkbox" value="noite"><span>Noite</span></label>
+            <label><input type="checkbox" value="madrugada"><span>Madrugada</span></label>
+          </div>
+        </div>
+        <div class="campo" role="radiogroup" aria-labelledby="lExp">
+          <span class="l" id="lExp">Experiência no RP</span>
+          <div class="radios" id="fExp">
+            <label><input type="radio" name="exp" value="nunca"><span>Nunca fui policial</span></label>
+            <label><input type="radio" name="exp" value="lado_crime"><span>Experiência no ilegal</span></label>
+            <label><input type="radio" name="exp" value="outra_cidade"><span>Fui policial em outra cidade</span></label>
+            <label><input type="radio" name="exp" value="ja_brava"><span>Já fui policial na Brava</span></label>
+          </div>
+        </div>
+      </fieldset>
 
-      <label class="l">Sua caminhada no RP</label>
-      <div class="opts" id="fExp">
-        <label><input type="radio" name="exp" value="nunca"> Nunca fui policial no RP</label>
-        <label><input type="radio" name="exp" value="outra_cidade"> Já fui policial em outra cidade</label>
-        <label><input type="radio" name="exp" value="ja_brava"> Já fui policial aqui na Brava</label>
-        <label><input type="radio" name="exp" value="lado_crime"> Jogo ou já joguei de bandido (faço ou fazia ação)</label>
-      </div>
+      <fieldset>
+        <legend>Apresentação</legend>
+        <div class="campo"><label class="l" for="fClipe">Link de clipe <small>opcional</small></label>
+          <input class="in" id="fClipe" maxlength="300" placeholder="https://" inputmode="url" autocapitalize="off" spellcheck="false" aria-describedby="hClipe">
+          <p class="ajuda" id="hClipe">Medal, YouTube, Twitch, Streamable ou TikTok. Pode ser de qualquer lado: ação, acompanhamento ou confronto.</p></div>
+        <div class="campo"><label class="l" for="fMotivo">Por que você quer entrar na COT? <small id="fCnt">0/1200</small></label>
+          <textarea class="in" id="fMotivo" maxlength="1200" placeholder="Conte sua experiência na cidade, o que procura na unidade e como pode contribuir com a equipe." aria-describedby="hMotivo"></textarea>
+          <p class="ajuda" id="hMotivo">Mínimo de 30 caracteres.</p></div>
+        <input class="hp" id="fSite" tabindex="-1" aria-hidden="true" autocomplete="off">
+      </fieldset>
 
-      <div class="clip">
-        <label class="l" for="fClipe">🎬 Clipe / HL <small>(opcional, mas conta ponto)</small></label>
-        <input class="in" id="fClipe" maxlength="300" placeholder="https://… (Medal, YouTube, Twitch, Streamable, TikTok)">
-        <div class="hint">Não tem clipe? Deixa em branco. Se tiver, manda: trocação, fuga, acompanhamento, ação, qualquer lado.</div>
-      </div>
-
-      <label class="l" for="fMotivo">Por que você quer a COT? <span class="cnt" id="fCnt">0/1200</span></label>
-      <textarea class="in" id="fMotivo" maxlength="1200" placeholder="Fala aí: o que te puxa pra COT, que ações você já viveu e o que você soma pra tropa."></textarea>
-
-      <input class="hp" id="fSite" tabindex="-1" aria-hidden="true" placeholder="Não preencha">
-
-      <label class="check"><input type="checkbox" id="fAceite"><span>Li o edital, sei que <b>o foco da COT é ação</b> e tudo o que eu escrevi é verdade.</span></label>
-      <div id="fMsg"></div>
-      <button class="btn pri enviar" id="fEnviar" type="submit">🦍 Mandar minha inscrição</button>
+      <label class="decl"><input type="checkbox" id="fAceite"><span>Li as informações deste edital e declaro que os dados enviados são verdadeiros.</span></label>
+      <div id="fMsg" role="alert" aria-live="assertive"></div>
+      <button class="btn pri enviar" id="fEnviar" type="submit">Enviar inscrição</button>
     </form>
   </div>
-
-  <div class="acomp" id="acomp">
-    <span>Já se inscreveu? Acompanhe pelo protocolo:</span>
-    <input class="in" id="aProto" maxlength="24" placeholder="Seu protocolo">
-    <button class="btn sm" id="aVer">Ver situação</button>
-  </div>
-  <div id="aRes"></div>
 </div></section>
 
-<section id="faq" style="padding-top:40px"><div class="wrap">
-  <div class="rv" style="text-align:center"><span class="kicker">Dúvidas</span><h2 class="t">Perguntas <em>frequentes</em>.</h2></div>
-  <div class="faq rv">
-    <details><summary>Preciso já ser polícia pra me inscrever?</summary><p>Não. Esse edital é justamente pra quem joga na Brava e <b>ainda não é da polícia</b>. Passou, você entra direto com a COT.</p></details>
-    <details><summary>Nunca joguei de polícia e não manjo de tática. Tenho chance?</summary><p>Tem. A COT tem espaço pra quem tá começando e ensina rádio, procedimento e tática na prática. O que pesa é vontade de ação, jogar em time e respeito.</p></details>
-    <details><summary>Dá pra subir dentro da COT?</summary><p>Dá. Entra de Probatório e pode subir pra Membro, Operador, Executor, Coordenador, Coordenador Geral e até Comando. Mostrou serviço, ganha espaço.</p></details>
-    <details><summary>A G63 blindada é pra todo mundo mesmo?</summary><p>É. Todo policial da COT tem a sua G63 blindada, de graça.</p></details>
-    <details><summary>Preciso mandar clipe?</summary><p>Não é obrigatório. Mas, se tiver, manda: um HL seu na ação ajuda muito a COT a te conhecer. Vale clipe de qualquer lado.</p></details>
-    <details><summary>Quanto tempo demora pra responderem?</summary><p>Depende de quantos se inscreverem. Guarda o seu protocolo e acompanha aqui na página. Os selecionados são chamados no Discord.</p></details>
-    <details><summary>Posso mandar mais de uma inscrição?</summary><p>Não precisa. Inscrição repetida é identificada. Se errou alguma coisa, chama a COT no Discord com o seu protocolo.</p></details>
-    <details><summary>Não passei. Posso tentar de novo?</summary><p>Pode, no próximo edital. Usa o retorno da tropa pra chegar mais preparado.</p></details>
+<section id="acompanhar" class="alt"><div class="wrap" style="max-width:860px">
+  <span class="eyebrow">Acompanhamento</span>
+  <h2>Consultar candidatura</h2>
+  <p class="lead">Informe o protocolo recebido ao final da inscrição.</p>
+  <div class="consulta" style="margin-top:24px">
+    <label class="sr" for="aProto">Protocolo</label>
+    <input class="in" id="aProto" maxlength="30" placeholder="Número do protocolo" autocapitalize="off" spellcheck="false">
+    <button class="btn" id="aVer" type="button">Consultar</button>
+  </div>
+  <div id="aRes" aria-live="polite"></div>
+</div></section>
+
+<section id="faq"><div class="wrap" style="max-width:860px">
+  <span class="eyebrow">Perguntas frequentes</span>
+  <h2>Dúvidas</h2>
+  <div class="faq">
+    <details><summary>Preciso ser policial para me inscrever?<svg aria-hidden="true"><use href="#i-mais"/></svg></summary><p>Não. O processo é voltado a jogadores de fora da polícia. Quem é aprovado ingressa diretamente pela COT.</p></details>
+    <details><summary>Venho do ilegal. Isso conta contra mim?<svg aria-hidden="true"><use href="#i-mais"/></svg></summary><p>Não. A experiência em ações é considerada na análise. A partir do ingresso, espera-se respeito às regras da cidade e às orientações da unidade.</p></details>
+    <details><summary>Não tenho conhecimento tático. Posso participar?<svg aria-hidden="true"><use href="#i-mais"/></svg></summary><p>Pode. Procedimentos, comunicação e posicionamento são ensinados durante o período probatório.</p></details>
+    <details><summary>O clipe é obrigatório?<svg aria-hidden="true"><use href="#i-mais"/></svg></summary><p>Não. Quando enviado, ajuda a equipe a conhecer seu estilo de jogo.</p></details>
+    <details><summary>Como sou avisado sobre o resultado?<svg aria-hidden="true"><use href="#i-mais"/></svg></summary><p>A situação é atualizada no protocolo, nesta página. Os candidatos selecionados para a avaliação prática também são contatados pelo Discord informado.</p></details>
+    <details><summary>Como funciona a progressão?<svg aria-hidden="true"><use href="#i-mais"/></svg></summary><p>Todo integrante ingressa como Probatório. A evolução para os demais níveis depende do desempenho e é decidida pela coordenação e pelo comando.</p></details>
+    <details><summary>A viatura tem algum custo?<svg aria-hidden="true"><use href="#i-mais"/></svg></summary><p>Não. Todo integrante da COT opera com uma G63 blindada, sem custo individual.</p></details>
+    <details><summary>Posso enviar mais de uma inscrição?<svg aria-hidden="true"><use href="#i-mais"/></svg></summary><p>Não é necessário. Inscrições repetidas são identificadas. Para corrigir algum dado, procure a COT no Discord e informe o protocolo.</p></details>
+    <details><summary>Se eu não for aprovado, posso tentar de novo?<svg aria-hidden="true"><use href="#i-mais"/></svg></summary><p>Sim, em um próximo processo seletivo. O retorno da equipe, quando houver, fica disponível no protocolo.</p></details>
   </div>
 </div></section>
+</main>
 
 <footer><div class="wrap">
-  <span><img src="/logo-cot.png" alt="">COT · Departamento de Polícia Brava</span>
-  <span>Processo seletivo conduzido com a GIP · Grupamento de Instrução Policial</span>
+  <span><img src="/logo-cot.png" alt="" width="30" height="30">COT · Departamento de Polícia Brava</span>
+  <span>Processo seletivo conduzido com o apoio da GIP</span>
 </div></footer>
 
 <script type="module">
@@ -456,114 +461,124 @@ const firebaseConfig = {
   appId: "1:20063250445:web:7240f03201f8dffb7c4d44"
 };
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
-const { initializeApp } = await import(FB+"firebase-app.js");
-const { getFirestore, doc, getDoc, addDoc, collection, serverTimestamp } = await import(FB+"firebase-firestore.js");
-const db = getFirestore(initializeApp(firebaseConfig));
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const ico = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
 const aberto0 = Date.now();
 
-// barra e animações
-addEventListener("scroll", () => $("#bar").classList.toggle("solid", scrollY > 30), { passive:true });
-const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add("vis"); io.unobserve(e.target); } }), { threshold:.12 });
+addEventListener("scroll", () => $("#bar").classList.toggle("solid", scrollY > 20), { passive:true });
+const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add("vis"); io.unobserve(e.target); } }), { threshold:.1 });
 document.querySelectorAll(".rv").forEach(el => io.observe(el));
-const TK = ["QUER TROCAÇÃO? VEM PRA COT","NÃO PRECISA SER POLÍCIA","G63 BLINDADA GRÁTIS","CERCO","ACOMPANHAMENTO","TROCAÇÃO COM TÁTICA","PLANO DE CARREIRA","COT · BRAVA"];
-$("#tk").innerHTML = [...TK, ...TK, ...TK, ...TK].map(t => `<span>${t}</span>`).join("");
 
-// requisitos padrão (a COT pode trocar no Sistema GIP)
+// Critérios padrão. A COT pode trocar no Sistema GIP → Divisões Táticas → Edital COT → Configurar edital.
 const REQ = [
-  "Gostar de **ação** e manter a cabeça fria na **trocação**",
-  "Dar **call limpa** no rádio, sem poluir",
-  "Respeitar a **hierarquia** e jogar em **time**",
-  "Estar **on** nos horários das ações",
-  "**Mic** funcionando e **Discord** ativo",
-  "Respeitar as **regras da cidade** e fazer RP de qualidade",
+  "**Comunicação** objetiva no rádio",
+  "**Trabalho em equipe** e respeito à hierarquia",
+  "**Tomada de decisão** e adaptação durante a ocorrência",
+  "**Disponibilidade** nos horários de maior movimento",
+  "Microfone funcionando e **Discord** ativo",
+  "Respeito às **regras da cidade** e qualidade de RP",
 ];
 const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
-const pintarReq = L => $("#requisitos").innerHTML = L.map(t => `<li><b class="ck">✓</b><span>${md(t)}</span></li>`).join("");
+const pintarReq = L => $("#requisitos").innerHTML = L.map(t => `<li>${md(t)}</li>`).join("");
 pintarReq(REQ);
 
-// configuração do edital
-let ABERTO = true;
+let db = null, ABERTO = true, F = {};
 try{
-  const c = (await getDoc(doc(db, "editais", "cot"))).data();
-  if(c){
-    ABERTO = c.aberto !== false;
-    if(c.vagas){ $("#sVagas").textContent = c.vagas; $("#stVagas").classList.remove("hidden"); }
-    if(c.prazo){ $("#sPrazo").textContent = c.prazo; $("#stPrazo").classList.remove("hidden"); }
-    const rq = String(c.requisitos || "").split("\n").map(s => s.replace(/^[-•*]\s*/, "").trim()).filter(Boolean);
-    if(rq.length) pintarReq(rq);
-  }
-}catch(e){ console.warn(e); }
+  const { initializeApp } = await import(FB+"firebase-app.js");
+  F = await import(FB+"firebase-firestore.js");
+  db = F.getFirestore(initializeApp(firebaseConfig));
+}catch(e){ console.warn("firebase", e); }
+
+// Configuração do edital (aberto, vagas, prazo, critérios)
+if(db){
+  try{
+    const c = (await F.getDoc(F.doc(db, "editais", "cot"))).data();
+    if(c){
+      ABERTO = c.aberto !== false;
+      if(c.vagas){ $("#sVagas").textContent = c.vagas; $("#stVagas").classList.remove("hidden"); }
+      if(c.prazo){ $("#sPrazo").textContent = c.prazo; $("#stPrazo").classList.remove("hidden"); }
+      const rq = String(c.requisitos || "").split("\n").map(s => s.replace(/^[-•*]\s*/, "").trim()).filter(Boolean);
+      if(rq.length) pintarReq(rq);
+    }
+  }catch(e){ console.warn("edital", e); }
+}
 if(!ABERTO){
-  $("#hStatus").classList.add("off"); $("#hStatusTx").textContent = "INSCRIÇÕES ENCERRADAS";
-  $("#formBox").innerHTML = `<div class="fechado"><div class="ic">🔒</div><h3>Inscrições encerradas</h3><p class="lead" style="margin:0 auto">Este edital não está recebendo inscrições agora. Fique de olho no Discord: o próximo vem aí.</p></div>`;
+  $("#hDot").classList.add("off"); $("#hStatus").textContent = "Encerradas";
+  $("#formBox").innerHTML = `<div class="estado"><div class="ic">${ico("i-cadeado")}</div><h3>Inscrições encerradas</h3><p>Este processo seletivo não está recebendo inscrições no momento. Novos processos são divulgados no Discord da cidade.</p></div>`;
 }
 
-// formulário
+// Formulário
 const f = $("#form");
 if(f){
-  $("#fMotivo").oninput = e => $("#fCnt").textContent = `${e.target.value.length}/1200`;
-  $("#fId").oninput = e => e.target.value = e.target.value.replace(/\D/g, "");
-  $("#fIdade").oninput = e => e.target.value = e.target.value.replace(/\D/g, "");
-  const err = t => { $("#fMsg").innerHTML = `<div class="msg err">${esc(t)}</div>`; };
-  f.onsubmit = async ev => {
+  ["fNome","fId","fIdade","fDiscord","fClipe","fMotivo"].forEach(id => $("#"+id).addEventListener("input", () => $("#"+id).removeAttribute("aria-invalid")));
+  $("#fMotivo").addEventListener("input", e => $("#fCnt").textContent = `${e.target.value.length}/1200`);
+  $("#fId").addEventListener("input", e => e.target.value = e.target.value.replace(/\D/g, ""));
+  $("#fIdade").addEventListener("input", e => e.target.value = e.target.value.replace(/\D/g, ""));
+  const err = (t, campo) => {
+    $("#fMsg").innerHTML = `<div class="msg err">${esc(t)}</div>`;
+    if(campo){ const el = $("#"+campo); el.setAttribute("aria-invalid","true"); el.focus({ preventScroll:true }); el.scrollIntoView({ behavior:"smooth", block:"center" }); }
+  };
+  f.addEventListener("submit", async ev => {
     ev.preventDefault(); $("#fMsg").innerHTML = "";
     const nome = $("#fNome").value.trim().replace(/\s+/g, " "), passaporte = $("#fId").value.replace(/^0+/, ""), idade = parseInt($("#fIdade").value, 10);
     const discord = $("#fDiscord").value.trim().replace(/^@/, ""), clipe = $("#fClipe").value.trim(), motivo = $("#fMotivo").value.trim();
     const turnos = [...document.querySelectorAll("#fTurnos input:checked")].map(i => i.value);
     const experiencia = document.querySelector("#fExp input:checked")?.value;
-    if(nome.length < 3) return err("Informe o nome do seu personagem.");
-    if(!/^\d{1,7}$/.test(passaporte)) return err("Informe o seu ID (passaporte) na cidade, só números.");
-    if(!(idade >= 12 && idade <= 80)) return err("Informe a sua idade real.");
-    if(discord.length < 2) return err("Informe o seu usuário do Discord, para a COT falar com você.");
-    if(!turnos.length) return err("Marque pelo menos um horário em que você joga.");
-    if(!experiencia) return err("Escolha a opção que descreve a sua experiência.");
-    if(clipe && !/^https:\/\/[^\s/]+\.[^\s]{2,}/i.test(clipe)) return err("O link do clipe precisa começar com https:// (ou deixe o campo em branco).");
-    if(motivo.length < 30) return err("Conte um pouco mais sobre por que você quer a COT (mínimo de 30 caracteres).");
-    if(!$("#fAceite").checked) return err("Marque a declaração de que leu o edital.");
-    if($("#fSite").value || Date.now() - aberto0 < 15000) return err("Revise suas respostas com calma e envie de novo em alguns segundos.");
-    const bt = $("#fEnviar"); bt.disabled = true; bt.textContent = "Enviando…";
+    if(nome.length < 3) return err("Informe o nome do seu personagem.", "fNome");
+    if(!/^\d{1,7}$/.test(passaporte)) return err("Informe o seu ID na cidade, usando apenas números.", "fId");
+    if(!(idade >= 12 && idade <= 80)) return err("Informe a sua idade.", "fIdade");
+    if(discord.length < 2) return err("Informe o seu usuário do Discord. É por ele que a COT entra em contato.", "fDiscord");
+    if(!turnos.length) return err("Marque pelo menos um horário em que você costuma jogar.");
+    if(!experiencia) return err("Selecione a opção que descreve a sua experiência.");
+    if(clipe && !/^https:\/\/[^\s/]+\.[^\s]{2,}/i.test(clipe)) return err("O link do clipe deve começar com https://. Se preferir, deixe o campo em branco.", "fClipe");
+    if(motivo.length < 30) return err("Escreva um pouco mais sobre o seu interesse na COT (mínimo de 30 caracteres).", "fMotivo");
+    if(!$("#fAceite").checked) return err("Confirme a declaração para enviar a inscrição.");
+    if($("#fSite").value || Date.now() - aberto0 < 15000) return err("Revise as respostas e envie novamente em alguns segundos.");
+    if(!db) return err("Não foi possível conectar ao sistema. Verifique sua conexão e recarregue a página.");
+    const bt = $("#fEnviar"); bt.disabled = true; bt.innerHTML = `<span class="spin" aria-hidden="true"></span> Enviando inscrição`;
     try{
-      const r = await addDoc(collection(db, "candidaturasCot"), { nome, passaporte, idade, discord, turnos, experiencia, clipe, motivo,
-        status:"recebida", discordOk:false, criadoEm:serverTimestamp() });
+      const r = await F.addDoc(F.collection(db, "candidaturasCot"), { nome, passaporte, idade, discord, turnos, experiencia, clipe, motivo,
+        status:"recebida", discordOk:false, criadoEm:F.serverTimestamp() });
       try{ const L = JSON.parse(localStorage.getItem("cotProtocolos") || "[]"); L.unshift(r.id); localStorage.setItem("cotProtocolos", JSON.stringify(L.slice(0, 5))); }catch(e){}
-      $("#formBox").innerHTML = `<div class="ok-box"><div class="sel">✅</div><h3>Inscrição enviada!</h3>
-        <p class="lead" style="margin:0 auto">Tamo junto, ${esc(nome.split(" ")[0])}! A COT vai olhar o seu perfil e te chamar no Discord.</p>
-        <div class="proto">🔖 <span id="pTx">${esc(r.id)}</span> <button class="btn sm" id="pCop" type="button">Copiar</button></div>
-        <p class="hint">Guarde este protocolo (tire um print). Com ele você acompanha a situação aqui embaixo.</p></div>`;
-      $("#pCop").onclick = () => { navigator.clipboard?.writeText(r.id); $("#pCop").textContent = "Copiado ✓"; };
+      $("#formBox").innerHTML = `<div class="estado ok"><div class="ic">${ico("i-check")}</div><h3>Inscrição recebida</h3>
+        <p>${esc(nome.split(" ")[0])}, sua candidatura foi registrada. A COT fará a análise e, se você for selecionado, entrará em contato pelo Discord.</p>
+        <div class="proto"><span>${esc(r.id)}</span><button class="btn" id="pCop" type="button">Copiar</button></div>
+        <p style="font-size:14px">Guarde este protocolo. Ele é necessário para consultar a situação da candidatura.</p></div>`;
+      $("#pCop").onclick = async () => { try{ await navigator.clipboard.writeText(r.id); $("#pCop").textContent = "Copiado"; }catch(e){ $("#pCop").textContent = "Selecione e copie"; } };
       $("#aProto").value = r.id; ver(r.id);
       $("#formBox").scrollIntoView({ behavior:"smooth", block:"center" });
     }catch(e){
       console.warn(e);
-      err(/permission/i.test(e.code || e.message) ? "Não foi possível enviar. Confira os campos (ou as inscrições podem ter sido encerradas agora)." : "Falha de conexão. Tente de novo.");
-      bt.disabled = false; bt.textContent = "🦍 Mandar minha inscrição";
+      err(/permission/i.test(e.code || e.message) ? "A inscrição não foi aceita. Confira os dados ou verifique se o processo seletivo foi encerrado." : "Falha de conexão. Tente novamente em instantes.");
+      bt.disabled = false; bt.textContent = "Enviar inscrição";
     }
-  };
+  });
 }
 
-// acompanhamento
-const ETAPAS = [["recebida","📨","Recebida"],["analise","🔎","Em análise"],["teste","🎯","Teste prático"],["fim","🏁","Resultado"]];
+// Acompanhamento por protocolo
+const ETAPAS = ["Recebida","Em análise","Avaliação prática","Resultado"];
 async function ver(id){
   id = String(id || "").trim(); const box = $("#aRes");
-  if(!/^[A-Za-z0-9]{6,30}$/.test(id)){ box.innerHTML = `<div class="st-card"><div class="msg err" style="margin:0">Protocolo inválido. Confira e tente de novo.</div></div>`; return; }
-  box.innerHTML = `<div class="st-card muted">Buscando…</div>`;
+  const aviso = t => { box.innerHTML = `<div class="msg err">${esc(t)}</div>`; };
+  if(!/^[A-Za-z0-9]{6,30}$/.test(id)) return aviso("Protocolo inválido. Confira o número e tente novamente.");
+  if(!db) return aviso("Não foi possível conectar ao sistema. Recarregue a página.");
+  box.innerHTML = `<div class="st" style="color:var(--muted);display:flex;gap:10px;align-items:center"><span class="spin" aria-hidden="true"></span>Consultando…</div>`;
   try{
-    const s = await getDoc(doc(db, "candidaturasCot", id));
-    if(!s.exists()){ box.innerHTML = `<div class="st-card"><div class="msg err" style="margin:0">Não encontramos esse protocolo.</div></div>`; return; }
+    const s = await F.getDoc(F.doc(db, "candidaturasCot", id));
+    if(!s.exists()) return aviso("Nenhuma candidatura encontrada com este protocolo.");
     const c = s.data(), st = c.status, ord = { recebida:0, analise:1, teste:2, aprovado:3, reprovado:3 }[st] ?? 0;
-    const fim = st === "aprovado" ? ["ok","✅","Aprovado"] : st === "reprovado" ? ["no","❌","Não aprovado"] : null;
-    box.innerHTML = `<div class="st-card"><div class="st-head"><div><b style="font-size:17px">${esc(c.nome)}</b> <span class="muted">· ID ${esc(c.passaporte)}</span></div><span class="muted" style="font-size:12.5px">Protocolo ${esc(id)}</span></div>
-      <div class="passos">${ETAPAS.map(([k,ic,t], i) => { const ult = i === 3 && fim; const cls = ult ? fim[0] : i < ord ? "feito" : i === ord ? "atual" : "";
-        return `<div class="${cls}"><b>${ult ? fim[1] : ic}</b>${ult ? fim[2] : t}</div>`; }).join("")}</div>
-      ${c.retorno ? `<div class="retorno">💬 <b>Recado da COT:</b>\n${esc(c.retorno)}</div>` : ""}
-      ${st === "teste" ? `<div class="retorno">🎯 Você foi <b>chamado para o teste prático</b>. Fique atento ao Discord <b>${esc(c.discord)}</b>.</div>` : ""}</div>`;
-  }catch(e){ box.innerHTML = `<div class="st-card"><div class="msg err" style="margin:0">Não consegui consultar agora. Tente em instantes.</div></div>`; }
+    const fim = st === "aprovado" ? ["ok","Aprovado"] : st === "reprovado" ? ["no","Não aprovado"] : null;
+    box.innerHTML = `<div class="st"><div class="st-top"><b>${esc(c.nome)}</b><span>ID ${esc(c.passaporte)} · Protocolo ${esc(id)}</span></div>
+      <div class="trilha">${ETAPAS.map((t, i) => { const ult = i === 3 && fim; const cls = ult ? fim[0] : i < ord ? "feito" : i === ord ? "atual" : "";
+        return `<div class="${cls}">${ult ? fim[1] : t}</div>`; }).join("")}</div>
+      ${st === "teste" ? `<div class="recado"><b>Você foi selecionado para a avaliação prática.</b>\nA COT entrará em contato pelo Discord <b>${esc(c.discord)}</b> com as orientações.</div>` : ""}
+      ${c.retorno ? `<div class="recado"><b>Mensagem da COT</b>\n${esc(c.retorno)}</div>` : ""}</div>`;
+  }catch(e){ console.warn(e); aviso("Não foi possível consultar agora. Tente novamente em instantes."); }
 }
-$("#aVer").onclick = () => ver($("#aProto").value);
-$("#aProto").onkeydown = e => { if(e.key === "Enter") ver($("#aProto").value); };
-try{ const L = JSON.parse(localStorage.getItem("cotProtocolos") || "[]"); if(L[0] && !$("#aProto").value){ $("#aProto").value = L[0]; } }catch(e){}
+$("#aVer").addEventListener("click", () => ver($("#aProto").value));
+$("#aProto").addEventListener("keydown", e => { if(e.key === "Enter") ver($("#aProto").value); });
+try{ const L = JSON.parse(localStorage.getItem("cotProtocolos") || "[]"); if(L[0] && !$("#aProto").value) $("#aProto").value = L[0]; }catch(e){}
 </script>
 </body>
 </html>
