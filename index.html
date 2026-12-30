@@ -1348,7 +1348,7 @@ function edMudar(x, st){
 async function edConfigurar(){
   const c = S.div.edital || {};
   let hook = ""; try{ hook = (await getDoc(doc(db,"editaisHook","cot"))).data()?.url || ""; }catch(e){}
-  const pad = ["Gostar de **ação** e saber manter a calma quando ela começa","**Comunicação** clara e objetiva no rádio","Aceitar **hierarquia** e jogar em **equipe**","**Disponibilidade** para estar on nos horários de ação","Microfone funcionando e **Discord** ativo","Respeito às **regras da cidade** e ao bom RP"].join("\n");
+  const pad = ["Gostar de **ação** e manter a cabeça fria na **trocação**","Dar **call limpa** no rádio, sem poluir","Respeitar a **hierarquia** e jogar em **time**","Estar **on** nos horários das ações","**Mic** funcionando e **Discord** ativo","Respeitar as **regras da cidade** e fazer RP de qualidade"].join("\n");
   const m = modal(`<h3>⚙️ Configurar edital COT</h3>
     <label class="check" style="margin:10px 0 4px"><input type="checkbox" id="ecAb" ${c.aberto !== false ? "checked" : ""}> <span><b>Inscrições abertas</b> (desmarque para encerrar o edital)</span></label>
     <div class="row2" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
