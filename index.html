@@ -1284,8 +1284,8 @@ function edHTML(cfgOk){
   const f = S.div.edFiltro, q = (S.div.edBusca || "").trim().toLowerCase();
   const L = L0.filter(c => (f === "todas" || c.status === f) && (!q || `${c.nome} ${c.passaporte} ${c.discord} ${c.id}`.toLowerCase().includes(q)));
   // mesma pessoa mandando mais de uma vez (mesmo ID ou mesmo Discord)
-  const rep = new Map(); L0.forEach(c => [`id:${c.passaporte}`, `dc:${String(c.discord||"").toLowerCase()}`].forEach(k => rep.set(k, (rep.get(k)||0) + 1)));
-  const dup = c => (rep.get(`id:${c.passaporte}`) > 1 || rep.get(`dc:${String(c.discord||"").toLowerCase()}`) > 1);
+  const rep = new Map(); L0.forEach(c => [`id:${c.passaporte}`, `dc:${String(c.discord||"").toLowerCase()}`, c.discordId ? `di:${c.discordId}` : ""].filter(Boolean).forEach(k => rep.set(k, (rep.get(k)||0) + 1)));
+  const dup = c => (rep.get(`id:${c.passaporte}`) > 1 || rep.get(`dc:${String(c.discord||"").toLowerCase()}`) > 1 || (c.discordId && rep.get(`di:${c.discordId}`) > 1));
   const filtros = [["recebida","📨 Novas"],["analise","🔎 Em análise"],["teste","🎯 Avaliação prática"],["aprovado","✅ Aprovados"],["reprovado","❌ Reprovados"],["todas","Todas"]];
   const botoes = c => ({ recebida:[["analise","🔎 Analisar",""]], analise:[["teste","🎯 Chamar p/ avaliação","ok"],["reprovado","Reprovar","bad"]],
     teste:[["aprovado","✅ Aprovar","ok"],["reprovado","Reprovar","bad"]], aprovado:[["teste","Voltar etapa",""]], reprovado:[["analise","Reabrir",""]] }[c.status] || []);
@@ -1306,7 +1306,7 @@ function edHTML(cfgOk){
       return `<div class="card ed-cand">
         <div class="ed-h"><div><b style="font-size:16px">${esc(c.nome)}</b> <span class="muted">· ID ${esc(c.passaporte)} · ${esc(c.idade)} anos</span>
             ${dup(c) ? `<span class="badge warn" title="Outra candidatura com o mesmo ID ou Discord">⚠ repetida</span>` : ""}
-            <div class="muted" style="font-size:12px">Discord <b style="color:var(--text)">${esc(c.discord)}</b> · enviada ${fmtHora(c.criadoEm)} · protocolo <code>${esc(c.id)}</code></div></div>
+            <div class="muted" style="font-size:12px">Discord <b style="color:var(--text)">${esc(c.discord)}</b>${c.discordId ? ` <span title="Conta confirmada pelo login do Discord" style="color:#4ade80">✓</span>` : ""} · enviada ${fmtHora(c.criadoEm)} · protocolo <code>${esc(c.id)}</code></div></div>
           <span class="badge ${st[0]}">${st[1]}</span></div>
         <div class="ed-tags">${(c.turnos||[]).map(t => `<span>${ED_TURNO[t] || esc(t)}</span>`).join("")}<span class="exp">${esc(ED_EXP[c.experiencia] || c.experiencia || "—")}</span></div>
         <div class="ed-mot">${esc(c.motivo)}</div>
@@ -1339,7 +1339,7 @@ function edAbrir(x){
   const acoes = ({ recebida:[["analise","🔎 Analisar",""]], analise:[["teste","🎯 Chamar p/ avaliação","ok"],["reprovado","Reprovar","bad"]],
     teste:[["aprovado","✅ Aprovar","ok"],["reprovado","Reprovar","bad"]], aprovado:[["teste","Voltar etapa",""]], reprovado:[["analise","Reabrir",""]] }[x.status] || []);
   const m = modal(`<div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
-      <div><h3 style="margin:0">${esc(x.nome)}</h3><div class="muted" style="font-size:12.5px">ID ${esc(x.passaporte)} · ${esc(x.idade)} anos · Discord <b style="color:var(--text)">${esc(x.discord)}</b> · enviada ${fmtHora(x.criadoEm)}</div></div>
+      <div><h3 style="margin:0">${esc(x.nome)}</h3><div class="muted" style="font-size:12.5px">ID ${esc(x.passaporte)} · ${esc(x.idade)} anos · Discord <b style="color:var(--text)">${esc(x.discord)}</b>${x.discordId ? ` <span style="color:#4ade80">✓ conectado</span>` : ""} · enviada ${fmtHora(x.criadoEm)}</div>${x.discordId ? `<a class="btn sm primary" style="margin-top:8px;background:#5865f2;border-color:#5865f2;color:#fff" href="https://discord.com/users/${esc(x.discordId)}" target="_blank" rel="noopener noreferrer">💬 Abrir perfil no Discord ↗</a>` : ""}</div>
       <span class="badge ${st[0]}">${st[1]}</span></div>
     ${v?.embed ? `<div style="position:relative;padding-top:56.25%;margin:14px 0;border-radius:12px;overflow:hidden;background:#000"><iframe src="${esc(v.embed)}" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe></div>`
       : divLinkOk(x.clipe) ? `<div class="card" style="margin:14px 0;display:flex;justify-content:space-between;align-items:center;gap:10px"><span>🎬 Clipe no ${esc(v?.site || "link")} (esse site não deixa tocar aqui)</span><a class="btn sm primary" href="${esc(x.clipe)}" target="_blank" rel="noopener noreferrer">Assistir ↗</a></div>`
@@ -1418,16 +1418,18 @@ async function edEnviarDiscord(){
       const temClipe = divLinkOk(c.clipe), abrir = `${location.origin}/?edital=${encodeURIComponent(c.id)}`;
       const urlBotoes = url + (url.includes("?") ? "&" : "?") + "with_components=true&wait=true";
       const botoes = [{ type:2, style:5, label:"Analisar no Sistema GIP", url:abrir }];
+      if(c.discordId && /^\d{17,20}$/.test(c.discordId)) botoes.push({ type:2, style:5, label:"Perfil no Discord", url:`https://discord.com/users/${c.discordId}` });
       if(temClipe && c.clipe.length <= 512) botoes.push({ type:2, style:5, label:"Abrir clipe", url:c.clipe });
       const linha = l => String(l || "").replace(/[*_`~|>#-]/g, m => "\\" + m);
+      const dcTxt = c.discordId && /^\d{17,20}$/.test(c.discordId) ? `<@${c.discordId}> (${linha(c.discord)}) ✓` : linha(c.discord);
       const horarios = (c.turnos||[]).map(t => (ED_TURNO[t]||t).replace(/^\S+\s/, "")).join(" · ") || "—";
       const quando = Math.floor((tsMs(c.criadoEm) || Date.now()) / 1000);
       const motivo = String(c.motivo||"—").slice(0, 1200).split("\n").map(l => `> ${l}`).join("\n");
       // Visual novo do Discord (Components V2): painel com faixa azul, brasão, blocos e botões
-      const v2 = { username:"Edital COT · GIP", avatar_url:logo, flags:32768, components:[{ type:17, accent_color:0x0066ff, components:[
+      const v2 = { username:"Edital COT · GIP", avatar_url:logo, flags:32768, allowed_mentions:{ parse:[] }, components:[{ type:17, accent_color:0x0066ff, components:[
         { type:9, components:[ { type:10, content:`-# 🦍  EDITAL COT · NOVA CANDIDATURA\n# ${linha(c.nome)}\n-# Recebida <t:${quando}:F> · <t:${quando}:R>` } ], accessory:{ type:11, media:{ url:logo }, description:"COT" } },
         { type:14, divider:true, spacing:1 },
-        { type:10, content:`🪪 **ID** \`${c.passaporte}\`　·　🎂 **Idade** ${c.idade} anos　·　💬 **Discord** ${linha(c.discord)}` },
+        { type:10, content:`🪪 **ID** \`${c.passaporte}\`　·　🎂 **Idade** ${c.idade} anos　·　💬 **Discord** ${dcTxt}` },
         { type:10, content:`🕒 **Horários** ${horarios}\n🧭 **Experiência** ${ED_EXP[c.experiencia] || c.experiencia || "—"}\n🎬 **Clipe** ${temClipe ? "logo abaixo deste cartão" : "não enviou"}` },
         { type:14, divider:true, spacing:1 },
         { type:10, content:`### 📝 Por que quer entrar na COT\n${motivo}` },
@@ -1435,10 +1437,10 @@ async function edEnviarDiscord(){
         { type:1, components:botoes },
         { type:10, content:`-# Protocolo \`${c.id}\` · Sistema GIP · Divisões Táticas → Edital COT` } ] }] };
       // Formato clássico, usado se o Discord recusar o novo
-      const classico = { username:"Edital COT · GIP", avatar_url:logo,
+      const classico = { username:"Edital COT · GIP", avatar_url:logo, allowed_mentions:{ parse:[] },
         embeds:[{ color:0x0066ff, author:{ name:"NOVA CANDIDATURA · EDITAL COT", icon_url:logo }, title:c.nome, url:abrir, thumbnail:{ url:logo },
           fields:[
-            { name:"ID", value:`\`${c.passaporte}\``, inline:true }, { name:"Idade", value:`${c.idade} anos`, inline:true }, { name:"Discord", value:String(c.discord||"—").slice(0,100), inline:true },
+            { name:"ID", value:`\`${c.passaporte}\``, inline:true }, { name:"Idade", value:`${c.idade} anos`, inline:true }, { name:"Discord", value:dcTxt.slice(0,100) || "—", inline:true },
             { name:"Horários", value:horarios, inline:true },
             { name:"Experiência", value:ED_EXP[c.experiencia] || c.experiencia || "—", inline:true },
             { name:"Clipe", value: temClipe ? "Logo abaixo" : "Não enviou", inline:true },

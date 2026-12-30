@@ -214,6 +214,19 @@ legend{float:left;width:100%;font-size:12px;font-weight:800;letter-spacing:.18em
 legend + *{clear:both}
 .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
 @media(max-width:620px){.g2{grid-template-columns:minmax(0,1fr)}}
+.dc-box{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px;border:1px dashed #5865f266;border-radius:14px;background:#5865f20d;margin-bottom:20px}
+.btn.dc{background:#5865f2;border-color:#5865f2;color:#fff;min-height:46px;padding:0 20px;box-shadow:0 8px 26px #5865f244}
+.btn.dc:hover{background:#4752c4;border-color:#4752c4}
+.btn.dc svg{width:20px;height:20px}
+.dc-box .ajuda{margin:0;flex:1 1 220px}
+.dc-ok{display:flex;align-items:center;gap:12px;flex:1 1 auto;min-width:0}
+.dc-ok img{width:44px;height:44px;border-radius:50%;background:#5865f2;flex:none}
+.dc-ok div{display:flex;flex-direction:column;min-width:0}
+.dc-ok b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dc-ok span{font-size:13px;color:var(--muted)}
+.dc-ok em{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#7ee2a8}
+.lnk{background:none;border:0;color:var(--blue2);font-weight:700;font-size:14px;text-decoration:underline;cursor:pointer;padding:6px}
+.in[readonly]{opacity:.75;cursor:not-allowed}
 .campo{display:flex;flex-direction:column}
 .campo + .campo{margin-top:20px}
 .g2 .campo + .campo{margin-top:0}
@@ -472,6 +485,7 @@ footer img{width:34px;height:34px}
     <form id="form" novalidate autocomplete="off">
       <fieldset>
         <legend>Identificação</legend>
+        <div class="dc-box hidden" id="dcBox"></div>
         <div class="g2">
           <div class="campo"><label class="l" for="fNome">Nome do personagem</label><input class="in" id="fNome" maxlength="40" placeholder="Ex.: Lucas Ferraz"></div>
           <div class="campo"><label class="l" for="fId">ID na cidade</label><input class="in" id="fId" inputmode="numeric" maxlength="7" placeholder="Ex.: 18452"></div>
@@ -567,7 +581,7 @@ const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 const ico = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
-const aberto0 = Date.now();
+let aberto0 = Date.now();
 const FX = ["Processo seletivo aberto","Resposta tática","Cerco e contenção","Acompanhamento","Formação na prática","Progressão por competência","G63 blindada","COT · Polícia Brava"];
 $("#faixa").innerHTML = [...FX, ...FX, ...FX].map(t => `<span>${t}</span>`).join("");
 
@@ -655,6 +669,69 @@ if(!ABERTO){
   $("#formBox").innerHTML = `<div class="estado"><div class="ic">${ico("i-cadeado")}</div><h3>Inscrições encerradas</h3><p>Este processo seletivo não está recebendo inscrições no momento. Novos processos são divulgados no Discord da cidade.</p></div>`;
 }
 
+
+// Entrar com Discord (opcional): pega o ID e o usuário da conta, sem servidor. O token não é guardado.
+const DISCORD_CLIENT_ID = "";
+let dcUser = null;
+const DC_ICO = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v9a2.5 2.5 0 0 1-2.5 2.5H11l-4.6 3.6c-.6.5-1.4 0-1.4-.7V17h-.5A2.5 2.5 0 0 1 2 14.5v-9z" opacity=".25"/><circle cx="9" cy="10" r="1.6"/><circle cx="15" cy="10" r="1.6"/></svg>';
+const dcAvatar = u => u.avatar ? `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png?size=96` : `https://cdn.discordapp.com/embed/avatars/${Number(BigInt(u.id) >> 22n) % 6}.png`;
+const dcPintar = () => {
+  const box = $("#dcBox"); if(!box) return;
+  if(!DISCORD_CLIENT_ID){ box.classList.add("hidden"); return; }
+  box.classList.remove("hidden");
+  const inp = $("#fDiscord"); if(!inp) return;
+  if(dcUser){
+    box.innerHTML = `<div class="dc-ok"><img src="${dcAvatar(dcUser)}" alt="" width="44" height="44"><div><em>✓ Discord conectado</em><b>${esc(dcUser.global_name || dcUser.username)}</b><span>@${esc(dcUser.username)}</span></div></div><button type="button" class="lnk" id="dcSair">Trocar conta</button>`;
+    inp.value = dcUser.username; inp.readOnly = true; inp.removeAttribute("aria-invalid");
+    $("#dcSair").onclick = () => { dcUser = null; try{ sessionStorage.removeItem("cotDc"); }catch(e){} inp.readOnly = false; inp.value = ""; dcPintar(); };
+  } else {
+    box.innerHTML = `<button type="button" class="btn dc" id="dcEntrar">${DC_ICO}Entrar com Discord</button><p class="ajuda">Opcional. Preenche seu usuário automaticamente e facilita o contato da COT com você.</p>`;
+    inp.readOnly = false;
+    $("#dcEntrar").onclick = () => {
+      const st = crypto.getRandomValues(new Uint32Array(4)).join("-");
+      try{
+        sessionStorage.setItem("cotDcState", st);
+        sessionStorage.setItem("cotRascunho", JSON.stringify({ t0:aberto0,
+          v:Object.fromEntries(["fNome","fId","fIdade","fClipe","fMotivo"].map(id => [id, $("#"+id).value])),
+          turnos:[...document.querySelectorAll("#fTurnos input:checked")].map(i => i.value),
+          exp:document.querySelector("#fExp input:checked")?.value || "" }));
+      }catch(e){}
+      const q = new URLSearchParams({ client_id:DISCORD_CLIENT_ID, response_type:"token", scope:"identify", state:st, prompt:"none",
+        redirect_uri:location.origin + "/edital-cot.html" });
+      location.href = "https://discord.com/oauth2/authorize?" + q;
+    };
+  }
+};
+(async () => {
+  try{ dcUser = JSON.parse(sessionStorage.getItem("cotDc") || "null"); }catch(e){}
+  const h = new URLSearchParams(location.hash.slice(1));
+  if(h.has("access_token") || h.has("error")){
+    history.replaceState(null, "", location.pathname + location.search + "#inscricao");
+    let rasc = null; try{ rasc = JSON.parse(sessionStorage.getItem("cotRascunho") || "null"); sessionStorage.removeItem("cotRascunho"); }catch(e){}
+    if(rasc){
+      Object.entries(rasc.v || {}).forEach(([id, v]) => { const el = $("#"+id); if(el && v) el.value = v; });
+      (rasc.turnos || []).forEach(v => { const el = document.querySelector(`#fTurnos input[value="${v}"]`); if(el) el.checked = true; });
+      if(rasc.exp){ const el = document.querySelector(`#fExp input[value="${rasc.exp}"]`); if(el) el.checked = true; }
+      if(rasc.t0) aberto0 = Math.min(aberto0, rasc.t0);
+      $("#fCnt") && ($("#fCnt").textContent = `${$("#fMotivo").value.length}/1200`);
+    }
+    let st = null; try{ st = sessionStorage.getItem("cotDcState"); sessionStorage.removeItem("cotDcState"); }catch(e){}
+    if(h.has("access_token") && st && h.get("state") === st){
+      try{
+        const r = await fetch("https://discord.com/api/v10/users/@me", { headers:{ Authorization:"Bearer " + h.get("access_token") } });
+        if(!r.ok) throw new Error(r.status);
+        const u = await r.json();
+        dcUser = { id:u.id, username:u.username, global_name:u.global_name || "", avatar:u.avatar || "" };
+        try{ sessionStorage.setItem("cotDc", JSON.stringify(dcUser)); }catch(e){}
+      }catch(e){ console.warn("discord", e); $("#fMsg").innerHTML = `<div class="msg err">Não foi possível confirmar sua conta do Discord. Tente de novo ou digite seu usuário.</div>`; }
+    } else if(h.has("access_token") || h.get("error") !== "access_denied"){
+      $("#fMsg").innerHTML = `<div class="msg err">Não foi possível conectar ao Discord. Tente de novo ou digite seu usuário.</div>`;
+    }
+    setTimeout(() => $("#inscricao")?.scrollIntoView({ block:"start" }), 50);
+  }
+  dcPintar();
+})();
+
 // Formulário
 const f = $("#form");
 if(f){
@@ -685,8 +762,10 @@ if(f){
     if(!db) return err("Não foi possível conectar ao sistema. Verifique sua conexão e recarregue a página.");
     const bt = $("#fEnviar"); bt.disabled = true; bt.innerHTML = `<span class="spin" aria-hidden="true"></span> Enviando inscrição`;
     try{
-      const r = await F.addDoc(F.collection(db, "candidaturasCot"), { nome, passaporte, idade, discord, turnos, experiencia, clipe, motivo,
-        status:"recebida", discordOk:false, criadoEm:F.serverTimestamp() });
+      const dados = { nome, passaporte, idade, discord, turnos, experiencia, clipe, motivo, status:"recebida", discordOk:false, criadoEm:F.serverTimestamp() };
+      if(dcUser && dcUser.username === discord) dados.discordId = dcUser.id;
+      const r = await F.addDoc(F.collection(db, "candidaturasCot"), dados);
+      try{ sessionStorage.removeItem("cotDc"); }catch(e){}
       try{ const L = JSON.parse(localStorage.getItem("cotProtocolos") || "[]"); L.unshift(r.id); localStorage.setItem("cotProtocolos", JSON.stringify(L.slice(0, 5))); }catch(e){}
       $("#formBox").innerHTML = `<div class="estado ok"><div class="ic">${ico("i-check")}</div><h3>Inscrição recebida</h3>
         <p>${esc(nome.split(" ")[0])}, sua candidatura foi registrada. A COT fará a análise e, se você for selecionado, entrará em contato pelo Discord.</p>

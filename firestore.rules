@@ -715,7 +715,8 @@ service cloud.firestore {
       allow get: if true;
       allow list: if equipe() && meuRank() >= 5;
       allow create: if editalCotAberto()
-        && request.resource.data.keys().hasOnly(['nome','passaporte','idade','discord','turnos','experiencia','clipe','motivo','status','discordOk','criadoEm'])
+        && request.resource.data.keys().hasOnly(['nome','passaporte','idade','discord','discordId','turnos','experiencia','clipe','motivo','status','discordOk','criadoEm'])
+        && (!('discordId' in request.resource.data) || (request.resource.data.discordId is string && request.resource.data.discordId.matches('[0-9]{17,20}')))
         && request.resource.data.keys().hasAll(['nome','passaporte','idade','discord','turnos','experiencia','clipe','motivo','status','discordOk','criadoEm'])
         && request.resource.data.status == 'recebida' && request.resource.data.discordOk == false
         && request.resource.data.nome is string && request.resource.data.nome.size() >= 3 && request.resource.data.nome.size() <= 40
