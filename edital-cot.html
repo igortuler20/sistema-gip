@@ -20,8 +20,8 @@
   --ok:#22C77A; --warn:#F2B33D; --bad:#F0565B; --r:14px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.6;overflow-x:hidden}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.6;overflow-x:hidden;position:relative;width:100%}
 .bebas{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.5px}
 a{color:var(--cyan)}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -55,14 +55,14 @@ h2.t em{font-style:normal;color:var(--blue)}
 .hero{min-height:100vh;display:flex;align-items:center;padding:110px 0 70px;overflow:hidden;
   background:radial-gradient(ellipse 70% 60% at 78% 45%,#0066ff2e,transparent 65%),radial-gradient(ellipse 50% 40% at 0% 100%,#0066ff14,transparent 60%),var(--bg)}
 .hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#ffffff05 0 1px,transparent 1px 48px),repeating-linear-gradient(90deg,#ffffff05 0 1px,transparent 1px 48px);mask:radial-gradient(ellipse at 60% 45%,#000 20%,transparent 75%)}
-.hero .wrap{position:relative;display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
-@media(max-width:900px){.hero .wrap{grid-template-columns:1fr}.hero .art{order:-1;max-width:220px;width:100%;margin:0 auto}}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:40px;align-items:center}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero .art{order:-1;max-width:220px;width:100%;margin:0 auto}}
 .status{display:inline-flex;align-items:center;gap:9px;font-size:12px;font-weight:800;letter-spacing:2px;padding:7px 14px;border-radius:999px;border:1px solid #22c77a55;background:#22c77a14;color:#7ff0b5}
 .status i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 #22c77a;animation:pulse 1.6s infinite}
 .status.off{border-color:#f0565b55;background:#f0565b14;color:#ff9a9d}.status.off i{background:var(--bad);animation:none}
 @keyframes pulse{70%{box-shadow:0 0 0 10px #22c77a00}100%{box-shadow:0 0 0 0 #22c77a00}}
 .hero h1{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(46px,7vw,96px);line-height:1.04;letter-spacing:.5px;text-transform:uppercase;margin:22px 0 22px}
-.hero h1 span{display:block}
+.hero h1 span{display:block;overflow-wrap:anywhere}
 .hero h1 .bl{color:var(--blue);text-shadow:0 0 40px #0066ff66}
 .hero h1 .ol{color:transparent;-webkit-text-stroke:2px #ffffffcc}
 .hero p.sub{font-size:18px;color:var(--soft);max-width:560px}
@@ -71,6 +71,7 @@ h2.t em{font-style:normal;color:var(--blue)}
 .stats div{padding:13px 20px;border-right:1px solid var(--line)}
 .stats div:last-child{border:0}
 .stats b{display:block;font-family:Anton;font-weight:400;font-size:32px;line-height:1;letter-spacing:1px}
+@media(max-width:560px){.stats{display:grid;grid-template-columns:1fr 1fr;width:100%}.stats div{border-right:0;border-bottom:1px solid var(--line)}.stats div:nth-child(odd){border-right:1px solid var(--line)}}
 .stats span{font-size:11px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;font-weight:700}
 .art{position:relative;aspect-ratio:1}
 .art::before{content:"";position:absolute;inset:6%;border-radius:50%;border:1px dashed #0066ff55;animation:spin 40s linear infinite}
@@ -84,7 +85,7 @@ h2.t em{font-style:normal;color:var(--blue)}
 @keyframes float{50%{transform:translateY(-12px)}}
 
 /* faixa rolante */
-.ticker{background:var(--blue);overflow:hidden;white-space:nowrap;border-block:1px solid #5aa0ff;transform:rotate(-1.2deg);margin:-14px -20px 0;position:relative;z-index:2;box-shadow:0 20px 60px #0066ff40}
+.ticker{background:var(--blue);overflow:hidden;white-space:nowrap;border-block:1px solid #5aa0ff;transform:rotate(-1.2deg) scale(1.04);margin:-14px 0 0;position:relative;z-index:2;box-shadow:0 20px 60px #0066ff40}
 .ticker div{display:inline-block;padding:13px 0;animation:tk 32s linear infinite;font-family:Anton;font-size:22px;letter-spacing:1.5px}
 .ticker span{margin:0 26px}.ticker span::after{content:"✦";margin-left:52px;opacity:.6}
 @keyframes tk{to{transform:translateX(-50%)}}
