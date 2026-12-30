@@ -10,7 +10,6 @@
 <meta property="og:image" content="/logo-cot.png">
 <meta name="theme-color" content="#07090D">
 <link rel="icon" href="/logo-cot.png">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -127,23 +126,15 @@ section.alt{background:linear-gradient(180deg,var(--bg2),var(--bg))}
 .vtr-txt{padding:14px 18px 14px 0}
 .vtr-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .vtr-chips span{font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:999px;border:1px solid #ffffff26;background:#ffffff0d}
-.palco{position:relative;aspect-ratio:16/10;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse 70% 60% at 50% 60%,#0b2350,#03060c 75%);box-shadow:0 20px 60px #000a,0 0 0 1px #0066ff44}
-.palco .giro{position:absolute;inset:0;aspect-ratio:auto;border-radius:0;box-shadow:none}
-.g3d{position:absolute;inset:0;cursor:grab}
-.g3d:active{cursor:grabbing}
-.g3d canvas{display:block;width:100%!important;height:100%!important}
-.g3d-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--muted);font-size:14px}
-.palco-ui{position:absolute;left:14px;right:14px;bottom:12px;z-index:40;display:flex;justify-content:space-between;align-items:center;gap:10px;pointer-events:none}
-.modo{display:inline-flex;pointer-events:auto;background:#00000080;border:1px solid #ffffff2a;border-radius:999px;padding:3px;backdrop-filter:blur(6px)}
-.modo button{border:0;background:transparent;color:var(--soft);font-size:12px;font-weight:800;letter-spacing:.06em;padding:5px 12px;border-radius:999px}
-.modo button.on{background:var(--blue);color:#fff}
-@media(max-width:640px){.palco{aspect-ratio:4/3.4}.palco-ui{left:10px;right:10px;bottom:10px}.palco-ui .giro-dica{font-size:11px;padding:6px 10px;white-space:nowrap}.palco-ui .giro-dica svg{width:13px;height:13px}.modo button{padding:4px 10px;font-size:11px}}
-.giro{position:relative;aspect-ratio:16/10;perspective:1400px;border-radius:12px;overflow:hidden;background:#000;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;box-shadow:0 20px 60px #000a,0 0 0 1px #0066ff44}
+.giro{position:relative;aspect-ratio:16/10;perspective:1400px;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse 75% 65% at 50% 62%,#0d2a5e,#050a14 70%,#020409);cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;box-shadow:0 20px 60px #000a,0 0 0 1px #0066ff44}
 .giro.arrastando{cursor:grabbing}
 .giro .f{position:absolute;inset:0;will-change:transform,opacity;transform-style:preserve-3d;backface-visibility:hidden}
-.giro .f .bg{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(30px) brightness(.75) saturate(.9);transform:scale(1.1)}
-.giro .f img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
-.giro::after{content:"";position:absolute;inset:0;z-index:20;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,#000a 100%),linear-gradient(180deg,transparent 70%,#000c)}
+.giro .f img{position:absolute;left:4%;right:4%;bottom:17%;width:92%;height:64%;object-fit:contain;object-position:center bottom;pointer-events:none;-webkit-user-drag:none;filter:drop-shadow(0 18px 22px #000c)}
+.giro .chao{position:absolute;left:12%;right:12%;bottom:9%;height:16%;border-radius:50%;background:radial-gradient(ellipse at center,#0066ff55,#0066ff14 45%,transparent 70%);box-shadow:inset 0 0 0 1px #2f6bff55;pointer-events:none}
+.giro .grade{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:44px 44px;-webkit-mask:radial-gradient(ellipse 70% 60% at 50% 55%,#000,transparent 75%);mask:radial-gradient(ellipse 70% 60% at 50% 55%,#000,transparent 75%)}
+.giro-dica{white-space:nowrap}
+@media(max-width:640px){.giro{aspect-ratio:1/1}.giro .f img{height:50%;bottom:27%}.giro .chao{bottom:19%}.giro-ui{left:10px;right:10px;bottom:10px}.giro-dica{font-size:10.5px;padding:5px 9px;gap:6px}.giro-dica svg{width:12px;height:12px}.giro-pts i{width:16px}}
+.giro::after{content:"";position:absolute;inset:0;z-index:20;pointer-events:none;background:radial-gradient(ellipse at center,transparent 60%,#0008 100%)}
 .giro-ui{position:absolute;left:14px;right:14px;bottom:12px;z-index:30;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
 .giro-dica{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#00000080;border:1px solid #ffffff2a;padding:6px 11px;border-radius:999px;backdrop-filter:blur(6px)}
 .giro-dica svg{width:14px;height:14px}
@@ -373,18 +364,14 @@ footer img{width:34px;height:34px}
   </div>
   <div class="estrutura rv">
     <div class="vtr">
-      <div class="palco">
-      <div class="g3d" id="g3d" role="img" aria-label="Modelo 3D da G63 blindada da COT. Arraste para girar."><div class="g3d-load"><span class="spin" aria-hidden="true"></span>Carregando modelo 3D…</div></div>
-      <div class="palco-ui"><span class="giro-dica" id="g3dDica"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 2v4h-4M6 22v-4h4"/></svg>Arraste para girar</span>
-        <span class="modo" role="tablist"><button type="button" data-modo="3d" class="on">3D</button><button type="button" data-modo="fotos">Fotos</button></span></div>
-      <div class="giro hidden" id="giro" role="img" aria-label="G63 blindada da COT em 360 graus: frente, laterais e traseira. Arraste ou use as setas para girar.">
-        <div class="f" data-i="0"><div class="bg" style="background-image:url(/img/g63-frente.jpg)"></div><img src="/img/g63-frente.jpg" alt="" loading="lazy" decoding="async"></div>
-        <div class="f" data-i="1"><div class="bg" style="background-image:url(/img/g63-esq.jpg)"></div><img src="/img/g63-esq.jpg" alt="" loading="lazy" decoding="async"></div>
-        <div class="f" data-i="2"><div class="bg" style="background-image:url(/img/g63-tras.jpg)"></div><img src="/img/g63-tras.jpg" alt="" loading="lazy" decoding="async"></div>
-        <div class="f" data-i="3"><div class="bg" style="background-image:url(/img/g63-dir.jpg)"></div><img src="/img/g63-dir.jpg" alt="" loading="lazy" decoding="async"></div>
-        <div class="giro-ui"><span class="giro-dica" style="visibility:hidden"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 2v4h-4M6 22v-4h4"/></svg>Arraste para girar</span>
+      <div class="giro" id="giro" role="img" aria-label="G63 blindada da COT em 360 graus: frente, laterais e traseira. Arraste ou use as setas para girar.">
+        <div class="grade"></div><div class="chao"></div>
+        <div class="f" data-i="0"><img src="/img/g63-frente.webp" alt="" loading="lazy" decoding="async"></div>
+        <div class="f" data-i="1"><img src="/img/g63-esq.webp" alt="" loading="lazy" decoding="async"></div>
+        <div class="f" data-i="2"><img src="/img/g63-tras.webp" alt="" loading="lazy" decoding="async"></div>
+        <div class="f" data-i="3"><img src="/img/g63-dir.webp" alt="" loading="lazy" decoding="async"></div>
+        <div class="giro-ui"><span class="giro-dica"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 2v4h-4M6 22v-4h4"/></svg>Arraste para girar</span>
           <span class="giro-pts"><i></i><i></i><i></i><i></i></span></div>
-      </div>
       </div>
       <div class="vtr-txt"><span class="tag">Viatura da unidade</span><h3>G63 blindada</h3><p>Todo integrante da COT opera com uma G63 blindada, disponibilizada pela unidade sem custo individual. É a viatura padrão para cerco, acompanhamento e resposta às ocorrências.</p>
         <div class="vtr-chips"><span>Blindada</span><span>Sem custo individual</span><span>Padrão da unidade</span></div></div>
@@ -553,20 +540,6 @@ const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting)
 document.querySelectorAll(".rv").forEach(el => io.observe(el));
 
 
-
-// Modelo 3D da G63: carrega o three.js só quando a seção aparece. Se o aparelho não suportar, ficam as fotos.
-(() => {
-  const el = $("#g3d"), giro = $("#giro"); if(!el) return;
-  const modo = m => { document.querySelectorAll(".modo button").forEach(b => b.classList.toggle("on", b.dataset.modo === m));
-    el.classList.toggle("hidden", m !== "3d"); giro.classList.toggle("hidden", m !== "fotos"); $("#g3dDica").classList.toggle("hidden", m !== "3d"); };
-  document.querySelectorAll(".modo button").forEach(b => b.addEventListener("click", () => modo(b.dataset.modo)));
-  const falhou = e => { console.warn("3D indisponível", e); document.querySelector(".modo").classList.add("hidden"); modo("fotos"); };
-  const ok = (() => { try{ const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); }catch(e){ return false; } })();
-  if(!ok) return falhou("sem WebGL");
-  const io = new IntersectionObserver(async es => { if(!es[0].isIntersecting) return; io.disconnect();
-    try{ const m = await import("/g63-3d.js"); await m.iniciarG63(el); el.querySelector(".g3d-load")?.remove(); }catch(e){ falhou(e); } }, { rootMargin:"300px" });
-  io.observe(el);
-})();
 
 // Viatura girando 360°: frente → lateral → traseira → lateral → frente. Arrasta para girar; sozinha, dá a volta.
 (() => {
