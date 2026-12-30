@@ -22,6 +22,9 @@ src = src.replace("request.resource.data.criadoEm == request.time; // hora-apoio
   .replace("request.resource.data.prorrogadoEm == request.time); // hora-apoio", "true);")
   .replace("\n        && request.time < r.criadoEm + duration.value(2, 'h'); // janela-apoio", ";")
   .replace("return request.time < resource.data.get('prorrogadoEm', resource.data.criadoEm) + duration.value(24, 'h'); // prazo-apoio", "return true;");
+// Edital COT: o horário de envio (serverTimestamp) também não é representável
+src = src.replace("request.resource.data.criadoEm == request.time; // hora-cand", "true;");
+if(/hora-cand/.test(src)) { console.log("ERRO: marcador do edital não substituído"); process.exit(1); }
 if(/-apoio/.test(src.replace(/\/\/ ---------- Apoio/g, ""))) { console.log("ERRO: marcador de horário do apoio não substituído"); process.exit(1); }
 const D = p => `/databases/(default)/documents/${p}`;
 const U = { mil:{nome:"Joao",passaporte:"10",status:"ativo",cargo:"Soldado",tipo:"militar"}, mil2:{nome:"Ana",passaporte:"11",status:"ativo",cargo:"Soldado",tipo:"militar"},
@@ -101,7 +104,37 @@ const casosApoio = [
   caso("apoio: apoiador envia o print", "ALLOW", "mil", "create", "apoios/R1_10/prova/img", { novo:{ img:"data:image/jpeg;base64,AAAA", hash:"b".repeat(64) }, mocks:[paiApoio] }),
   caso("apoio: outro NÃO envia print por ele", "DENY", "mil2", "create", "apoios/R1_10/prova/img", { novo:{ img:"data:image/jpeg;base64,AAAA", hash:"b".repeat(64) }, mocks:[paiApoio] }),
 ];
-const casos = [...casosApoio,
+const cand = { nome:"Lucas Ferraz", passaporte:"18452", idade:21, discord:"lucasf", turnos:["noite","madrugada"], experiencia:"nunca", clipe:"https://medal.tv/clip/abc", motivo:"Quero viver ação de verdade com a equipe da COT.", status:"recebida", discordOk:false, criadoEm:"t" };
+const edSem = mock("exists", "editais/cot", false), edFech = [mock("exists", "editais/cot", true), mock("get", "editais/cot", { data:{ aberto:false } })];
+const edAb = [mock("exists", "editais/cot", true), mock("get", "editais/cot", { data:{ aberto:true } })];
+const avCand = { ...cand, status:"teste", retorno:"Compareça sábado às 20h", avaliadoPor:"Sub", avaliadoPorUid:"sub", avaliadoEm:"t" };
+const casosEdital = [
+  caso("edital: candidato sem conta envia", "ALLOW", null, "create", "candidaturasCot/c1", { novo:cand, mocks:[edSem] }),
+  caso("edital: envia com edital aberto", "ALLOW", null, "create", "candidaturasCot/c1", { novo:cand, mocks:edAb }),
+  caso("edital: NÃO envia com edital fechado", "DENY", null, "create", "candidaturasCot/c1", { novo:cand, mocks:edFech }),
+  caso("edital: NÃO nasce aprovado", "DENY", null, "create", "candidaturasCot/c1", { novo:{ ...cand, status:"aprovado" }, mocks:[edSem] }),
+  caso("edital: clipe obrigatório", "DENY", null, "create", "candidaturasCot/c1", { novo:{ ...cand, clipe:"" }, mocks:[edSem] }),
+  caso("edital: campo extra recusado", "DENY", null, "create", "candidaturasCot/c1", { novo:{ ...cand, admin:true }, mocks:[edSem] }),
+  caso("edital: turno inventado recusado", "DENY", null, "create", "candidaturasCot/c1", { novo:{ ...cand, turnos:["sempre"] }, mocks:[edSem] }),
+  caso("edital: motivo curto recusado", "DENY", null, "create", "candidaturasCot/c1", { novo:{ ...cand, motivo:"quero" }, mocks:[edSem] }),
+  caso("edital: ID com letras recusado", "DENY", null, "create", "candidaturasCot/c1", { novo:{ ...cand, passaporte:"12a" }, mocks:[edSem] }),
+  caso("edital: candidato consulta pelo protocolo", "ALLOW", null, "get", "candidaturasCot/c1", { atual:cand }),
+  caso("edital: visitante NÃO lista candidaturas", "DENY", null, "list", "candidaturasCot/c1", { atual:cand }),
+  caso("edital: militar NÃO lista candidaturas", "DENY", "mil", "list", "candidaturasCot/c1", { atual:cand }),
+  caso("edital: Sub lista candidaturas", "ALLOW", "sub", "list", "candidaturasCot/c1", { atual:cand }),
+  caso("edital: Instrutor NÃO avalia", "DENY", "inst", "update", "candidaturasCot/c1", { novo:{ ...avCand, avaliadoPorUid:"inst" }, atual:cand }),
+  caso("edital: Sub chama para teste", "ALLOW", "sub", "update", "candidaturasCot/c1", { novo:avCand, atual:cand }),
+  caso("edital: Sub NÃO altera dados do candidato", "DENY", "sub", "update", "candidaturasCot/c1", { novo:{ ...avCand, nome:"Outro" }, atual:cand }),
+  caso("edital: visitante NÃO se aprova", "DENY", null, "update", "candidaturasCot/c1", { novo:{ ...cand, status:"aprovado" }, atual:cand }),
+  caso("edital: Sub marca envio ao Discord", "ALLOW", "sub", "update", "candidaturasCot/c1", { novo:{ ...cand, discordOk:true }, atual:cand }),
+  caso("edital: qualquer um lê a configuração", "ALLOW", null, "get", "editais/cot", { atual:{ aberto:true } }),
+  caso("edital: Sub configura", "ALLOW", "sub", "update", "editais/cot", { novo:{ aberto:true, vagas:10, prazo:"15/01", requisitos:"Ter mic", atualizadoPor:"Sub", atualizadoEm:"t" }, atual:{ aberto:false } }),
+  caso("edital: Instrutor NÃO configura", "DENY", "inst", "update", "editais/cot", { novo:{ aberto:true }, atual:{ aberto:false } }),
+  caso("edital: visitante NÃO abre o edital", "DENY", null, "create", "editais/cot", { novo:{ aberto:true } }),
+  caso("edital: Sub apaga candidatura", "ALLOW", "sub", "delete", "candidaturasCot/c1", { atual:cand }),
+  caso("edital: visitante NÃO apaga", "DENY", null, "delete", "candidaturasCot/c1", { atual:cand }),
+];
+const casos = [...casosEdital, ...casosApoio,
   caso("prova: salva tentativas de print e navegador", "ALLOW", "mil", "update", "solicitacoes/s1", { novo:{ ...emAnd, respostas:[0,1,2], tentativasPrint:2, navegador:"Google Chrome 131" }, atual:emAnd }),
   caso("prova: navegador gigante recusado", "DENY", "mil", "update", "solicitacoes/s1", { novo:{ ...emAnd, respostas:[0,1,2], navegador:"x".repeat(300) }, atual:emAnd }),
   caso("divisão: militar se inscreve na COT", "ALLOW", "mil", "create", "inscricoesDivisao/cot_mil", { novo:ins, mocks:[cotSemCfg] }),

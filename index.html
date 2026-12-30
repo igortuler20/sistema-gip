@@ -93,6 +93,7 @@ pre.code{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:v
 
 .badge{display:inline-block;font-size:11px;font-weight:700;border-radius:20px;padding:2px 9px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
 .badge.cargo{background:rgba(0,102,255,.15);color:#8FB8FF;border:1px solid rgba(0,102,255,.35)}
+.ed-topo{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.ed-kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.ed-kpis div{background:var(--panel,#0c1626);border:1px solid var(--line,#1a2840);border-radius:12px;padding:12px 14px}.ed-kpis b{display:block;font-size:24px;line-height:1.1}.ed-kpis span{font-size:11.5px;color:var(--muted,#8c97a8);text-transform:uppercase;letter-spacing:.5px}.ed-kpis .recebida b{color:#ffd27a}.ed-kpis .teste b,.ed-kpis .analise b{color:#8fbaff}.ed-kpis .aprovado b{color:#7ff0b4}.ed-kpis .reprovado b{color:#ff9d9d}@media(max-width:700px){.ed-kpis{grid-template-columns:repeat(3,1fr)}}.ed-lista{display:grid;gap:12px}.ed-cand{padding:16px 18px}.ed-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.ed-tags{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.ed-tags span{font-size:12px;padding:3px 10px;border-radius:20px;background:rgba(0,102,255,.12);border:1px solid rgba(0,102,255,.3)}.ed-tags .exp{background:rgba(143,160,189,.1);border-color:rgba(143,160,189,.3)}.ed-mot{font-size:13.5px;white-space:pre-line;color:#c0c7d1;background:rgba(0,0,0,.2);border-radius:10px;padding:10px 12px}.ed-p{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}.ed-ret{font-size:12.5px;color:#cfe2ff}
 .dv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:20px}
 .dv-card{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;padding:30px 24px 24px;
   background:
@@ -1107,7 +1108,7 @@ const DIVS = [
 const PERMS_DIV = { ver:c => rankOf(c) >= 5, config:c => rankOf(c) >= 6 };
 const divCfg = id => ({ ...DIVS.find(d => d.id===id), ...(S.div?.cfg[id] || {}) });
 function divOuvir(){
-  S.div ||= { cfg:{}, minhas:[], todas:[], unsub:[], aba:"divisoes", filtro:"pendente", filtroDiv:"todas", aviso:new Set() };
+  S.div ||= { cfg:{}, minhas:[], todas:[], unsub:[], aba:"divisoes", filtro:"pendente", filtroDiv:"todas", aviso:new Set(), cands:[], edital:null, edFiltro:"recebida", edBusca:"" };
   if(S.div.unsub.length) return;
   const me = auth.currentUser.uid, staff = PERMS_DIV.ver(S.perfil.cargo) && !ehMilitar(S.perfil);
   S.div.unsub.push(onSnapshot(collection(db,"divisoes"), q => { q.docs.forEach(d => S.div.cfg[d.id] = d.data()); if(S.page==="divisoes") render(); }, e => console.warn(e)));
@@ -1115,6 +1116,12 @@ function divOuvir(){
   if(staff) S.div.unsub.push(onSnapshot(collection(db,"inscricoesDivisao"), q => {
     S.div.todas = q.docs.map(d => ({ id:d.id, ...d.data() })).sort((a,b) => tsMs(b.criadoEm) - tsMs(a.criadoEm));
     divReenviarPendentes(); if(S.page==="divisoes") render(); }, e => console.warn(e)));
+  if(staff){
+    S.div.unsub.push(onSnapshot(query(collection(db,"candidaturasCot"), orderBy("criadoEm","desc"), limit(500)), q => {
+      S.div.cands = q.docs.map(d => ({ id:d.id, ...d.data() })); edEnviarDiscord();
+      if(S.page==="divisoes" && !document.querySelector(".modal-bg")) render(); }, e => console.warn("candidaturasCot", e)));
+    S.div.unsub.push(onSnapshot(doc(db,"editais","cot"), d => { S.div.edital = d.exists() ? d.data() : null; if(S.page==="divisoes" && S.div.aba==="edital" && !document.querySelector(".modal-bg")) render(); }, e => console.warn(e)));
+  }
 }
 function divParar(){ S.div.unsub.forEach(u => u()); S.div.unsub = []; }
 const divStatus = { pendente:["pendente","⏳ Em análise"], aprovado:["ok","✅ Aprovado"], recusado:["bad","❌ Recusado"] };
@@ -1192,8 +1199,10 @@ function renderDivisoes(c){
   const pend = S.div.todas.filter(i => i.status==="pendente").length;
   const tabs = staff ? `<div class="tabs" style="margin-bottom:16px">
       <button class="tab ${aba==="divisoes"?"active":""}" data-dvaba="divisoes">🦍 Divisões</button>
-      <button class="tab ${aba==="inscricoes"?"active":""}" data-dvaba="inscricoes">📋 Inscrições ${pend ? `<span class="pill">${pend}</span>` : ""}</button></div>` : "";
+      <button class="tab ${aba==="inscricoes"?"active":""}" data-dvaba="inscricoes">📋 Inscrições ${pend ? `<span class="pill">${pend}</span>` : ""}</button>
+      <button class="tab ${aba==="edital"?"active":""}" data-dvaba="edital">📜 Edital COT ${edNovas() ? `<span class="pill">${edNovas()}</span>` : ""}</button></div>` : "";
   if(aba === "inscricoes"){ c.innerHTML = tabs + divInscricoesHTML(cfgOk); divLigar(c, cfgOk); return; }
+  if(aba === "edital"){ c.innerHTML = tabs + edHTML(cfgOk); divLigar(c, cfgOk); edLigar(c, cfgOk); return; }
   c.innerHTML = `${tabs}
     <p class="muted" style="margin:0 0 16px">Escolha uma divisão com inscrições abertas e envie a sua inscrição. A divisão analisa e o resultado aparece aqui.</p>
     <div class="dv-grid">${DIVS.map(base => { const d = divCfg(base.id), minha = S.div.minhas.find(i => i.div===d.id);
@@ -1254,6 +1263,132 @@ function divLigar(c, cfgOk){
     if(!confirm(`Excluir a inscrição de ${i.nome} na ${divCfg(i.div).sigla}? Ele poderá se inscrever de novo.`)) return;
     try{ await deleteDoc(doc(db,"inscricoesDivisao",i.id)); await log("Inscrição de divisão excluída", null, `${i.nome} (${i.passaporte}) · ${divCfg(i.div).sigla}`); toast("Inscrição excluída."); }
     catch(e){ toast(errMsg(e), true); } });
+}
+/* =====================================================================
+   EDITAL COT — candidaturas de quem está fora da polícia (página pública /edital-cot.html)
+   Supervisor para cima analisa; Sub Comando e Comando configuram o edital.
+   ===================================================================== */
+const ED_ST = { recebida:["warn","📨 Nova"], analise:["info","🔎 Em análise"], teste:["info","🎯 Teste prático"], aprovado:["ok","✅ Aprovado"], reprovado:["bad","❌ Reprovado"] };
+const ED_EXP = { nunca:"Nunca foi policial no RP", outra_cidade:"Já foi policial em outra cidade", ja_brava:"Já foi policial na Brava", lado_crime:"Jogava do outro lado (ações)" };
+const ED_TURNO = { manha:"☀️ Manhã", tarde:"🌤️ Tarde", noite:"🌙 Noite", madrugada:"🦉 Madrugada" };
+const edNovas = () => (S.div?.cands || []).filter(c => c.status === "recebida").length;
+const edLink = () => location.origin + "/edital-cot.html";
+function edHTML(cfgOk){
+  const L0 = S.div.cands || [], cfg = S.div.edital || {}, aberto = cfg.aberto !== false;
+  const conta = k => L0.filter(c => c.status === k).length;
+  const f = S.div.edFiltro, q = (S.div.edBusca || "").trim().toLowerCase();
+  const L = L0.filter(c => (f === "todas" || c.status === f) && (!q || `${c.nome} ${c.passaporte} ${c.discord} ${c.id}`.toLowerCase().includes(q)));
+  // mesma pessoa mandando mais de uma vez (mesmo ID ou mesmo Discord)
+  const rep = new Map(); L0.forEach(c => [`id:${c.passaporte}`, `dc:${String(c.discord||"").toLowerCase()}`].forEach(k => rep.set(k, (rep.get(k)||0) + 1)));
+  const dup = c => (rep.get(`id:${c.passaporte}`) > 1 || rep.get(`dc:${String(c.discord||"").toLowerCase()}`) > 1);
+  const filtros = [["recebida","📨 Novas"],["analise","🔎 Em análise"],["teste","🎯 Teste prático"],["aprovado","✅ Aprovados"],["reprovado","❌ Reprovados"],["todas","Todas"]];
+  const botoes = c => ({ recebida:[["analise","🔎 Analisar",""]], analise:[["teste","🎯 Chamar p/ teste","ok"],["reprovado","Reprovar","bad"]],
+    teste:[["aprovado","✅ Aprovar","ok"],["reprovado","Reprovar","bad"]], aprovado:[["teste","Voltar etapa",""]], reprovado:[["analise","Reabrir",""]] }[c.status] || []);
+  return `<div class="card ed-topo">
+      <div style="display:flex;gap:14px;align-items:center;flex:1;min-width:260px"><img src="/logo-cot.png" alt="" style="width:54px;height:54px">
+        <div><div style="font-weight:800;font-size:16px">Edital COT <span class="badge ${aberto?"ok":"bad"}" style="margin-left:6px">${aberto?"● Inscrições abertas":"🔒 Encerrado"}</span></div>
+        <div class="muted" style="font-size:12.5px">Página pública para quem está fora da polícia. ${cfg.vagas ? `${cfg.vagas} vagas` : "Vagas sem número"} · ${cfg.prazo ? `até ${esc(cfg.prazo)}` : "sem data de encerramento"}</div></div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn sm" id="edCopiar">🔗 Copiar link</button>
+        <a class="btn sm" href="/edital-cot.html" target="_blank" rel="noopener">↗ Abrir edital</a>
+        ${cfgOk ? `<button class="btn sm primary" id="edCfg">⚙️ Configurar edital</button>` : ""}</div></div>
+    <div class="ed-kpis">${[["recebida","Novas"],["analise","Em análise"],["teste","Teste prático"],["aprovado","Aprovados"],["reprovado","Reprovados"]].map(([k,t]) => `<div class="${k}"><b>${conta(k)}</b><span>${t}</span></div>`).join("")}</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0">
+      <div class="tabs" style="margin:0">${filtros.map(([k,t]) => `<button class="tab ${f===k?"active":""}" data-edf="${k}">${t}${k!=="todas" && conta(k) ? ` <span class="n">${conta(k)}</span>` : ""}</button>`).join("")}</div>
+      <input class="input" id="edBusca" placeholder="🔎 Nome, ID, Discord ou protocolo" value="${esc(S.div.edBusca||"")}" style="max-width:280px;margin-left:auto"></div>
+    ${!L.length ? `<div class="card empty">${L0.length ? "Nenhuma candidatura neste filtro." : `Nenhuma candidatura ainda. Divulgue o link do edital: <b>${esc(edLink())}</b>`}</div>` :
+    `<div class="ed-lista">${L.map(c => { const st = ED_ST[c.status] || ["muted", c.status], v = divLinkOk(c.clipe) ? divVideoInfo(c.clipe) : null;
+      return `<div class="card ed-cand">
+        <div class="ed-h"><div><b style="font-size:16px">${esc(c.nome)}</b> <span class="muted">· ID ${esc(c.passaporte)} · ${esc(c.idade)} anos</span>
+            ${dup(c) ? `<span class="badge warn" title="Outra candidatura com o mesmo ID ou Discord">⚠ repetida</span>` : ""}
+            <div class="muted" style="font-size:12px">Discord <b style="color:var(--text)">${esc(c.discord)}</b> · enviada ${fmtHora(c.criadoEm)} · protocolo <code>${esc(c.id)}</code></div></div>
+          <span class="badge ${st[0]}">${st[1]}</span></div>
+        <div class="ed-tags">${(c.turnos||[]).map(t => `<span>${ED_TURNO[t] || esc(t)}</span>`).join("")}<span class="exp">${esc(ED_EXP[c.experiencia] || c.experiencia || "—")}</span></div>
+        <div class="ed-mot">${esc(c.motivo)}</div>
+        <div class="ed-p">${divLinkOk(c.clipe) ? `<a class="btn sm" href="${esc(c.clipe)}" target="_blank" rel="noopener noreferrer">🎬 Ver clipe${v?.site ? ` (${esc(v.site)})` : ""}</a>` : `<span class="muted">sem clipe</span>`}
+          ${c.retorno ? `<span class="ed-ret">💬 ${esc(c.retorno)}</span>` : ""}
+          ${c.avaliadoPor ? `<span class="muted" style="font-size:11.5px">última mudança: ${esc(c.avaliadoPor)}</span>` : ""}
+          ${c.discordOk ? "" : `<span class="muted" style="font-size:11px" title="Configure o webhook da COT em Divisões → Configurar; o site reenvia sozinho">não chegou ao Discord</span>`}
+          <span style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">${botoes(c).map(([st,t,cl]) => `<button class="btn sm ${cl}" data-edst="${esc(c.id)}" data-st="${st}">${t}</button>`).join("")}
+            <button class="btn sm" data-edmsg="${esc(c.id)}" title="Recado que o candidato vê ao consultar o protocolo">💬</button>
+            <button class="btn sm bad" data-eddel="${esc(c.id)}" title="Excluir candidatura">🗑</button></span></div></div>`; }).join("")}</div>`}`;
+}
+function edLigar(c, cfgOk){
+  const ach = id => (S.div.cands || []).find(x => x.id === id);
+  c.querySelectorAll("[data-edf]").forEach(b => b.onclick = () => { S.div.edFiltro = b.dataset.edf; render(); });
+  const bu = $("#edBusca"); if(bu) bu.oninput = e => { S.div.edBusca = e.target.value; const pos = e.target.selectionStart; render(); const n = $("#edBusca"); if(n){ n.focus(); n.setSelectionRange(pos, pos); } };
+  const cp = $("#edCopiar"); if(cp) cp.onclick = () => { navigator.clipboard?.writeText(edLink()); toast("Link do edital copiado."); };
+  const cf = $("#edCfg"); if(cf) cf.onclick = edConfigurar;
+  c.querySelectorAll("[data-edst]").forEach(b => b.onclick = () => edMudar(ach(b.dataset.edst), b.dataset.st));
+  c.querySelectorAll("[data-edmsg]").forEach(b => b.onclick = () => edMudar(ach(b.dataset.edmsg), null));
+  c.querySelectorAll("[data-eddel]").forEach(b => b.onclick = async () => {
+    const x = ach(b.dataset.eddel); if(!x || !confirm(`Excluir a candidatura de ${x.nome} (ID ${x.passaporte})? Isso não pode ser desfeito.`)) return;
+    try{ await deleteDoc(doc(db,"candidaturasCot",x.id)); await log("Candidatura do edital COT excluída", null, `${x.nome} (${x.passaporte})`); toast("Candidatura excluída."); }catch(e){ toast(errMsg(e), true); } });
+}
+// Muda a etapa (ou só o recado, quando st é null) — o candidato vê tudo ao consultar o protocolo
+function edMudar(x, st){
+  if(!x) return;
+  const novo = st || x.status, t = ED_ST[novo]?.[1] || novo;
+  const sug = { teste:"Você foi chamado para o teste prático. Fique de olho no Discord: vamos te chamar com dia e horário.", aprovado:"Parabéns! Você foi aprovado na COT. Procure a COT no Discord para os próximos passos.", reprovado:"" }[novo] ?? "";
+  const m = modal(`<h3>${st ? `Mover para ${t}` : "💬 Recado para o candidato"}</h3>
+    <p class="muted" style="margin:4px 0 12px">${esc(x.nome)} · ID ${esc(x.passaporte)}. O candidato lê este recado na página do edital, usando o protocolo.</p>
+    <div class="field"><label>Recado ${novo === "reprovado" ? "(motivo, obrigatório)" : "(opcional)"}</label><textarea class="input" id="edRet" maxlength="400" rows="4">${esc(st ? (x.retorno && !sug ? x.retorno : sug) : (x.retorno || ""))}</textarea></div>
+    <div class="foot"><button class="btn" id="cancel">Cancelar</button><button class="btn ${novo==="reprovado"?"bad":"ok"}" id="ok">Salvar</button></div>`);
+  $("#cancel",m).onclick = () => m.remove();
+  $("#ok",m).onclick = async () => {
+    const retorno = $("#edRet",m).value.trim();
+    if(novo === "reprovado" && retorno.length < 5) return toast("Escreva o motivo para o candidato.", true);
+    try{
+      await updateDoc(doc(db,"candidaturasCot",x.id), { status:novo, retorno, avaliadoPor:S.perfil.nome, avaliadoPorUid:auth.currentUser.uid, avaliadoEm:serverTimestamp() });
+      if(st) await log("Edital COT: candidatura movida", null, `${x.nome} (${x.passaporte}) → ${t}`);
+      toast(st ? `${x.nome}: ${t}.` : "Recado salvo."); m.remove();
+    }catch(e){ toast(errMsg(e), true); }
+  };
+}
+function edConfigurar(){
+  const c = S.div.edital || {};
+  const pad = ["Gostar de **ação** e saber manter a calma quando ela começa","**Comunicação** clara e objetiva no rádio","Aceitar **hierarquia** e jogar em **equipe**","**Disponibilidade** para estar on nos horários de ação","Microfone funcionando e **Discord** ativo","Respeito às **regras da cidade** e ao bom RP"].join("\n");
+  const m = modal(`<h3>⚙️ Configurar edital COT</h3>
+    <label class="check" style="margin:10px 0 4px"><input type="checkbox" id="ecAb" ${c.aberto !== false ? "checked" : ""}> <span><b>Inscrições abertas</b> (desmarque para encerrar o edital)</span></label>
+    <div class="row2" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="field"><label>Vagas <small class="muted">(0 = não mostrar)</small></label><input class="input" id="ecVagas" inputmode="numeric" maxlength="3" value="${esc(c.vagas || "")}"></div>
+      <div class="field"><label>Inscrições até <small class="muted">(ex.: 15/01)</small></label><input class="input" id="ecPrazo" maxlength="24" value="${esc(c.prazo || "")}"></div></div>
+    <div class="field"><label>Requisitos <small class="muted">(um por linha · **texto** fica em destaque)</small></label><textarea class="input" id="ecReq" rows="7" maxlength="1500">${esc(c.requisitos || pad)}</textarea></div>
+    <div class="foot"><button class="btn" id="cancel">Cancelar</button><button class="btn primary" id="ok">Salvar edital</button></div>`);
+  $("#cancel",m).onclick = () => m.remove();
+  $("#ok",m).onclick = async () => {
+    const vagas = parseInt($("#ecVagas",m).value || "0", 10) || 0, aberto = $("#ecAb",m).checked;
+    try{
+      await setDoc(doc(db,"editais","cot"), { aberto, vagas:Math.max(0, Math.min(999, vagas)), prazo:$("#ecPrazo",m).value.trim(), requisitos:$("#ecReq",m).value.trim(), atualizadoPor:S.perfil.nome, atualizadoEm:serverTimestamp() });
+      await log("Edital COT configurado", null, aberto ? "inscrições abertas" : "edital encerrado");
+      toast("Edital salvo."); m.remove();
+    }catch(e){ toast(errMsg(e), true); }
+  };
+}
+// Leva cada candidatura nova ao canal da COT no Discord (mesmo webhook das inscrições da COT). Quem estiver com o painel aberto envia.
+async function edEnviarDiscord(){
+  const L = (S.div.cands || []).filter(c => !c.discordOk && Date.now() - tsMs(c.criadoEm) < 3*86400e3 && !S.div.aviso.has("ed:" + c.id));
+  if(!L.length) return;
+  let url = ""; try{ url = (await getDoc(doc(db,"divisoesHook","cot"))).data()?.url || ""; }catch(e){ return; }
+  if(!url) return;
+  const logo = location.origin + "/logo-cot.png";
+  for(const c of L){
+    S.div.aviso.add("ed:" + c.id);
+    const ref = doc(db,"candidaturasCot",c.id);
+    try{
+      const peguei = await runTransaction(db, async tx => { const d = await tx.get(ref); if(!d.exists() || d.data().discordOk) return false; tx.update(ref, { discordOk:true }); return true; });
+      if(!peguei) continue;
+      const r = await fetch(url, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ username:"Edital COT · GIP", avatar_url:logo,
+        content: divLinkOk(c.clipe) ? `🎬 **Clipe de ${c.nome}** · ${c.clipe}` : "",
+        embeds:[{ color:0x0066ff, author:{ name:"NOVA CANDIDATURA · EDITAL COT", icon_url:logo }, title:`🦍 ${c.nome}`, thumbnail:{ url:logo },
+          description:[`🪪 **ID:** \`${c.passaporte}\``, `🎂 **Idade (RL):** ${c.idade} anos`, `💬 **Discord:** ${c.discord}`,
+            `🕒 **Horários:** ${(c.turnos||[]).map(t => (ED_TURNO[t]||t).replace(/^\S+\s/, "")).join(", ")}`, `🧭 **Experiência:** ${ED_EXP[c.experiencia] || c.experiencia}`,
+            `🎬 **Clipe:** ${divLinkOk(c.clipe) ? `[▶ Assistir](${c.clipe})` : "—"}`, "", "📝 **Por que a COT**", String(c.motivo||"").slice(0, 900).split("\n").map(l => `> ${l}`).join("\n"), "",
+            "⏳ *Analise no Sistema GIP → Divisões Táticas → Edital COT*"].join("\n"),
+          footer:{ text:`Protocolo ${c.id}`, icon_url:location.origin + "/logo-gip.png" }, timestamp:new Date().toISOString() }] }) });
+      if(!r.ok) throw new Error("discord " + r.status);
+    }catch(e){ console.warn("edital → discord", e); try{ await updateDoc(ref, { discordOk:false }); }catch(_){} }
+  }
 }
 // Reconhece o link e monta a prévia (YouTube, Streamable e Twitch tocam aqui; os demais mostram um cartão)
 function divVideoInfo(u){
