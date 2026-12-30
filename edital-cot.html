@@ -119,10 +119,26 @@ section.alt{background:linear-gradient(180deg,var(--bg2),var(--bg))}
 .marco b{display:block;font-size:17px}
 .marco p{color:var(--soft);margin-top:4px}
 .nota{margin-top:30px;padding:18px 20px;border-radius:12px;border:1px solid #0066ff55;background:linear-gradient(135deg,#0066ff1f,#0066ff08);color:var(--soft);font-size:15px}
-.estrutura{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:16px}
+.estrutura{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 .estrutura > div{border-radius:var(--r);background:var(--ink);border:1px solid var(--line);padding:32px 30px}
-.estrutura .vtr{grid-row:span 2;position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px;align-items:center;border-color:#0066ff77;
-  background:radial-gradient(ellipse 60% 90% at 85% 50%,#0066ff44,transparent 65%),linear-gradient(120deg,#05080f,#0a1630);box-shadow:0 30px 80px #0066ff22}
+.estrutura .vtr{grid-column:1/-1;grid-row:auto;position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,.75fr);gap:34px;align-items:center;border-color:#0066ff77;padding:20px;
+  background:radial-gradient(ellipse 60% 90% at 85% 50%,#0066ff33,transparent 65%),linear-gradient(120deg,#05080f,#0a1630);box-shadow:0 30px 80px #0066ff22}
+.vtr-txt{padding:14px 18px 14px 0}
+.vtr-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.vtr-chips span{font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:999px;border:1px solid #ffffff26;background:#ffffff0d}
+.giro{position:relative;aspect-ratio:16/10;perspective:1400px;border-radius:12px;overflow:hidden;background:#000;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;box-shadow:0 20px 60px #000a,0 0 0 1px #0066ff44}
+.giro.arrastando{cursor:grabbing}
+.giro .f{position:absolute;inset:0;will-change:transform,opacity;transform-style:preserve-3d;backface-visibility:hidden}
+.giro .f .bg{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(30px) brightness(.75) saturate(.9);transform:scale(1.1)}
+.giro .f img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+.giro::after{content:"";position:absolute;inset:0;z-index:20;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,#000a 100%),linear-gradient(180deg,transparent 70%,#000c)}
+.giro-ui{position:absolute;left:14px;right:14px;bottom:12px;z-index:30;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.giro-dica{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#00000080;border:1px solid #ffffff2a;padding:6px 11px;border-radius:999px;backdrop-filter:blur(6px)}
+.giro-dica svg{width:14px;height:14px}
+.giro-pts{display:flex;gap:6px}
+.giro-pts i{width:22px;height:4px;border-radius:2px;background:#ffffff40;transition:background .2s}
+.giro-pts i.on{background:var(--blue)}
+@media(max-width:900px){.estrutura .vtr{grid-template-columns:minmax(0,1fr);gap:18px;padding:14px}.vtr-txt{padding:4px 8px 10px}}
 .estrutura .vtr::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,#ffffff06 0 2px,transparent 2px 22px);pointer-events:none}
 .estrutura .vtr > *{position:relative}
 .estrutura .tag{font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--blue2)}
@@ -135,7 +151,7 @@ section.alt{background:linear-gradient(180deg,var(--bg2),var(--bg))}
 .selo b{display:block;font-size:64px;font-weight:400;color:#fff;text-shadow:0 0 30px #0066ff}
 .selo em{display:block;font-style:normal;font-size:17px;color:var(--blue-l);letter-spacing:2px}
 .selo small{display:inline-block;font-family:Inter,sans-serif;font-size:10.5px;font-weight:800;letter-spacing:2px;color:#fff;margin-top:8px;background:var(--blue);padding:4px 10px;border-radius:999px}
-@media(max-width:900px){.estrutura{grid-template-columns:minmax(0,1fr)}.estrutura .vtr{grid-row:auto;grid-template-columns:minmax(0,1fr)}.selo{width:180px}}
+@media(max-width:900px){.estrutura{grid-template-columns:minmax(0,1fr)}}
 .niveis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .grupo{position:relative;border-radius:var(--r);background:var(--ink);border:1px solid var(--line);padding:22px 20px 6px;overflow:hidden}
 .grupo::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--blue)}
@@ -344,7 +360,17 @@ footer img{width:34px;height:34px}
     <p class="lead">Os integrantes contam com estrutura própria para atuar nas ocorrências da COT.</p>
   </div>
   <div class="estrutura rv">
-    <div class="vtr"><div><span class="tag">Viatura</span><h3>G63 blindada</h3><p>Todo integrante da COT opera com uma G63 blindada, disponibilizada pela unidade sem custo individual. É a viatura padrão para cerco, acompanhamento e resposta às ocorrências.</p></div><div class="selo" aria-hidden="true"><div><b>G63</b><em>Blindada</em><small>Sem custo</small></div></div></div>
+    <div class="vtr">
+      <div class="giro" id="giro" role="img" aria-label="G63 blindada da COT vista de vários ângulos. Arraste para girar.">
+        <div class="f" data-i="0"><div class="bg" style="background-image:url(/img/g63-esq.jpg)"></div><img src="/img/g63-esq.jpg" alt="" loading="lazy" decoding="async"></div>
+        <div class="f" data-i="1"><div class="bg" style="background-image:url(/img/g63-frente.jpg)"></div><img src="/img/g63-frente.jpg" alt="" loading="lazy" decoding="async"></div>
+        <div class="f" data-i="2"><div class="bg" style="background-image:url(/img/g63-dir.jpg)"></div><img src="/img/g63-dir.jpg" alt="" loading="lazy" decoding="async"></div>
+        <div class="giro-ui"><span class="giro-dica"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 2v4h-4M6 22v-4h4"/></svg>Arraste para girar</span>
+          <span class="giro-pts"><i></i><i></i><i></i></span></div>
+      </div>
+      <div class="vtr-txt"><span class="tag">Viatura da unidade</span><h3>G63 blindada</h3><p>Todo integrante da COT opera com uma G63 blindada, disponibilizada pela unidade sem custo individual. É a viatura padrão para cerco, acompanhamento e resposta às ocorrências.</p>
+        <div class="vtr-chips"><span>Blindada</span><span>Sem custo individual</span><span>Padrão da unidade</span></div></div>
+    </div>
     <div><span class="tag">Organização</span><h3>Hierarquia definida</h3><p>Cada nível tem responsabilidades claras, do probatório ao comando. Em toda ocorrência, a equipe sabe a quem responde e quem conduz a ação.</p></div>
     <div><span class="tag">Formação</span><h3>Treinamento na prática</h3><p>O aprendizado acontece nas ocorrências, com acompanhamento dos Coordenadores e retorno sobre o desempenho.</p></div>
   </div>
@@ -507,6 +533,34 @@ $("#faixa").innerHTML = [...FX, ...FX, ...FX].map(t => `<span>${t}</span>`).join
 addEventListener("scroll", () => $("#bar").classList.toggle("solid", scrollY > 20), { passive:true });
 const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add("vis"); io.unobserve(e.target); } }), { threshold:.1 });
 document.querySelectorAll(".rv").forEach(el => io.observe(el));
+
+
+// Viatura girando: as fotos (lateral, frente, lateral) viram um giro com perspectiva. Arrasta para girar; sozinha, vai e volta.
+(() => {
+  const g = $("#giro"); if(!g) return;
+  const F = [...g.querySelectorAll(".f")], P = [...g.querySelectorAll(".giro-pts i")], N = F.length - 1;
+  const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let pos = 0, alvo = 0, arr = null, auto = !calmo, t0 = performance.now(), parado = 0;
+  const pinta = () => {
+    F.forEach((f, i) => { const d = i - pos, a = Math.abs(d);
+      f.style.opacity = Math.max(0, 1 - a * 1.15);
+      f.style.transform = `translateX(${d * 18}%) rotateY(${d * -38}deg) scale(${1 - Math.min(a, 1) * .08})`;
+      f.style.zIndex = 10 - Math.round(a * 5); });
+    P.forEach((p, i) => p.classList.toggle("on", Math.round(pos) === i));
+  };
+  const laco = agora => {
+    if(auto && !arr && agora > parado){ const t = (agora - t0) / 1000; alvo = N / 2 - Math.cos(t * .55) * (N / 2); }
+    pos += (alvo - pos) * (arr ? .5 : .12);
+    pinta(); requestAnimationFrame(laco);
+  };
+  g.addEventListener("pointerdown", e => { arr = { x:e.clientX, p:alvo }; g.classList.add("arrastando"); g.setPointerCapture(e.pointerId); });
+  g.addEventListener("pointermove", e => { if(!arr) return; alvo = Math.max(-.15, Math.min(N + .15, arr.p - (e.clientX - arr.x) / (g.clientWidth * .45))); });
+  const solta = () => { if(!arr) return; arr = null; g.classList.remove("arrastando"); alvo = Math.round(Math.max(0, Math.min(N, alvo)));
+    parado = performance.now() + 6000; t0 = parado - Math.acos(Math.max(-1, Math.min(1, 1 - alvo / (N / 2)))) / .55 * 1000; };
+  g.addEventListener("pointerup", solta); g.addEventListener("pointercancel", solta);
+  g.addEventListener("keydown", e => { if(e.key === "ArrowLeft"){ alvo = Math.max(0, Math.round(alvo) - 1); parado = performance.now() + 6000; } if(e.key === "ArrowRight"){ alvo = Math.min(N, Math.round(alvo) + 1); parado = performance.now() + 6000; } });
+  g.tabIndex = 0; pinta(); requestAnimationFrame(laco);
+})();
 
 // Critérios padrão. A COT pode trocar no Sistema GIP → Divisões Táticas → Edital COT → Configurar edital.
 const REQ = [
