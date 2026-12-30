@@ -361,12 +361,13 @@ footer img{width:34px;height:34px}
   </div>
   <div class="estrutura rv">
     <div class="vtr">
-      <div class="giro" id="giro" role="img" aria-label="G63 blindada da COT vista de vários ângulos. Arraste para girar.">
-        <div class="f" data-i="0"><div class="bg" style="background-image:url(/img/g63-esq.jpg)"></div><img src="/img/g63-esq.jpg" alt="" loading="lazy" decoding="async"></div>
-        <div class="f" data-i="1"><div class="bg" style="background-image:url(/img/g63-frente.jpg)"></div><img src="/img/g63-frente.jpg" alt="" loading="lazy" decoding="async"></div>
-        <div class="f" data-i="2"><div class="bg" style="background-image:url(/img/g63-dir.jpg)"></div><img src="/img/g63-dir.jpg" alt="" loading="lazy" decoding="async"></div>
+      <div class="giro" id="giro" role="img" aria-label="G63 blindada da COT em 360 graus: frente, laterais e traseira. Arraste ou use as setas para girar.">
+        <div class="f" data-i="0"><div class="bg" style="background-image:url(/img/g63-frente.jpg)"></div><img src="/img/g63-frente.jpg" alt="" loading="lazy" decoding="async"></div>
+        <div class="f" data-i="1"><div class="bg" style="background-image:url(/img/g63-esq.jpg)"></div><img src="/img/g63-esq.jpg" alt="" loading="lazy" decoding="async"></div>
+        <div class="f" data-i="2"><div class="bg" style="background-image:url(/img/g63-tras.jpg)"></div><img src="/img/g63-tras.jpg" alt="" loading="lazy" decoding="async"></div>
+        <div class="f" data-i="3"><div class="bg" style="background-image:url(/img/g63-dir.jpg)"></div><img src="/img/g63-dir.jpg" alt="" loading="lazy" decoding="async"></div>
         <div class="giro-ui"><span class="giro-dica"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 2v4h-4M6 22v-4h4"/></svg>Arraste para girar</span>
-          <span class="giro-pts"><i></i><i></i><i></i></span></div>
+          <span class="giro-pts"><i></i><i></i><i></i><i></i></span></div>
       </div>
       <div class="vtr-txt"><span class="tag">Viatura da unidade</span><h3>G63 blindada</h3><p>Todo integrante da COT opera com uma G63 blindada, disponibilizada pela unidade sem custo individual. É a viatura padrão para cerco, acompanhamento e resposta às ocorrências.</p>
         <div class="vtr-chips"><span>Blindada</span><span>Sem custo individual</span><span>Padrão da unidade</span></div></div>
@@ -535,30 +536,32 @@ const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting)
 document.querySelectorAll(".rv").forEach(el => io.observe(el));
 
 
-// Viatura girando: as fotos (lateral, frente, lateral) viram um giro com perspectiva. Arrasta para girar; sozinha, vai e volta.
+// Viatura girando 360°: frente → lateral → traseira → lateral → frente. Arrasta para girar; sozinha, dá a volta.
 (() => {
   const g = $("#giro"); if(!g) return;
-  const F = [...g.querySelectorAll(".f")], P = [...g.querySelectorAll(".giro-pts i")], N = F.length - 1;
+  const F = [...g.querySelectorAll(".f")], P = [...g.querySelectorAll(".giro-pts i")], N = F.length;
   const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let pos = 0, alvo = 0, arr = null, auto = !calmo, t0 = performance.now(), parado = 0;
+  const dist = (i, p) => { let d = ((i - p) % N + N) % N; return d > N / 2 ? d - N : d; };
+  let pos = 0, alvo = 0, arr = null, prox = performance.now() + 2600;
   const pinta = () => {
-    F.forEach((f, i) => { const d = i - pos, a = Math.abs(d);
+    F.forEach((f, i) => { const d = dist(i, pos), a = Math.abs(d);
       f.style.opacity = Math.max(0, 1 - a * 1.15);
+      f.style.visibility = a > 1 ? "hidden" : "visible";
       f.style.transform = `translateX(${d * 18}%) rotateY(${d * -38}deg) scale(${1 - Math.min(a, 1) * .08})`;
       f.style.zIndex = 10 - Math.round(a * 5); });
-    P.forEach((p, i) => p.classList.toggle("on", Math.round(pos) === i));
+    const atual = ((Math.round(pos) % N) + N) % N;
+    P.forEach((p, i) => p.classList.toggle("on", atual === i));
   };
   const laco = agora => {
-    if(auto && !arr && agora > parado){ const t = (agora - t0) / 1000; alvo = N / 2 - Math.cos(t * .55) * (N / 2); }
-    pos += (alvo - pos) * (arr ? .5 : .12);
+    if(!calmo && !arr && agora > prox){ alvo = Math.round(alvo) + 1; prox = agora + 2600; }
+    pos += (alvo - pos) * (arr ? .5 : .09);
     pinta(); requestAnimationFrame(laco);
   };
   g.addEventListener("pointerdown", e => { arr = { x:e.clientX, p:alvo }; g.classList.add("arrastando"); g.setPointerCapture(e.pointerId); });
-  g.addEventListener("pointermove", e => { if(!arr) return; alvo = Math.max(-.15, Math.min(N + .15, arr.p - (e.clientX - arr.x) / (g.clientWidth * .45))); });
-  const solta = () => { if(!arr) return; arr = null; g.classList.remove("arrastando"); alvo = Math.round(Math.max(0, Math.min(N, alvo)));
-    parado = performance.now() + 6000; t0 = parado - Math.acos(Math.max(-1, Math.min(1, 1 - alvo / (N / 2)))) / .55 * 1000; };
+  g.addEventListener("pointermove", e => { if(arr) alvo = arr.p - (e.clientX - arr.x) / (g.clientWidth * .4); });
+  const solta = () => { if(!arr) return; arr = null; g.classList.remove("arrastando"); alvo = Math.round(alvo); prox = performance.now() + 6000; };
   g.addEventListener("pointerup", solta); g.addEventListener("pointercancel", solta);
-  g.addEventListener("keydown", e => { if(e.key === "ArrowLeft"){ alvo = Math.max(0, Math.round(alvo) - 1); parado = performance.now() + 6000; } if(e.key === "ArrowRight"){ alvo = Math.min(N, Math.round(alvo) + 1); parado = performance.now() + 6000; } });
+  g.addEventListener("keydown", e => { if(e.key === "ArrowLeft" || e.key === "ArrowRight"){ alvo = Math.round(alvo) + (e.key === "ArrowRight" ? 1 : -1); prox = performance.now() + 6000; } });
   g.tabIndex = 0; pinta(); requestAnimationFrame(laco);
 })();
 
