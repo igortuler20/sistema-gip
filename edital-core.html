@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Processo seletivo CORE · Departamento de Polícia Brava</title>
+<meta name="description" content="Processo seletivo da CORE, unidade tática do Departamento de Polícia Brava focada em ações de médio e grande porte. Aberto a jogadores sem experiência policial.">
+<meta property="og:title" content="Processo seletivo CORE · Departamento de Polícia Brava">
+<meta property="og:description" content="A unidade tática do Departamento de Polícia Brava está selecionando novos integrantes. Não é necessário ter experiência policial.">
+<meta property="og:image" content="/logo-core.png">
+<meta name="theme-color" content="#07090D">
+<link rel="icon" href="/logo-core.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:Anton;src:url(/fonts/anton.woff) format("woff");font-display:swap}
+:root{
+  --bg:#030508; --bg2:#070B12; --ink:#0A111C; --ink2:#0F1828; --line:#18243A; --line2:#22324F;
+  --blue:#0066FF; --blue-d:#0052D6; --blue-l:#6FB6FF; --blue2:#3B8BFF;
+  --text:#F3F6FB; --soft:#C3CCD9; --muted:#7F8BA0;
+  --ok:#22C77A; --bad:#F0565B; --r:14px; --w:1160px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;overflow-x:hidden;-webkit-text-size-adjust:100%}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);font-size:16px;line-height:1.65;overflow-x:hidden;-webkit-font-smoothing:antialiased;position:relative}
+a{color:inherit}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+img{display:block;max-width:100%}
+.wrap{max-width:var(--w);margin:0 auto;padding:0 24px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:2px solid var(--blue-l);outline-offset:3px;border-radius:6px}
+.hidden{display:none!important}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--blue2)}
+.eyebrow::before{content:"";width:28px;height:2px;background:var(--blue)}
+h1,h2{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.5px;line-height:1.07}
+h2{font-size:clamp(36px,5vw,58px);margin:14px 0 18px}
+h2 em,h1 span{font-style:normal;color:var(--blue);text-shadow:0 0 34px #0066ff66}
+h3{font-size:19px;font-weight:800;letter-spacing:-.01em;line-height:1.3}
+.lead{font-size:18px;color:var(--soft);max-width:640px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 26px;border-radius:999px;font-weight:700;font-size:15px;text-decoration:none;border:1px solid var(--line2);background:var(--ink2);color:var(--text);transition:transform .2s,background .2s,border-color .2s,box-shadow .2s}
+.btn:hover{border-color:var(--blue);transform:translateY(-1px)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 10px 34px #0066ff55}
+.btn.pri:hover{background:var(--blue2)}
+.btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.btn svg{width:16px;height:16px}
+.bar{position:fixed;inset:0 0 auto;z-index:50;transition:background .25s,border-color .25s;border-bottom:1px solid transparent}
+.bar.solid{background:#030508e8;backdrop-filter:blur(12px);border-color:var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:14px;height:72px}
+.bar img{width:40px;height:40px}
+.bar .id{line-height:1.1}.bar .id b{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:24px;letter-spacing:1.5px}.bar .id span{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.bar nav{margin-left:auto;display:flex;align-items:center;gap:24px}
+.bar nav a.lk{text-decoration:none;font-size:13.5px;color:var(--soft);font-weight:600}
+.bar nav a.lk:hover{color:#fff}
+.bar .btn{min-height:40px;padding:0 18px;font-size:13.5px}
+@media(max-width:900px){.bar nav a.lk{display:none}}
+@media(max-width:420px){.bar .id span{display:none}}
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;padding:120px 0 80px;overflow:hidden;
+  background:radial-gradient(ellipse 70% 60% at 78% 45%,#0066ff2e,transparent 65%),radial-gradient(ellipse 50% 40% at 0% 100%,#0066ff14,transparent 60%),var(--bg)}
+.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#ffffff05 0 1px,transparent 1px 48px),repeating-linear-gradient(90deg,#ffffff05 0 1px,transparent 1px 48px);-webkit-mask:radial-gradient(ellipse at 60% 45%,#000 20%,transparent 75%);mask:radial-gradient(ellipse at 60% 45%,#000 20%,transparent 75%);pointer-events:none}
+.hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:48px;align-items:center;width:100%}
+.hero h1{font-size:clamp(42px,5.6vw,80px);margin:20px 0 22px}
+.hero .lead{font-size:18.5px;max-width:580px}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
+.ficha{display:flex;flex-wrap:wrap;margin-top:38px;border:1px solid var(--line);border-radius:var(--r);background:#0a111cb3;width:fit-content;max-width:100%}
+.ficha div{padding:14px 24px;border-right:1px solid var(--line)}
+.ficha div:last-child{border-right:0}
+.ficha dt{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.ficha dd{font-family:Anton,Impact,sans-serif;font-size:26px;letter-spacing:.5px;margin-top:2px;display:flex;align-items:center;gap:10px;text-transform:uppercase}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 #22c77a;animation:pulso 1.8s infinite}
+.dot.off{background:var(--bad);animation:none}
+@keyframes pulso{70%{box-shadow:0 0 0 10px #22c77a00}100%{box-shadow:0 0 0 0 #22c77a00}}
+@media(max-width:560px){.ficha{display:grid;grid-template-columns:1fr 1fr;width:100%}.ficha div{border-right:0;border-bottom:1px solid var(--line)}.ficha div:nth-child(odd){border-right:1px solid var(--line)}}
+.brasao{position:relative;aspect-ratio:1;width:100%;max-width:440px;justify-self:center}
+.brasao::before{content:"";position:absolute;inset:6%;border-radius:50%;border:1px dashed #0066ff55;animation:gira 50s linear infinite}
+.brasao::after{content:"";position:absolute;inset:-2%;border-radius:50%;border:1px solid #0066ff22}
+.brasao img{position:relative;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 30px 60px #0066ff55);animation:flutua 6s ease-in-out infinite}
+.mira{position:absolute;inset:0;pointer-events:none}
+.mira i{position:absolute;width:26px;height:26px;border:2px solid var(--blue)}
+.mira i:nth-child(1){top:4%;left:4%;border-right:0;border-bottom:0}.mira i:nth-child(2){top:4%;right:4%;border-left:0;border-bottom:0}
+.mira i:nth-child(3){bottom:4%;left:4%;border-right:0;border-top:0}.mira i:nth-child(4){bottom:4%;right:4%;border-left:0;border-top:0}
+@keyframes gira{to{transform:rotate(360deg)}}
+@keyframes flutua{50%{transform:translateY(-12px)}}
+@media(max-width:900px){.hero{min-height:0;padding:104px 0 70px}.hero .wrap{grid-template-columns:minmax(0,1fr);gap:20px}.brasao{order:-1;max-width:220px}}
+.faixa-box{overflow:hidden;padding:24px 0;margin:-38px 0 -24px;position:relative;z-index:2}
+.faixa{background:var(--blue);overflow:hidden;white-space:nowrap;border-block:1px solid #5aa0ff;transform:rotate(-1.2deg) scale(1.04);position:relative;box-shadow:0 20px 60px #0066ff40}
+.faixa div{display:inline-block;padding:12px 0;animation:corre 40s linear infinite;font-family:Anton,Impact,sans-serif;font-size:20px;letter-spacing:1.5px;text-transform:uppercase}
+.faixa span{margin:0 24px}.faixa span::after{content:"✦";margin-left:48px;opacity:.6}
+@keyframes corre{to{transform:translateX(-50%)}}
+.cine{max-width:1060px;margin:0 auto}
+.cine-cab{text-align:center;max-width:760px;margin:0 auto 38px}
+.cine-cab .lead{margin:0 auto}
+.tela{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 30px 80px #000c,0 0 0 1px #0066ff55,0 0 90px #0066ff2a}
+.tela video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.tela .capa{position:absolute;inset:0;border:0;padding:0;cursor:pointer;background:#000;display:block;width:100%;color:#fff}
+.tela .capa img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.55) saturate(1.1);transition:transform .6s,filter .3s}
+.tela .capa:hover img{transform:scale(1.03);filter:brightness(.68) saturate(1.15)}
+.tela .capa::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 35%,#000b 100%),linear-gradient(180deg,transparent 55%,#000d)}
+.play{position:absolute;left:50%;top:50%;z-index:2;transform:translate(-50%,-50%);width:96px;height:96px;border-radius:50%;background:var(--blue);display:grid;place-items:center;box-shadow:0 0 0 10px #0066ff33,0 0 60px #0066ffaa;transition:transform .2s}
+.play::before{content:"";position:absolute;inset:-22px;border-radius:50%;border:2px solid #0066ff66;animation:pulso 2.2s ease-out infinite}
+@keyframes pulso{from{transform:scale(.8);opacity:1}to{transform:scale(1.35);opacity:0}}
+.play svg{width:34px;height:34px;margin-left:6px;fill:#fff}
+.tela .capa:hover .play{transform:translate(-50%,-50%) scale(1.07)}
+.capa-txt{position:absolute;left:28px;right:28px;bottom:24px;z-index:2;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;text-align:left}
+.capa-txt b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(26px,3.4vw,40px);text-transform:uppercase;line-height:1}
+.capa-txt span{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;padding:7px 12px;border-radius:999px;background:#00000090;border:1px solid #ffffff30;white-space:nowrap}
+.cine-pos{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:28px}
+@media(max-width:640px){.play{width:72px;height:72px}.play svg{width:26px;height:26px}.capa-txt{left:16px;right:16px;bottom:14px}.capa-txt span{display:none}}
+@media(prefers-reduced-motion:reduce){.play::before{animation:none}}
+section{position:relative;padding:104px 0}
+section.alt{background:linear-gradient(180deg,var(--bg2),var(--bg))}
+.cab{max-width:720px;margin-bottom:52px}
+.split{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:64px;align-items:start}
+@media(max-width:900px){section{padding:76px 0}.split{grid-template-columns:minmax(0,1fr);gap:36px}.cab{margin-bottom:38px}}
+.linhas{display:grid;gap:12px}
+.linha{display:grid;grid-template-columns:48px minmax(0,1fr);gap:18px;padding:22px 22px;background:var(--ink);border:1px solid var(--line);border-radius:var(--r);transition:.25s}
+.linha:hover{border-color:#0066ff88;transform:translateY(-2px);box-shadow:0 18px 50px #0066ff1f}
+.linha .ico{width:48px;height:48px;border-radius:12px;background:#0066ff1f;border:1px solid #0066ff44;display:grid;place-items:center;color:var(--blue-l)}
+.linha .ico svg{width:22px;height:22px}
+.linha p{color:var(--soft);margin-top:6px;font-size:15px}
+.origens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.origens div{position:relative;padding:30px 28px;border-radius:var(--r);background:linear-gradient(160deg,#0b1a33,#0a111c 65%);border:1px solid var(--line);overflow:hidden;transition:.25s}
+.origens div::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,transparent,var(--blue),transparent)}
+.origens div:hover{border-color:#0066ff88;transform:translateY(-3px)}
+.origens h3{margin-bottom:10px;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:24px;letter-spacing:.5px;text-transform:uppercase}
+.origens p{color:var(--soft);font-size:15px}
+@media(max-width:900px){.origens{grid-template-columns:minmax(0,1fr)}}
+.criterios{margin-top:56px}
+.criterios h3{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-weight:800;margin-bottom:16px}
+.criterios ul{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.criterios li{display:flex;gap:14px;align-items:center;background:var(--ink);border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:var(--soft)}
+.criterios li::before{content:"";flex:none;width:24px;height:24px;border-radius:7px;background:var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/14px no-repeat}
+.criterios li strong{color:#fff;font-weight:700}
+@media(max-width:700px){.criterios ul{grid-template-columns:minmax(0,1fr)}}
+.marcos{border-left:2px solid var(--line2);margin-left:8px}
+.marco{position:relative;padding:0 0 30px 32px}
+.marco:last-child{padding-bottom:0}
+.marco::before{content:"";position:absolute;left:-9px;top:5px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:3px solid var(--blue);box-shadow:0 0 0 4px #0066ff22}
+.marco b{display:block;font-size:17px}
+.marco p{color:var(--soft);margin-top:4px}
+.nota{margin-top:30px;padding:18px 20px;border-radius:12px;border:1px solid #0066ff55;background:linear-gradient(135deg,#0066ff1f,#0066ff08);color:var(--soft);font-size:15px}
+.estrutura{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.estrutura > div{border-radius:var(--r);background:var(--ink);border:1px solid var(--line);padding:32px 30px}
+.estrutura .vtr{grid-column:1/-1;grid-row:auto;position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,.75fr);gap:34px;align-items:center;border-color:#0066ff77;padding:20px;
+  background:radial-gradient(ellipse 60% 90% at 85% 50%,#0066ff33,transparent 65%),linear-gradient(120deg,#05080f,#0a1630);box-shadow:0 30px 80px #0066ff22}
+.vtr-txt{padding:14px 18px 14px 0}
+.vtr-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.vtr-chips span{font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:999px;border:1px solid #ffffff26;background:#ffffff0d}
+.giro{position:relative;aspect-ratio:16/10;perspective:1400px;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse 75% 65% at 50% 62%,#0d2a5e,#050a14 70%,#020409);cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;box-shadow:0 20px 60px #000a,0 0 0 1px #0066ff44}
+.giro.arrastando{cursor:grabbing}
+.giro .f{position:absolute;inset:0;will-change:transform,opacity;transform-style:preserve-3d;backface-visibility:hidden}
+.giro .f img{position:absolute;left:4%;right:4%;bottom:17%;width:92%;height:64%;object-fit:contain;object-position:center bottom;pointer-events:none;-webkit-user-drag:none;filter:drop-shadow(0 18px 22px #000c)}
+.giro .chao{position:absolute;left:12%;right:12%;bottom:9%;height:16%;border-radius:50%;background:radial-gradient(ellipse at center,#0066ff55,#0066ff14 45%,transparent 70%);box-shadow:inset 0 0 0 1px #2f6bff55;pointer-events:none}
+.giro .grade{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:44px 44px;-webkit-mask:radial-gradient(ellipse 70% 60% at 50% 55%,#000,transparent 75%);mask:radial-gradient(ellipse 70% 60% at 50% 55%,#000,transparent 75%)}
+.giro-dica{white-space:nowrap}
+@media(max-width:640px){.giro{aspect-ratio:1/1}.giro .f img{height:50%;bottom:27%}.giro .chao{bottom:19%}.giro-ui{left:10px;right:10px;bottom:10px}.giro-dica{font-size:10.5px;padding:5px 9px;gap:6px}.giro-dica svg{width:12px;height:12px}.giro-pts i{width:16px}}
+.giro::after{content:"";position:absolute;inset:0;z-index:20;pointer-events:none;background:radial-gradient(ellipse at center,transparent 60%,#0008 100%)}
+.giro-ui{position:absolute;left:14px;right:14px;bottom:12px;z-index:30;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.giro-dica{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#00000080;border:1px solid #ffffff2a;padding:6px 11px;border-radius:999px;backdrop-filter:blur(6px)}
+.giro-dica svg{width:14px;height:14px}
+.giro-pts{display:flex;gap:6px}
+.giro-pts i{width:22px;height:4px;border-radius:2px;background:#ffffff40;transition:background .2s}
+.giro-pts i.on{background:var(--blue)}
+@media(max-width:900px){.estrutura .vtr{grid-template-columns:minmax(0,1fr);gap:18px;padding:14px}.vtr-txt{padding:4px 8px 10px}}
+.estrutura .vtr::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,#ffffff06 0 2px,transparent 2px 22px);pointer-events:none}
+.estrutura .vtr > *{position:relative}
+.estrutura .tag{font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--blue2)}
+.estrutura h3{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:28px;letter-spacing:.5px;text-transform:uppercase;margin:10px 0}
+.estrutura .vtr h3{font-size:clamp(34px,4vw,48px)}
+.estrutura p{color:var(--soft);font-size:15px}
+.selo{justify-self:center;width:min(220px,100%);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;text-align:center;padding:12px;
+  background:radial-gradient(circle,#0b1a33 55%,transparent 56%),conic-gradient(var(--blue),#5aa0ff,var(--blue),#0a3a8a,var(--blue))}
+.selo div{font-family:Anton,Impact,sans-serif;line-height:.95;text-transform:uppercase}
+.selo b{display:block;font-size:64px;font-weight:400;color:#fff;text-shadow:0 0 30px #0066ff}
+.selo em{display:block;font-style:normal;font-size:17px;color:var(--blue-l);letter-spacing:2px}
+.selo small{display:inline-block;font-family:Inter,sans-serif;font-size:10.5px;font-weight:800;letter-spacing:2px;color:#fff;margin-top:8px;background:var(--blue);padding:4px 10px;border-radius:999px}
+@media(max-width:900px){.estrutura{grid-template-columns:minmax(0,1fr)}}
+.niveis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.grupo{position:relative;border-radius:var(--r);background:var(--ink);border:1px solid var(--line);padding:22px 20px 6px;overflow:hidden}
+.grupo::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--blue)}
+.grupo:nth-child(1)::before{background:var(--ok)}
+.grupo:nth-child(2)::before{opacity:.55}
+.grupo:nth-child(3){background:linear-gradient(180deg,#0066ff14,var(--ink) 55%);border-color:#0066ff44}
+.grupo:nth-child(4){background:linear-gradient(180deg,#0066ff2e,#0b1a33 60%);border-color:var(--blue);box-shadow:0 18px 50px #0066ff26}
+.grupo > span{display:block;font-size:11.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
+.grupo:nth-child(1) > span{color:#7ff0b5}.grupo:nth-child(4) > span{color:var(--blue-l)}
+.cargo{padding:0 0 18px;margin-bottom:18px;border-bottom:1px solid var(--line)}
+.cargo:last-child{border-bottom:0;margin-bottom:0}
+.cargo h3{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:24px;letter-spacing:.5px;text-transform:uppercase;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cargo h3 small{font-family:Inter,sans-serif;font-size:10.5px;font-weight:800;letter-spacing:.12em;color:#7ff0b5;border:1px solid #22c77a66;background:#22c77a14;padding:3px 8px;border-radius:999px}
+.cargo p{color:var(--soft);font-size:14.5px;margin-top:6px}
+.cargo .aut{display:inline-block;font-size:12px;color:var(--blue-l);margin-top:10px;font-weight:600}
+@media(max-width:1000px){.niveis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.niveis{grid-template-columns:minmax(0,1fr)}}
+.etapas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;counter-reset:e}
+.etapa{position:relative;padding:26px 22px 24px;border-radius:var(--r);background:var(--ink);border:1px solid var(--line)}
+.etapa::before{counter-increment:e;content:"0" counter(e);display:block;font-family:Anton,Impact,sans-serif;font-size:46px;line-height:1;color:var(--blue);margin-bottom:10px}
+.etapa::after{content:"";position:absolute;top:48px;right:-17px;width:18px;height:2px;background:linear-gradient(90deg,var(--blue),transparent)}
+.etapa:last-child::after{display:none}
+.etapa p{color:var(--soft);font-size:14.5px;margin-top:6px}
+@media(max-width:900px){.etapas{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.etapa::after{display:none}}
+@media(max-width:520px){.etapas{grid-template-columns:minmax(0,1fr)}}
+.form-sec{background:radial-gradient(ellipse 60% 50% at 70% 0%,#0066ff1c,transparent 70%),var(--bg)}
+.form-sec .split{grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr)}
+@media(max-width:900px){.form-sec .split{grid-template-columns:minmax(0,1fr)}}
+.aside p{color:var(--soft);font-size:15.5px}
+.aside ul{list-style:none;margin-top:22px;display:grid;gap:12px;font-size:14.5px;color:var(--soft)}
+.aside li{display:flex;gap:12px;align-items:flex-start}
+.aside li svg{flex:none;width:22px;height:22px;padding:4px;border-radius:6px;background:var(--blue);color:#fff;margin-top:1px}
+.form-box{background:linear-gradient(180deg,#0c1524,#0a111c);border:1px solid var(--line2);border-radius:20px;padding:10px 34px 34px;box-shadow:0 40px 100px #0009}
+@media(max-width:560px){.form-box{padding:4px 18px 22px}}
+fieldset{border:0;padding:26px 0;border-bottom:1px solid var(--line);min-width:0}
+fieldset>:not(legend){clear:both}
+legend{float:left;width:100%;font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--blue2);margin-bottom:18px}
+legend + *{clear:both}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media(max-width:620px){.g2{grid-template-columns:minmax(0,1fr)}}
+.dc-box{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px;border:1px dashed #5865f266;border-radius:14px;background:#5865f20d;margin-bottom:20px}
+.btn.dc{background:#5865f2;border-color:#5865f2;color:#fff;min-height:46px;padding:0 20px;box-shadow:0 8px 26px #5865f244}
+.btn.dc:hover{background:#4752c4;border-color:#4752c4}
+.btn.dc svg{width:20px;height:20px}
+.dc-box .ajuda{margin:0;flex:1 1 220px}
+.dc-ok{display:flex;align-items:center;gap:12px;flex:1 1 auto;min-width:0}
+.dc-ok img{width:44px;height:44px;border-radius:50%;background:#5865f2;flex:none}
+.dc-ok div{display:flex;flex-direction:column;min-width:0}
+.dc-ok b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dc-ok span{font-size:13px;color:var(--muted)}
+.dc-ok em{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#7ee2a8}
+.lnk{background:none;border:0;color:var(--blue2);font-weight:700;font-size:14px;text-decoration:underline;cursor:pointer;padding:6px}
+.in[readonly]{opacity:.75;cursor:not-allowed}
+.campo{display:flex;flex-direction:column}
+.campo + .campo{margin-top:20px}
+.g2 .campo + .campo{margin-top:0}
+.l{font-size:12.5px;font-weight:800;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--soft)}
+.l small{font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0;font-size:12.5px}
+.in{width:100%;min-height:50px;background:#060a11;border:1px solid var(--line2);border-radius:12px;padding:12px 14px;outline:none;transition:border-color .15s,box-shadow .15s}
+.in::placeholder{color:#5f6878}
+.in:focus{border-color:var(--blue);box-shadow:0 0 0 4px #0066ff22}
+.in[aria-invalid="true"]{border-color:var(--bad);box-shadow:0 0 0 4px #f0565b1f}
+textarea.in{min-height:140px;resize:vertical;line-height:1.55}
+.ajuda{font-size:13px;color:var(--muted);margin-top:7px}
+.opcoes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:560px){.opcoes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.opcoes label,.radios label{position:relative;cursor:pointer}
+.opcoes input,.radios input{position:absolute;opacity:0;pointer-events:none}
+.opcoes span{display:flex;align-items:center;justify-content:center;min-height:46px;border:1px solid var(--line2);border-radius:999px;font-size:14px;font-weight:700;color:var(--soft);background:#060a11;transition:.15s}
+.opcoes input:checked + span{border-color:var(--blue);background:var(--blue);color:#fff;box-shadow:0 8px 24px #0066ff44}
+.opcoes input:focus-visible + span,.radios input:focus-visible + span{outline:2px solid var(--blue-l);outline-offset:2px}
+.radios{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+@media(max-width:620px){.radios{grid-template-columns:minmax(0,1fr)}}
+.radios span{display:flex;gap:12px;align-items:center;min-height:52px;padding:10px 14px;border:1px solid var(--line2);border-radius:12px;background:#060a11;font-size:14.5px;transition:.15s}
+.radios span::before{content:"";flex:none;width:17px;height:17px;border-radius:50%;border:2px solid #4a5568;transition:.15s}
+.radios input:checked + span{border-color:var(--blue);background:#0066ff14}
+.radios input:checked + span::before{border-color:var(--blue);box-shadow:inset 0 0 0 3px #060a11;background:var(--blue)}
+.decl{display:flex;gap:12px;align-items:flex-start;cursor:pointer;font-size:14.5px;color:var(--soft);margin-top:24px}
+.decl input{width:18px;height:18px;margin-top:3px;accent-color:var(--blue);flex:none}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.msg{margin-top:18px;padding:14px 16px;border-radius:12px;font-size:14.5px}
+.msg.err{background:#f0565b16;border:1px solid #f0565b55;color:#ffb3b5}
+.enviar{width:100%;margin-top:22px;min-height:58px;font-size:16.5px;border-radius:14px}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid #ffffff55;border-top-color:#fff;animation:gira .7s linear infinite;flex:none}
+.estado{text-align:center;padding:44px 8px}
+.estado .ic{width:76px;height:76px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line2);color:var(--muted)}
+.estado .ic svg{width:34px;height:34px}
+.estado.ok .ic{border-color:var(--ok);color:var(--ok);background:#22c77a1f}
+.estado h3{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:38px;letter-spacing:.5px;text-transform:uppercase}
+.estado p{color:var(--soft);margin:10px auto 0;max-width:460px}
+.proto{display:inline-flex;align-items:center;gap:12px;margin-top:22px;padding:8px 8px 8px 18px;border:1px dashed var(--blue2);border-radius:12px;background:#060a11;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:16px;letter-spacing:.04em;max-width:100%;flex-wrap:wrap;justify-content:center}
+.proto span{overflow-wrap:anywhere}
+.proto .btn{min-height:36px;padding:0 14px;font-family:Inter,sans-serif;font-size:13px;letter-spacing:0}
+.consulta{display:flex;gap:10px;flex-wrap:wrap}
+.consulta .in{flex:1 1 240px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.st{margin-top:24px;border:1px solid var(--line2);border-radius:16px;background:var(--ink);padding:26px}
+.st-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;margin-bottom:22px}
+.st-top b{font-size:18px}
+.st-top span{font-size:13px;color:var(--muted)}
+.trilha{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.trilha div{padding:14px 12px;border-radius:12px;border:1px solid var(--line);background:#060a11;text-align:center;font-size:13px;color:var(--muted);font-weight:700}
+.trilha .feito{border-color:#0066ff66;color:#cfe2ff;background:#0066ff12}
+.trilha .atual{border-color:var(--blue);color:#fff;background:#0066ff26;box-shadow:0 0 0 3px #0066ff22}
+.trilha .ok{border-color:#22c77a88;background:#22c77a18;color:#9ff3c8}
+.trilha .no{border-color:#f0565b88;background:#f0565b14;color:#ffb3b5}
+@media(max-width:560px){.trilha{grid-template-columns:1fr 1fr}}
+.recado{margin-top:14px;padding:14px 16px;border-radius:12px;background:#060a11;border-left:3px solid var(--blue);color:var(--soft);white-space:pre-line;font-size:15px}
+.recado b{color:var(--text)}
+.faq{margin-top:30px;display:grid;gap:10px}
+details{background:var(--ink);border:1px solid var(--line);border-radius:12px;padding:0 20px;transition:border-color .2s}
+details[open]{border-color:#0066ff55}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:18px 0;font-weight:700;font-size:16px}
+summary::-webkit-details-marker{display:none}
+summary svg{flex:none;width:20px;height:20px;color:var(--blue);transition:transform .2s}
+details[open] summary svg{transform:rotate(45deg)}
+details p{color:var(--soft);padding:0 30px 18px 0;margin-top:-4px;font-size:15px}
+footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+footer span{display:flex;align-items:center;gap:12px}
+footer img{width:34px;height:34px}
+.rv{opacity:0;transform:translateY(24px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.rv.vis{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-alvo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+  <symbol id="i-perimetro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="i-radio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="7" width="12" height="15" rx="2"/><path d="M9 7V2M9 12h6M9 16h6"/></symbol>
+  <symbol id="i-rota" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-mais" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-cadeado" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+</svg>
+
+<header class="bar" id="bar"><div class="wrap">
+  <img src="/logo-core.png" alt="" width="38" height="38">
+  <div class="id"><b>CORE</b><span>Departamento de Polícia Brava</span></div>
+  <nav aria-label="Seções">
+    <a class="lk" href="#conheca">Vídeo</a><a class="lk" href="#atuacao">Atuação</a><a class="lk" href="#perfil">Perfil</a><a class="lk" href="#carreira">Carreira</a><a class="lk" href="#processo">Processo</a><a class="lk" href="#acompanhar">Acompanhar</a>
+    <a class="btn pri" href="#inscricao">Inscrever-se</a>
+  </nav>
+</div></header>
+
+<main>
+<div class="hero"><div class="wrap">
+  <div>
+    <span class="eyebrow">Processo seletivo · Unidade tática</span>
+    <h1>Seleção de novos integrantes da <span>CORE</span></h1>
+    <p class="lead">A CORE é a unidade tática do Departamento de Polícia Brava, focada nas ações de médio e grande porte da cidade. Este processo seletivo está aberto a jogadores de fora da polícia, com ou sem experiência policial.</p>
+    <div class="ctas">
+      <a class="btn pri" href="#inscricao">Iniciar inscrição <svg aria-hidden="true"><use href="#i-seta"/></svg></a>
+      <a class="btn" href="#conheca">▶ O que é ser #EQPCORE</a>
+    </div>
+    <dl class="ficha">
+      <div><dt>Inscrições</dt><dd><i class="dot" id="hDot"></i><span id="hStatus">Abertas</span></dd></div>
+      <div id="stVagas" class="hidden"><dt>Vagas</dt><dd id="sVagas"></dd></div>
+      <div id="stPrazo" class="hidden"><dt>Encerramento</dt><dd id="sPrazo"></dd></div>
+      <div><dt>Ingresso</dt><dd>Probatório</dd></div>
+    </dl>
+  </div>
+  <div class="brasao"><img src="/logo-core.png" alt="Brasão da CORE, Departamento de Polícia Brava" width="440" height="440"><div class="mira" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+</div></div>
+<div class="faixa-box" aria-hidden="true"><div class="faixa"><div id="faixa"></div></div></div>
+
+<section id="conheca" class="alt"><div class="wrap cine">
+  <div class="cine-cab rv">
+    <span class="eyebrow">Conheça a unidade</span>
+    <h2>Descubra o que é ser <em>#EQPCORE</em></h2>
+    <p class="lead">Ações em andamento, cerco, entrada coordenada e acompanhamento. Veja como a unidade trabalha nas ruas de Brava.</p>
+  </div>
+  <div class="tela rv" id="tela">
+    <button type="button" class="capa" id="capaPlay" aria-label="Assistir ao vídeo: descubra o que é ser #EQPCORE, com som">
+      <img src="/img/core-compilado.jpg" alt="" loading="lazy" decoding="async">
+      <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span>
+      <span class="capa-txt"><b>#EQPCORE</b><span>▶ Assistir · com som</span></span>
+    </button>
+  </div>
+  <div class="cine-pos rv"><a class="btn pri" href="#inscricao">Quero fazer parte <svg aria-hidden="true"><use href="#i-seta"/></svg></a><a class="btn" href="#atuacao">Como a CORE atua</a></div>
+</div></section>
+
+<section id="atuacao"><div class="wrap split">
+  <div class="rv">
+    <span class="eyebrow">Atuação operacional</span>
+    <h2>Onde a <em>CORE</em> atua</h2>
+    <p class="lead">A unidade é acionada nas ações de médio e grande porte: ocorrências com mais envolvidos, áreas maiores para cercar e situações que exigem várias equipes coordenadas para serem encerradas.</p>
+  </div>
+  <div class="linhas rv">
+    <div class="linha"><span class="ico"><svg aria-hidden="true"><use href="#i-alvo"/></svg></span><div><h3>Ações de médio e grande porte</h3><p>Resposta às ocorrências com mais envolvidos e maior complexidade, com chegada organizada, divisão de funções e decisão rápida entre negociação e intervenção.</p></div></div>
+    <div class="linha"><span class="ico"><svg aria-hidden="true"><use href="#i-perimetro"/></svg></span><div><h3>Cerco e contenção</h3><p>Isolamento de áreas amplas, controle das rotas de fuga e manutenção do perímetro com várias equipes até o encerramento da ocorrência.</p></div></div>
+    <div class="linha"><span class="ico"><svg aria-hidden="true"><use href="#i-radio"/></svg></span><div><h3>Entrada e confronto coordenados</h3><p>Atuação em equipes com posições definidas e comunicação objetiva no rádio entre os grupos. O desempenho individual conta, desde que dentro da estratégia da equipe.</p></div></div>
+    <div class="linha"><span class="ico"><svg aria-hidden="true"><use href="#i-rota"/></svg></span><div><h3>Acompanhamento</h3><p>Perseguições conduzidas com formação, chamada de posição e cooperação entre viaturas até a abordagem.</p></div></div>
+  </div>
+</div></section>
+
+<section id="perfil" class="alt"><div class="wrap">
+  <div class="cab rv">
+    <span class="eyebrow">Perfil dos candidatos</span>
+    <h2>Experiência policial<br><em>não é exigida</em></h2>
+    <p class="lead">A seleção considera como você joga, se comunica e trabalha em equipe. A trajetória construída na cidade, de qualquer lado, é levada em conta.</p>
+  </div>
+  <div class="origens rv">
+    <div><h3>Sem experiência policial</h3><p>Procedimentos, rádio e posicionamento são ensinados na formação. Disposição para aprender e constância pesam mais do que o histórico.</p></div>
+    <div><h3>Vindos do ilegal</h3><p>Quem já planejou e executou ações conhece por dentro como elas funcionam. Essa leitura é útil do lado da polícia e é considerada na análise.</p></div>
+    <div><h3>Experiência em PvP</h3><p>Mira, controle de recuo e tomada de decisão sob pressão são habilidades valorizadas, desde que aplicadas em equipe.</p></div>
+  </div>
+  <div class="criterios rv">
+    <h3>O que observamos na seleção</h3>
+    <ul id="requisitos"></ul>
+  </div>
+</div></section>
+
+<section id="formacao"><div class="wrap split">
+  <div class="rv">
+    <span class="eyebrow">Formação e desenvolvimento</span>
+    <h2>Acompanhamento<br><em>desde o primeiro dia</em></h2>
+    <p class="lead">Quem é aprovado não entra sozinho nas ocorrências. O período inicial serve para ensinar o padrão da unidade e para avaliar, com tempo, o encaixe de cada integrante.</p>
+  </div>
+  <div class="rv">
+    <div class="marcos">
+      <div class="marco"><b>Período probatório</b><p>Fase curta de avaliação prática e observação. O integrante participa das ocorrências ao lado de membros experientes.</p></div>
+      <div class="marco"><b>Acompanhamento da coordenação</b><p>Os Coordenadores acompanham os integrantes mais recentes e orientam sobre procedimentos, comunicação e posicionamento.</p></div>
+      <div class="marco"><b>Evolução por desempenho</b><p>A permanência e a progressão dependem do comprometimento e da qualidade demonstrados nas ocorrências.</p></div>
+    </div>
+    <p class="nota">Não há aprovação ou promoção automática. Cada etapa é avaliada pela coordenação e pelo comando da unidade.</p>
+  </div>
+</div></section>
+
+<section id="estrutura" class="alt"><div class="wrap">
+  <div class="cab rv">
+    <span class="eyebrow">Estrutura operacional</span>
+    <h2>Recursos da <em>unidade</em></h2>
+    <p class="lead">Os integrantes contam com estrutura própria para atuar nas ocorrências da CORE.</p>
+  </div>
+  <div class="estrutura rv">
+    <div class="vtr">
+      <div class="giro" id="giro" role="img" aria-label="G63 blindada da CORE em 360 graus: frente, laterais e traseira. Arraste ou use as setas para girar.">
+        <div class="grade"></div><div class="chao"></div>
+        <div class="f" data-i="0"><img src="/img/g63-frente.webp" alt="" loading="lazy" decoding="async"></div>
+        <div class="f" data-i="1"><img src="/img/g63-esq.webp" alt="" loading="lazy" decoding="async"></div>
+        <div class="f" data-i="2"><img src="/img/g63-tras.webp" alt="" loading="lazy" decoding="async"></div>
+        <div class="f" data-i="3"><img src="/img/g63-dir.webp" alt="" loading="lazy" decoding="async"></div>
+        <div class="giro-ui"><span class="giro-dica"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 2v4h-4M6 22v-4h4"/></svg>Arraste para girar</span>
+          <span class="giro-pts"><i></i><i></i><i></i><i></i></span></div>
+      </div>
+      <div class="vtr-txt"><span class="tag">Viatura da unidade</span><h3>G63 blindada</h3><p>Todo integrante da CORE opera com uma G63 blindada, disponibilizada pela unidade sem custo individual. É a viatura padrão para cerco, acompanhamento e resposta às ocorrências.</p>
+        <div class="vtr-chips"><span>Blindada</span><span>Sem custo individual</span><span>Padrão da unidade</span></div></div>
+    </div>
+    <div><span class="tag">Organização</span><h3>Hierarquia definida</h3><p>Cada nível tem responsabilidades claras, do probatório ao comando. Em toda ocorrência, a equipe sabe a quem responde e quem conduz a ação.</p></div>
+    <div><span class="tag">Formação</span><h3>Treinamento na prática</h3><p>O aprendizado acontece nas ocorrências, com acompanhamento dos Coordenadores e retorno sobre o desempenho.</p></div>
+  </div>
+</div></section>
+
+<section id="carreira"><div class="wrap">
+  <div class="cab rv">
+    <span class="eyebrow">Carreira e hierarquia</span>
+    <h2>Progressão por <em>competência</em></h2>
+    <p class="lead">A estrutura da CORE tem oito níveis. Cada avanço amplia responsabilidades e autonomia, e depende do desempenho observado pela coordenação.</p>
+  </div>
+  <div class="niveis rv">
+    <div class="grupo"><span>Ingresso</span>
+      <div class="cargo"><h3>Probatório <small>Entrada</small></h3><p>Período curto de avaliação prática. Atua nas ocorrências sob orientação e aprende o padrão da unidade.</p><span class="aut">Atua sempre acompanhado</span></div>
+      <div class="cargo"><h3>Membro</h3><p>Integrante que demonstrou comprometimento e segue em observação para funções de maior destaque.</p><span class="aut">Atua conforme as orientações da ocorrência</span></div>
+    </div>
+    <div class="grupo"><span>Operação</span>
+      <div class="cargo"><h3>Operador</h3><p>Selecionado para atuar em missões e ocorrências de maior complexidade, geralmente planejadas pelo Executor.</p><span class="aut">Executa funções específicas dentro do plano</span></div>
+      <div class="cargo"><h3>Executor</h3><p>Colabora com a condução das ocorrências e planeja as operações executadas pelos Operadores.</p><span class="aut">Participa das decisões em campo</span></div>
+    </div>
+    <div class="grupo"><span>Coordenação</span>
+      <div class="cargo"><h3>Coordenador</h3><p>Coordena os integrantes recentes, os Operadores e os Executores. Tem a maior responsabilidade direta pela tropa e conduz o recrutamento.</p><span class="aut">Responde pelo desempenho da equipe</span></div>
+      <div class="cargo"><h3>Coordenador Geral</h3><p>Função ocupada por poucos integrantes. Acompanha o trabalho dos Coordenadores e é a referência de liderança na ausência do comando.</p><span class="aut">Supervisiona a coordenação</span></div>
+    </div>
+    <div class="grupo"><span>Comando</span>
+      <div class="cargo"><h3>Subcomando</h3><p>Braço direito na direção da unidade. Divide com o Comando a gestão, as punições e as exonerações.</p><span class="aut">Gestão da unidade</span></div>
+      <div class="cargo"><h3>Comando</h3><p>Autoridade máxima e responsável final pela gestão da CORE.</p><span class="aut">Decisão final</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="processo" class="alt"><div class="wrap">
+  <div class="cab rv">
+    <span class="eyebrow">Processo seletivo</span>
+    <h2>Como funciona<br><em>a seleção</em></h2>
+  </div>
+  <div class="etapas rv">
+    <div class="etapa"><h3>Inscrição</h3><p>Você preenche o formulário nesta página e recebe um número de protocolo.</p></div>
+    <div class="etapa"><h3>Análise</h3><p>A CORE avalia o perfil, a disponibilidade e o material enviado. O contato é feito pelo Discord.</p></div>
+    <div class="etapa"><h3>Avaliação prática</h3><p>Os candidatos selecionados participam de uma avaliação em situação de ocorrência, com a equipe.</p></div>
+    <div class="etapa"><h3>Resultado</h3><p>O resultado fica disponível pelo protocolo. Os aprovados ingressam como Probatório.</p></div>
+  </div>
+</div></section>
+
+<section id="inscricao" class="form-sec"><div class="wrap split">
+  <div class="aside rv">
+    <span class="eyebrow">Formulário de inscrição</span>
+    <h2>Faça sua<br><em>inscrição</em></h2>
+    <p>O preenchimento leva poucos minutos. As informações são usadas apenas no processo seletivo da CORE.</p>
+    <ul>
+      <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Não é necessário ter conta no sistema nem experiência policial.</span></li>
+      <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>O envio de clipe é opcional, mas ajuda na análise.</span></li>
+      <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Ao final, você recebe um protocolo para acompanhar a candidatura.</span></li>
+    </ul>
+  </div>
+
+  <div class="form-box" id="formBox">
+    <form id="form" novalidate autocomplete="off">
+      <fieldset>
+        <legend>Identificação</legend>
+        <div class="dc-box hidden" id="dcBox"></div>
+        <div class="g2">
+          <div class="campo"><label class="l" for="fNome">Nome do personagem</label><input class="in" id="fNome" maxlength="40" placeholder="Ex.: Lucas Ferraz"></div>
+          <div class="campo"><label class="l" for="fId">ID na cidade</label><input class="in" id="fId" inputmode="numeric" maxlength="7" placeholder="Ex.: 18452"></div>
+          <div class="campo"><label class="l" for="fIdade">Idade <small>vida real</small></label><input class="in" id="fIdade" inputmode="numeric" maxlength="2" placeholder="Ex.: 21"></div>
+          <div class="campo"><label class="l" for="fDiscord">Usuário do Discord</label><input class="in" id="fDiscord" maxlength="40" placeholder="Ex.: lucasferraz" autocapitalize="off" spellcheck="false"></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Disponibilidade e experiência</legend>
+        <div class="campo" role="group" aria-labelledby="lTurnos">
+          <span class="l" id="lTurnos">Horários em que costuma jogar <small>marque todos</small></span>
+          <div class="opcoes" id="fTurnos">
+            <label><input type="checkbox" value="manha"><span>Manhã</span></label>
+            <label><input type="checkbox" value="tarde"><span>Tarde</span></label>
+            <label><input type="checkbox" value="noite"><span>Noite</span></label>
+            <label><input type="checkbox" value="madrugada"><span>Madrugada</span></label>
+          </div>
+        </div>
+        <div class="campo" role="radiogroup" aria-labelledby="lExp">
+          <span class="l" id="lExp">Experiência no RP</span>
+          <div class="radios" id="fExp">
+            <label><input type="radio" name="exp" value="nunca"><span>Nunca fui policial</span></label>
+            <label><input type="radio" name="exp" value="lado_crime"><span>Experiência no ilegal</span></label>
+            <label><input type="radio" name="exp" value="outra_cidade"><span>Fui policial em outra cidade</span></label>
+            <label><input type="radio" name="exp" value="ja_brava"><span>Já fui policial na Brava</span></label>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Apresentação</legend>
+        <div class="campo"><label class="l" for="fClipe">Link de clipe <small>opcional</small></label>
+          <input class="in" id="fClipe" maxlength="300" placeholder="https://" inputmode="url" autocapitalize="off" spellcheck="false" aria-describedby="hClipe">
+          <p class="ajuda" id="hClipe">Medal, YouTube, Twitch, Streamable ou TikTok. Pode ser de qualquer lado: ação, acompanhamento ou confronto.</p></div>
+        <div class="campo"><label class="l" for="fMotivo">Por que você quer entrar na CORE? <small id="fCnt">0/1200</small></label>
+          <textarea class="in" id="fMotivo" maxlength="1200" placeholder="Conte sua experiência na cidade, o que procura na unidade e como pode contribuir com a equipe." aria-describedby="hMotivo"></textarea>
+          <p class="ajuda" id="hMotivo">Mínimo de 30 caracteres.</p></div>
+        <input class="hp" id="fSite" tabindex="-1" aria-hidden="true" autocomplete="off">
+      </fieldset>
+
+      <label class="decl"><input type="checkbox" id="fAceite"><span>Li as informações deste edital e declaro que os dados enviados são verdadeiros.</span></label>
+      <div id="fMsg" role="alert" aria-live="assertive"></div>
+      <button class="btn pri enviar" id="fEnviar" type="submit">Enviar inscrição</button>
+    </form>
+  </div>
+</div></section>
+
+<section id="acompanhar" class="alt"><div class="wrap" style="max-width:860px">
+  <span class="eyebrow">Acompanhamento</span>
+  <h2>Consultar <em>candidatura</em></h2>
+  <p class="lead">Informe o protocolo recebido ao final da inscrição.</p>
+  <div class="consulta" style="margin-top:24px">
+    <label class="sr" for="aProto">Protocolo</label>
+    <input class="in" id="aProto" maxlength="30" placeholder="Número do protocolo" autocapitalize="off" spellcheck="false">
+    <button class="btn" id="aVer" type="button">Consultar</button>
+  </div>
+  <div id="aRes" aria-live="polite"></div>
+</div></section>
+
+<section id="faq"><div class="wrap" style="max-width:860px">
+  <span class="eyebrow">Dúvidas</span>
+  <h2>Perguntas <em>frequentes</em></h2>
+  <div class="faq">
+    <details><summary>Preciso ser policial para me inscrever?<svg aria-hidden="true"><use href="#i-mais"/></svg></summary><p>Não. O processo é voltado a jogadores de fora da polícia. Quem é aprovado ingressa diretamente pela CORE.</p></details>
+    <details><summary>Venho do ilegal. Isso conta contra mim?<svg aria-hidden="true"><use href="#i-mais"/></svg></summary><p>Não. A experiência em ações é considerada na análise. A partir do ingresso, espera-se respeito às regras da cidade e às orientações da unidade.</p></details>
+    <details><summary>Não tenho conhecimento tático. Posso participar?<svg aria-hidden="true"><use href="#i-mais"/></svg></summary><p>Pode. Procedimentos, comunicação e posicionamento são ensinados durante o período probatório.</p></details>
+    <details><summary>O clipe é obrigatório?<svg aria-hidden="true"><use href="#i-mais"/></svg></summary><p>Não. Quando enviado, ajuda a equipe a conhecer seu estilo de jogo.</p></details>
+    <details><summary>Como sou avisado sobre o resultado?<svg aria-hidden="true"><use href="#i-mais"/></svg></summary><p>A situação é atualizada no protocolo, nesta página. Os candidatos selecionados para a avaliação prática também são contatados pelo Discord informado.</p></details>
+    <details><summary>Como funciona a progressão?<svg aria-hidden="true"><use href="#i-mais"/></svg></summary><p>Todo integrante ingressa como Probatório. A evolução para os demais níveis depende do desempenho e é decidida pela coordenação e pelo comando.</p></details>
+    <details><summary>A viatura tem algum custo?<svg aria-hidden="true"><use href="#i-mais"/></svg></summary><p>Não. Todo integrante da CORE opera com uma G63 blindada, sem custo individual.</p></details>
+    <details><summary>Posso enviar mais de uma inscrição?<svg aria-hidden="true"><use href="#i-mais"/></svg></summary><p>Não é necessário. Inscrições repetidas são identificadas. Para corrigir algum dado, procure a CORE no Discord e informe o protocolo.</p></details>
+    <details><summary>Se eu não for aprovado, posso tentar de novo?<svg aria-hidden="true"><use href="#i-mais"/></svg></summary><p>Sim, em um próximo processo seletivo. O retorno da equipe, quando houver, fica disponível no protocolo.</p></details>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span><img src="/logo-core.png" alt="" width="30" height="30">CORE · Departamento de Polícia Brava</span>
+  <span>Processo seletivo conduzido com o apoio da GIP</span>
+</div></footer>
+
+<script type="module">
+const firebaseConfig = {
+  apiKey: "AIzaSyD2mNAZrzQpFLpPkK2y4W0lmTlsxkqodV4",
+  authDomain: "sistema-gip.firebaseapp.com",
+  projectId: "sistema-gip",
+  storageBucket: "sistema-gip.firebasestorage.app",
+  messagingSenderId: "20063250445",
+  appId: "1:20063250445:web:7240f03201f8dffb7c4d44"
+};
+const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const ico = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
+let aberto0 = Date.now();
+const FX = ["Processo seletivo aberto","Ações de médio e grande porte","Cerco e contenção","Acompanhamento","Formação na prática","Progressão por competência","G63 blindada","CORE · Polícia Brava"];
+$("#faixa").innerHTML = [...FX, ...FX, ...FX].map(t => `<span>${t}</span>`).join("");
+
+addEventListener("scroll", () => $("#bar").classList.toggle("solid", scrollY > 20), { passive:true });
+const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add("vis"); io.unobserve(e.target); } }), { threshold:.1 });
+document.querySelectorAll(".rv").forEach(el => io.observe(el));
+
+
+
+// Vídeo da CORE: só baixa quando a pessoa clica (economiza a franquia do site).
+(() => {
+  const b = $("#capaPlay"); if(!b) return;
+  b.addEventListener("click", () => {
+    const v = document.createElement("video");
+    v.src = "/videos/core-compilado.mp4"; v.controls = true; v.playsInline = true; v.preload = "auto";
+    v.setAttribute("poster", "/img/core-compilado.jpg"); v.setAttribute("aria-label", "Vídeo: descubra o que é ser #EQPCORE");
+    b.replaceWith(v); v.play().catch(() => {});
+  });
+})();
+
+// Viatura girando 360°: frente → lateral → traseira → lateral → frente. Arrasta para girar; sozinha, dá a volta.
+(() => {
+  const g = $("#giro"); if(!g) return;
+  const F = [...g.querySelectorAll(".f")], P = [...g.querySelectorAll(".giro-pts i")], N = F.length;
+  const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const dist = (i, p) => { let d = ((i - p) % N + N) % N; return d > N / 2 ? d - N : d; };
+  let pos = 0, alvo = 0, arr = null, prox = performance.now() + 2600;
+  const pinta = () => {
+    F.forEach((f, i) => { const d = dist(i, pos), a = Math.abs(d);
+      f.style.opacity = Math.max(0, 1 - a * 1.15);
+      f.style.visibility = a > 1 ? "hidden" : "visible";
+      f.style.transform = `translateX(${d * 18}%) rotateY(${d * -38}deg) scale(${1 - Math.min(a, 1) * .08})`;
+      f.style.zIndex = 10 - Math.round(a * 5); });
+    const atual = ((Math.round(pos) % N) + N) % N;
+    P.forEach((p, i) => p.classList.toggle("on", atual === i));
+  };
+  const laco = agora => {
+    if(!calmo && !arr && agora > prox){ alvo = Math.round(alvo) + 1; prox = agora + 2600; }
+    pos += (alvo - pos) * (arr ? .5 : .09);
+    pinta(); requestAnimationFrame(laco);
+  };
+  g.addEventListener("pointerdown", e => { arr = { x:e.clientX, p:alvo }; g.classList.add("arrastando"); g.setPointerCapture(e.pointerId); });
+  g.addEventListener("pointermove", e => { if(arr) alvo = arr.p - (e.clientX - arr.x) / (g.clientWidth * .4); });
+  const solta = () => { if(!arr) return; arr = null; g.classList.remove("arrastando"); alvo = Math.round(alvo); prox = performance.now() + 6000; };
+  g.addEventListener("pointerup", solta); g.addEventListener("pointercancel", solta);
+  g.addEventListener("keydown", e => { if(e.key === "ArrowLeft" || e.key === "ArrowRight"){ alvo = Math.round(alvo) + (e.key === "ArrowRight" ? 1 : -1); prox = performance.now() + 6000; } });
+  g.tabIndex = 0; pinta(); requestAnimationFrame(laco);
+})();
+
+// Critérios padrão. A CORE pode trocar no Sistema GIP → Divisões Táticas → Edital CORE → Configurar edital.
+const REQ = [
+  "**Comunicação** objetiva no rádio",
+  "**Trabalho em equipe** e respeito à hierarquia",
+  "**Tomada de decisão** e adaptação durante a ocorrência",
+  "**Disponibilidade** nos horários de maior movimento",
+  "Microfone funcionando e **Discord** ativo",
+  "Respeito às **regras da cidade** e qualidade de RP",
+];
+const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+const pintarReq = L => $("#requisitos").innerHTML = L.map(t => `<li>${md(t)}</li>`).join("");
+pintarReq(REQ);
+
+let db = null, ABERTO = true, F = {};
+try{
+  const { initializeApp } = await import(FB+"firebase-app.js");
+  F = await import(FB+"firebase-firestore.js");
+  db = F.getFirestore(initializeApp(firebaseConfig));
+}catch(e){ console.warn("firebase", e); }
+
+// Configuração do edital (aberto, vagas, prazo, critérios)
+if(db){
+  try{
+    const c = (await F.getDoc(F.doc(db, "editais", "core"))).data();
+    if(c){
+      ABERTO = c.aberto !== false;
+      if(c.vagas){ $("#sVagas").textContent = c.vagas; $("#stVagas").classList.remove("hidden"); }
+      if(c.prazo){ $("#sPrazo").textContent = c.prazo; $("#stPrazo").classList.remove("hidden"); }
+      const rq = String(c.requisitos || "").split("\n").map(s => s.replace(/^(?:[-•]\s*|\*\s+)/, "").trim()).filter(Boolean);
+      if(rq.length) pintarReq(rq);
+    }
+  }catch(e){ console.warn("edital", e); }
+}
+if(!ABERTO){
+  $("#hDot").classList.add("off"); $("#hStatus").textContent = "Encerradas";
+  $("#formBox").innerHTML = `<div class="estado"><div class="ic">${ico("i-cadeado")}</div><h3>Inscrições encerradas</h3><p>Este processo seletivo não está recebendo inscrições no momento. Novos processos são divulgados no Discord da cidade.</p></div>`;
+}
+
+
+// Entrar com Discord (opcional): pega o ID e o usuário da conta, sem servidor. O token não é guardado.
+const DISCORD_CLIENT_ID = "";
+let dcUser = null;
+const DC_ICO = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v9a2.5 2.5 0 0 1-2.5 2.5H11l-4.6 3.6c-.6.5-1.4 0-1.4-.7V17h-.5A2.5 2.5 0 0 1 2 14.5v-9z" opacity=".25"/><circle cx="9" cy="10" r="1.6"/><circle cx="15" cy="10" r="1.6"/></svg>';
+const dcAvatar = u => u.avatar ? `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png?size=96` : `https://cdn.discordapp.com/embed/avatars/${Number(BigInt(u.id) >> 22n) % 6}.png`;
+const dcPintar = () => {
+  const box = $("#dcBox"); if(!box) return;
+  if(!DISCORD_CLIENT_ID){ box.classList.add("hidden"); return; }
+  box.classList.remove("hidden");
+  const inp = $("#fDiscord"); if(!inp) return;
+  if(dcUser){
+    box.innerHTML = `<div class="dc-ok"><img src="${dcAvatar(dcUser)}" alt="" width="44" height="44"><div><em>✓ Discord conectado</em><b>${esc(dcUser.global_name || dcUser.username)}</b><span>@${esc(dcUser.username)}</span></div></div><button type="button" class="lnk" id="dcSair">Trocar conta</button>`;
+    inp.value = dcUser.username; inp.readOnly = true; inp.removeAttribute("aria-invalid");
+    $("#dcSair").onclick = () => { dcUser = null; try{ sessionStorage.removeItem("coreDc"); }catch(e){} inp.value = ""; dcPintar(); };
+  } else {
+    box.innerHTML = `<button type="button" class="btn dc" id="dcEntrar">${DC_ICO}Entrar com Discord</button><p class="ajuda"><b>Obrigatório.</b> Confirma sua conta do Discord, que é por onde a CORE entra em contato com você. Nenhuma senha é compartilhada.</p>`;
+    inp.readOnly = true; inp.value = ""; inp.placeholder = "Preenchido ao entrar com Discord";
+    $("#dcEntrar").onclick = () => {
+      const st = crypto.getRandomValues(new Uint32Array(4)).join("-");
+      try{
+        sessionStorage.setItem("coreDcState", st);
+        sessionStorage.setItem("coreRascunho", JSON.stringify({ t0:aberto0,
+          v:Object.fromEntries(["fNome","fId","fIdade","fClipe","fMotivo"].map(id => [id, $("#"+id).value])),
+          turnos:[...document.querySelectorAll("#fTurnos input:checked")].map(i => i.value),
+          exp:document.querySelector("#fExp input:checked")?.value || "" }));
+      }catch(e){}
+      const q = new URLSearchParams({ client_id:DISCORD_CLIENT_ID, response_type:"token", scope:"identify", state:st, prompt:"none",
+        redirect_uri:location.origin + "/edital-core.html" });
+      location.href = "https://discord.com/oauth2/authorize?" + q;
+    };
+  }
+};
+(async () => {
+  try{ dcUser = JSON.parse(sessionStorage.getItem("coreDc") || "null"); }catch(e){}
+  const h = new URLSearchParams(location.hash.slice(1));
+  if(h.has("access_token") || h.has("error")){
+    history.replaceState(null, "", location.pathname + location.search + "#inscricao");
+    let rasc = null; try{ rasc = JSON.parse(sessionStorage.getItem("coreRascunho") || "null"); sessionStorage.removeItem("coreRascunho"); }catch(e){}
+    if(rasc){
+      Object.entries(rasc.v || {}).forEach(([id, v]) => { const el = $("#"+id); if(el && v) el.value = v; });
+      (rasc.turnos || []).forEach(v => { const el = document.querySelector(`#fTurnos input[value="${v}"]`); if(el) el.checked = true; });
+      if(rasc.exp){ const el = document.querySelector(`#fExp input[value="${rasc.exp}"]`); if(el) el.checked = true; }
+      if(rasc.t0) aberto0 = Math.min(aberto0, rasc.t0);
+      $("#fCnt") && ($("#fCnt").textContent = `${$("#fMotivo").value.length}/1200`);
+    }
+    let st = null; try{ st = sessionStorage.getItem("coreDcState"); sessionStorage.removeItem("coreDcState"); }catch(e){}
+    if(h.has("access_token") && st && h.get("state") === st){
+      try{
+        const r = await fetch("https://discord.com/api/v10/users/@me", { headers:{ Authorization:"Bearer " + h.get("access_token") } });
+        if(!r.ok) throw new Error(r.status);
+        const u = await r.json();
+        dcUser = { id:u.id, username:u.username, global_name:u.global_name || "", avatar:u.avatar || "" };
+        try{ sessionStorage.setItem("coreDc", JSON.stringify(dcUser)); }catch(e){}
+      }catch(e){ console.warn("discord", e); $("#fMsg").innerHTML = `<div class="msg err">Não foi possível confirmar sua conta do Discord. Tente de novo ou digite seu usuário.</div>`; }
+    } else if(h.has("access_token") || h.get("error") !== "access_denied"){
+      $("#fMsg").innerHTML = `<div class="msg err">Não foi possível conectar ao Discord. Tente de novo ou digite seu usuário.</div>`;
+    }
+    setTimeout(() => $("#inscricao")?.scrollIntoView({ block:"start" }), 50);
+  }
+  dcPintar();
+})();
+
+// Formulário
+const f = $("#form");
+if(f){
+  ["fNome","fId","fIdade","fDiscord","fClipe","fMotivo"].forEach(id => $("#"+id).addEventListener("input", () => $("#"+id).removeAttribute("aria-invalid")));
+  $("#fMotivo").addEventListener("input", e => $("#fCnt").textContent = `${e.target.value.length}/1200`);
+  $("#fId").addEventListener("input", e => e.target.value = e.target.value.replace(/\D/g, ""));
+  $("#fIdade").addEventListener("input", e => e.target.value = e.target.value.replace(/\D/g, ""));
+  const err = (t, campo) => {
+    $("#fMsg").innerHTML = `<div class="msg err">${esc(t)}</div>`;
+    if(campo){ const el = $("#"+campo); el.setAttribute("aria-invalid","true"); el.focus({ preventScroll:true }); el.scrollIntoView({ behavior:"smooth", block:"center" }); }
+  };
+  f.addEventListener("submit", async ev => {
+    ev.preventDefault(); $("#fMsg").innerHTML = "";
+    const nome = $("#fNome").value.trim().replace(/\s+/g, " "), passaporte = $("#fId").value.replace(/^0+/, ""), idade = parseInt($("#fIdade").value, 10);
+    const discord = $("#fDiscord").value.trim().replace(/^@/, ""), clipe = $("#fClipe").value.trim(), motivo = $("#fMotivo").value.trim();
+    const turnos = [...document.querySelectorAll("#fTurnos input:checked")].map(i => i.value);
+    const experiencia = document.querySelector("#fExp input:checked")?.value;
+    if(nome.length < 3) return err("Informe o nome do seu personagem.", "fNome");
+    if(!/^\d{1,7}$/.test(passaporte)) return err("Informe o seu ID na cidade, usando apenas números.", "fId");
+    if(!(idade >= 12 && idade <= 80)) return err("Informe a sua idade.", "fIdade");
+    if(DISCORD_CLIENT_ID && !dcUser){ err("Entre com o Discord para enviar a inscrição. É por ele que a CORE entra em contato com você."); $("#dcEntrar")?.focus(); $("#dcBox")?.scrollIntoView({ block:"center", behavior:"smooth" }); return; }
+    if(discord.length < 2) return err("Informe o seu usuário do Discord. É por ele que a CORE entra em contato.", "fDiscord");
+    if(!turnos.length) return err("Marque pelo menos um horário em que você costuma jogar.");
+    if(!experiencia) return err("Selecione a opção que descreve a sua experiência.");
+    if(clipe && !/^https:\/\/[^\s/]+\.[^\s]{2,}/i.test(clipe)) return err("O link do clipe deve começar com https://. Se preferir, deixe o campo em branco.", "fClipe");
+    if(motivo.length < 30) return err("Escreva um pouco mais sobre o seu interesse na CORE (mínimo de 30 caracteres).", "fMotivo");
+    if(!$("#fAceite").checked) return err("Confirme a declaração para enviar a inscrição.");
+    if($("#fSite").value || Date.now() - aberto0 < 15000) return err("Revise as respostas e envie novamente em alguns segundos.");
+    if(!db) return err("Não foi possível conectar ao sistema. Verifique sua conexão e recarregue a página.");
+    const bt = $("#fEnviar"); bt.disabled = true; bt.innerHTML = `<span class="spin" aria-hidden="true"></span> Enviando inscrição`;
+    try{
+      const dados = { nome, passaporte, idade, discord, turnos, experiencia, clipe, motivo, status:"recebida", discordOk:false, criadoEm:F.serverTimestamp() };
+      if(dcUser && dcUser.username === discord) dados.discordId = dcUser.id;
+      const r = await F.addDoc(F.collection(db, "candidaturasCore"), dados);
+      try{ sessionStorage.removeItem("coreDc"); }catch(e){}
+      try{ const L = JSON.parse(localStorage.getItem("coreProtocolos") || "[]"); L.unshift(r.id); localStorage.setItem("coreProtocolos", JSON.stringify(L.slice(0, 5))); }catch(e){}
+      $("#formBox").innerHTML = `<div class="estado ok"><div class="ic">${ico("i-check")}</div><h3>Inscrição recebida</h3>
+        <p>${esc(nome.split(" ")[0])}, sua candidatura foi registrada. A CORE fará a análise e, se você for selecionado, entrará em contato pelo Discord.</p>
+        <div class="proto"><span>${esc(r.id)}</span><button class="btn" id="pCop" type="button">Copiar</button></div>
+        <p style="font-size:14px">Guarde este protocolo. Ele é necessário para consultar a situação da candidatura.</p></div>`;
+      $("#pCop").onclick = async () => { try{ await navigator.clipboard.writeText(r.id); $("#pCop").textContent = "Copiado"; }catch(e){ $("#pCop").textContent = "Selecione e copie"; } };
+      $("#aProto").value = r.id; ver(r.id);
+      $("#formBox").scrollIntoView({ behavior:"smooth", block:"center" });
+    }catch(e){
+      console.warn(e);
+      err(/permission/i.test(e.code || e.message) ? "A inscrição não foi aceita. Confira os dados ou verifique se o processo seletivo foi encerrado." : "Falha de conexão. Tente novamente em instantes.");
+      bt.disabled = false; bt.textContent = "Enviar inscrição";
+    }
+  });
+}
+
+// Acompanhamento por protocolo
+const ETAPAS = ["Recebida","Em análise","Avaliação prática","Resultado"];
+async function ver(id){
+  id = String(id || "").trim(); const box = $("#aRes");
+  const aviso = t => { box.innerHTML = `<div class="msg err">${esc(t)}</div>`; };
+  if(!/^[A-Za-z0-9]{6,30}$/.test(id)) return aviso("Protocolo inválido. Confira o número e tente novamente.");
+  if(!db) return aviso("Não foi possível conectar ao sistema. Recarregue a página.");
+  box.innerHTML = `<div class="st" style="color:var(--muted);display:flex;gap:10px;align-items:center"><span class="spin" aria-hidden="true"></span>Consultando…</div>`;
+  try{
+    const s = await F.getDoc(F.doc(db, "candidaturasCore", id));
+    if(!s.exists()) return aviso("Nenhuma candidatura encontrada com este protocolo.");
+    const c = s.data(), st = c.status, ord = { recebida:0, analise:1, teste:2, aprovado:3, reprovado:3 }[st] ?? 0;
+    const fim = st === "aprovado" ? ["ok","Aprovado"] : st === "reprovado" ? ["no","Não aprovado"] : null;
+    box.innerHTML = `<div class="st"><div class="st-top"><b>${esc(c.nome)}</b><span>ID ${esc(c.passaporte)} · Protocolo ${esc(id)}</span></div>
+      <div class="trilha">${ETAPAS.map((t, i) => { const ult = i === 3 && fim; const cls = ult ? fim[0] : i < ord ? "feito" : i === ord ? "atual" : "";
+        return `<div class="${cls}">${ult ? fim[1] : t}</div>`; }).join("")}</div>
+      ${st === "teste" ? `<div class="recado"><b>Você foi selecionado para a avaliação prática.</b>\nA CORE entrará em contato pelo Discord <b>${esc(c.discord)}</b> com as orientações.</div>` : ""}
+      ${c.retorno ? `<div class="recado"><b>Mensagem da CORE</b>\n${esc(c.retorno)}</div>` : ""}</div>`;
+  }catch(e){ console.warn(e); aviso("Não foi possível consultar agora. Tente novamente em instantes."); }
+}
+$("#aVer").addEventListener("click", () => ver($("#aProto").value));
+$("#aProto").addEventListener("keydown", e => { if(e.key === "Enter") ver($("#aProto").value); });
+try{ const L = JSON.parse(localStorage.getItem("coreProtocolos") || "[]"); if(L[0] && !$("#aProto").value) $("#aProto").value = L[0]; }catch(e){}
+</script>
+</body>
+</html>

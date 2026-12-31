@@ -1109,7 +1109,7 @@ const DIVS = [
 const PERMS_DIV = { ver:c => rankOf(c) >= 5, config:c => rankOf(c) >= 6 };
 const divCfg = id => ({ ...DIVS.find(d => d.id===id), ...(S.div?.cfg[id] || {}) });
 function divOuvir(){
-  S.div ||= { cfg:{}, minhas:[], todas:[], unsub:[], aba:"divisoes", filtro:"pendente", filtroDiv:"todas", aviso:new Set(), cands:[], edital:null, edFiltro:"recebida", edBusca:"" };
+  S.div ||= { cfg:{}, minhas:[], todas:[], unsub:[], aba:"divisoes", filtro:"pendente", filtroDiv:"todas", aviso:new Set(), cands:{ cot:[], core:[] }, edital:{ cot:null, core:null }, edDiv:"cot", edFiltro:"recebida", edBusca:"" };
   if(S.div.unsub.length) return;
   const me = auth.currentUser.uid, staff = PERMS_DIV.ver(S.perfil.cargo) && !ehMilitar(S.perfil);
   S.div.unsub.push(onSnapshot(collection(db,"divisoes"), q => { q.docs.forEach(d => S.div.cfg[d.id] = d.data()); if(S.page==="divisoes") render(); }, e => console.warn(e)));
@@ -1118,11 +1118,13 @@ function divOuvir(){
     S.div.todas = q.docs.map(d => ({ id:d.id, ...d.data() })).sort((a,b) => tsMs(b.criadoEm) - tsMs(a.criadoEm));
     divReenviarPendentes(); if(S.page==="divisoes") render(); }, e => console.warn(e)));
   if(staff){
-    S.div.unsub.push(onSnapshot(query(collection(db,"candidaturasCot"), orderBy("criadoEm","desc"), limit(500)), q => {
-      S.div.cands = q.docs.map(d => ({ id:d.id, ...d.data() })); edEnviarDiscord();
-      if(edAbrirPend){ const x = S.div.cands.find(c => c.id === edAbrirPend); if(x){ edAbrirPend = null; setTimeout(() => edAbrir(x), 50); } }
-      if(S.page==="divisoes" && !document.querySelector(".modal-bg")) render(); }, e => console.warn("candidaturasCot", e)));
-    S.div.unsub.push(onSnapshot(doc(db,"editais","cot"), d => { S.div.edital = d.exists() ? d.data() : null; if(S.page==="divisoes" && S.div.aba==="edital" && !document.querySelector(".modal-bg")) render(); }, e => console.warn(e)));
+    Object.keys(EDS).forEach(ed => {
+      S.div.unsub.push(onSnapshot(query(collection(db,EDS[ed].col), orderBy("criadoEm","desc"), limit(500)), q => {
+        S.div.cands[ed] = q.docs.map(d => ({ id:d.id, ...d.data(), _div:ed })); edEnviarDiscord(ed);
+        if(edAbrirPend){ const x = S.div.cands[ed].find(c => c.id === edAbrirPend); if(x){ edAbrirPend = null; S.div.edDiv = ed; render(); setTimeout(() => edAbrir(x), 50); } }
+        if(S.page==="divisoes" && !document.querySelector(".modal-bg")) render(); }, e => console.warn(EDS[ed].col, e)));
+      S.div.unsub.push(onSnapshot(doc(db,"editais",ed), d => { S.div.edital[ed] = d.exists() ? d.data() : null; if(S.page==="divisoes" && S.div.aba==="edital" && !document.querySelector(".modal-bg")) render(); }, e => console.warn(e)));
+    });
   }
 }
 function divParar(){ S.div.unsub.forEach(u => u()); S.div.unsub = []; }
@@ -1194,18 +1196,18 @@ async function divReenviarPendentes(){
   }
 }
 
-let edAbrirPend = new URLSearchParams(location.search).get("edital");
+let edAbrirPend = new URLSearchParams(location.search).get("edital"), edAbrirDiv = new URLSearchParams(location.search).get("ed");
 if(edAbrirPend) history.replaceState(null, "", location.pathname);
 function renderDivisoes(c){
   divOuvir();
-  if(edAbrirPend && PERMS_DIV.ver(S.perfil.cargo) && !ehMilitar(S.perfil)) S.div.aba = "edital";
+  if(edAbrirPend && PERMS_DIV.ver(S.perfil.cargo) && !ehMilitar(S.perfil)){ S.div.aba = "edital"; if(EDS[edAbrirDiv]){ S.div.edDiv = edAbrirDiv; edAbrirDiv = null; } }
   const p = S.perfil, staff = PERMS_DIV.ver(p.cargo) && !ehMilitar(p), cfgOk = PERMS_DIV.config(p.cargo) && !ehMilitar(p);
   const aba = staff ? S.div.aba : "divisoes";
   const pend = S.div.todas.filter(i => i.status==="pendente").length;
   const tabs = staff ? `<div class="tabs" style="margin-bottom:16px">
       <button class="tab ${aba==="divisoes"?"active":""}" data-dvaba="divisoes">🦍 Divisões</button>
       <button class="tab ${aba==="inscricoes"?"active":""}" data-dvaba="inscricoes">📋 Inscrições ${pend ? `<span class="pill">${pend}</span>` : ""}</button>
-      <button class="tab ${aba==="edital"?"active":""}" data-dvaba="edital">📜 Edital COT ${edNovas() ? `<span class="pill">${edNovas()}</span>` : ""}</button></div>` : "";
+      ${Object.keys(EDS).map(ed => `<button class="tab ${aba==="edital" && edAtual()===ed?"active":""}" data-dvaba="edital" data-ed="${ed}">📜 Edital ${EDS[ed].sigla} ${edNovas(ed) ? `<span class="pill">${edNovas(ed)}</span>` : ""}</button>`).join("")}</div>` : "";
   if(aba === "inscricoes"){ c.innerHTML = tabs + divInscricoesHTML(cfgOk); divLigar(c, cfgOk); return; }
   if(aba === "edital"){ c.innerHTML = tabs + edHTML(cfgOk); divLigar(c, cfgOk); edLigar(c, cfgOk); return; }
   c.innerHTML = `${tabs}
@@ -1254,7 +1256,7 @@ function divInscricoesHTML(cfgOk){
     </tbody></table></div>`}`;
 }
 function divLigar(c, cfgOk){
-  c.querySelectorAll("[data-dvaba]").forEach(b => b.onclick = () => { S.div.aba = b.dataset.dvaba; render(); });
+  c.querySelectorAll("[data-dvaba]").forEach(b => b.onclick = () => { S.div.aba = b.dataset.dvaba; if(b.dataset.ed && b.dataset.ed !== S.div.edDiv){ S.div.edDiv = b.dataset.ed; S.div.edFiltro = "recebida"; S.div.edBusca = ""; } render(); });
   c.querySelectorAll("[data-dvins]").forEach(b => b.onclick = () => divInscrever(b.dataset.dvins));
   c.querySelectorAll("[data-dvcfg]").forEach(b => b.onclick = () => divConfigurar(b.dataset.dvcfg));
   c.querySelectorAll("[data-dvcanc]").forEach(b => b.onclick = async () => {
@@ -1276,10 +1278,16 @@ function divLigar(c, cfgOk){
 const ED_ST = { recebida:["warn","📨 Nova"], analise:["info","🔎 Em análise"], teste:["info","🎯 Avaliação prática"], aprovado:["ok","✅ Aprovado"], reprovado:["bad","❌ Reprovado"] };
 const ED_EXP = { nunca:"Nunca foi policial no RP", outra_cidade:"Já foi policial em outra cidade", ja_brava:"Já foi policial na Brava", lado_crime:"Jogava do outro lado (ações)" };
 const ED_TURNO = { manha:"☀️ Manhã", tarde:"🌤️ Tarde", noite:"🌙 Noite", madrugada:"🦉 Madrugada" };
-const edNovas = () => (S.div?.cands || []).filter(c => c.status === "recebida").length;
-const edLink = () => location.origin + "/edital-cot.html";
+// Editais públicos de cada divisão (mesma estrutura; coleção, página e webhook próprios)
+const EDS = {
+  cot:  { sigla:"COT",  col:"candidaturasCot",  pagina:"/edital-cot.html",  logo:"/logo-cot.png",  emoji:"🦍" },
+  core: { sigla:"CORE", col:"candidaturasCore", pagina:"/edital-core.html", logo:"/logo-core.png", emoji:"🐕" },
+};
+const edAtual = () => EDS[S.div?.edDiv] ? S.div.edDiv : "cot";
+const edNovas = (ed = edAtual()) => (S.div?.cands?.[ed] || []).filter(c => c.status === "recebida").length;
+const edLink = (ed = edAtual()) => location.origin + EDS[ed].pagina;
 function edHTML(cfgOk){
-  const L0 = S.div.cands || [], cfg = S.div.edital || {}, aberto = cfg.aberto !== false;
+  const ed = edAtual(), E = EDS[ed], L0 = S.div.cands[ed] || [], cfg = S.div.edital[ed] || {}, aberto = cfg.aberto !== false;
   const conta = k => L0.filter(c => c.status === k).length;
   const f = S.div.edFiltro, q = (S.div.edBusca || "").trim().toLowerCase();
   const L = L0.filter(c => (f === "todas" || c.status === f) && (!q || `${c.nome} ${c.passaporte} ${c.discord} ${c.id}`.toLowerCase().includes(q)));
@@ -1290,12 +1298,12 @@ function edHTML(cfgOk){
   const botoes = c => ({ recebida:[["analise","🔎 Analisar",""]], analise:[["teste","🎯 Chamar p/ avaliação","ok"],["reprovado","Reprovar","bad"]],
     teste:[["aprovado","✅ Aprovar","ok"],["reprovado","Reprovar","bad"]], aprovado:[["teste","Voltar etapa",""]], reprovado:[["analise","Reabrir",""]] }[c.status] || []);
   return `<div class="card ed-topo">
-      <div style="display:flex;gap:14px;align-items:center;flex:1;min-width:260px"><img src="/logo-cot.png" alt="" style="width:54px;height:54px">
-        <div><div style="font-weight:800;font-size:16px">Edital COT <span class="badge ${aberto?"ok":"bad"}" style="margin-left:6px">${aberto?"● Inscrições abertas":"🔒 Encerrado"}</span></div>
+      <div style="display:flex;gap:14px;align-items:center;flex:1;min-width:260px"><img src="${E.logo}" alt="" style="width:54px;height:54px">
+        <div><div style="font-weight:800;font-size:16px">Edital ${E.sigla} <span class="badge ${aberto?"ok":"bad"}" style="margin-left:6px">${aberto?"● Inscrições abertas":"🔒 Encerrado"}</span></div>
         <div class="muted" style="font-size:12.5px">Página pública para quem está fora da polícia. ${cfg.vagas ? `${cfg.vagas} vagas` : "Vagas sem número"} · ${cfg.prazo ? `até ${esc(cfg.prazo)}` : "sem data de encerramento"}</div></div></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn sm" id="edCopiar">🔗 Copiar link</button>
-        <a class="btn sm" href="/edital-cot.html" target="_blank" rel="noopener">↗ Abrir edital</a>
+        <a class="btn sm" href="${E.pagina}" target="_blank" rel="noopener">↗ Abrir edital</a>
         ${cfgOk ? `<button class="btn sm primary" id="edCfg">⚙️ Configurar edital</button>` : ""}</div></div>
     <div class="ed-kpis">${[["recebida","Novas"],["analise","Em análise"],["teste","Avaliação prática"],["aprovado","Aprovados"],["reprovado","Reprovados"]].map(([k,t]) => `<div class="${k}"><b>${conta(k)}</b><span>${t}</span></div>`).join("")}</div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0">
@@ -1320,17 +1328,17 @@ function edHTML(cfgOk){
             <button class="btn sm bad" data-eddel="${esc(c.id)}" title="Excluir candidatura">🗑</button></span></div></div>`; }).join("")}</div>`}`;
 }
 function edLigar(c, cfgOk){
-  const ach = id => (S.div.cands || []).find(x => x.id === id);
+  const ach = id => (S.div.cands[edAtual()] || []).find(x => x.id === id);
   c.querySelectorAll("[data-edf]").forEach(b => b.onclick = () => { S.div.edFiltro = b.dataset.edf; render(); });
   const bu = $("#edBusca"); if(bu) bu.oninput = e => { S.div.edBusca = e.target.value; const pos = e.target.selectionStart; render(); const n = $("#edBusca"); if(n){ n.focus(); n.setSelectionRange(pos, pos); } };
   const cp = $("#edCopiar"); if(cp) cp.onclick = () => { navigator.clipboard?.writeText(edLink()); toast("Link do edital copiado."); };
-  const cf = $("#edCfg"); if(cf) cf.onclick = edConfigurar;
+  const cf = $("#edCfg"); if(cf) cf.onclick = () => edConfigurar(edAtual());
   c.querySelectorAll("[data-edst]").forEach(b => b.onclick = () => edMudar(ach(b.dataset.edst), b.dataset.st));
   c.querySelectorAll("[data-edmsg]").forEach(b => b.onclick = () => edMudar(ach(b.dataset.edmsg), null));
   c.querySelectorAll("[data-edver]").forEach(b => b.onclick = () => edAbrir(ach(b.dataset.edver)));
   c.querySelectorAll("[data-eddel]").forEach(b => b.onclick = async () => {
     const x = ach(b.dataset.eddel); if(!x || !confirm(`Excluir a candidatura de ${x.nome} (ID ${x.passaporte})? Isso não pode ser desfeito.`)) return;
-    try{ await deleteDoc(doc(db,"candidaturasCot",x.id)); await log("Candidatura do edital COT excluída", null, `${x.nome} (${x.passaporte})`); toast("Candidatura excluída."); }catch(e){ toast(errMsg(e), true); } });
+    try{ await deleteDoc(doc(db,EDS[x._div].col,x.id)); await log(`Candidatura do edital ${EDS[x._div].sigla} excluída`, null, `${x.nome} (${x.passaporte})`); toast("Candidatura excluída."); }catch(e){ toast(errMsg(e), true); } });
 }
 // Ficha completa da candidatura, com o clipe tocando ali mesmo
 function edAbrir(x){
@@ -1358,8 +1366,8 @@ function edAbrir(x){
 // Muda a etapa (ou só o recado, quando st é null) — o candidato vê tudo ao consultar o protocolo
 function edMudar(x, st){
   if(!x) return;
-  const novo = st || x.status, t = ED_ST[novo]?.[1] || novo;
-  const sug = { teste:"Você foi selecionado para a avaliação prática. A COT vai entrar em contato pelo Discord com dia e horário.", aprovado:"Você foi aprovado e ingressa na COT como Probatório. Procure a COT no Discord para os próximos passos.", reprovado:"" }[novo] ?? "";
+  const novo = st || x.status, t = ED_ST[novo]?.[1] || novo, E = EDS[x._div] || EDS.cot;
+  const sug = { teste:`Você foi selecionado para a avaliação prática. A ${E.sigla} vai entrar em contato pelo Discord com dia e horário.`, aprovado:`Você foi aprovado e ingressa na ${E.sigla} como Probatório. Procure a ${E.sigla} no Discord para os próximos passos.`, reprovado:"" }[novo] ?? "";
   const m = modal(`<h3>${st ? `Mover para ${t}` : "💬 Recado para o candidato"}</h3>
     <p class="muted" style="margin:4px 0 12px">${esc(x.nome)} · ID ${esc(x.passaporte)}. O candidato lê este recado na página do edital, usando o protocolo.</p>
     <div class="field"><label>Recado ${novo === "reprovado" ? "(motivo, obrigatório)" : "(opcional)"}</label><textarea class="input" id="edRet" maxlength="400" rows="4">${esc(st ? (x.retorno && !sug ? x.retorno : sug) : (x.retorno || ""))}</textarea></div>
@@ -1369,23 +1377,23 @@ function edMudar(x, st){
     const retorno = $("#edRet",m).value.trim();
     if(novo === "reprovado" && retorno.length < 5) return toast("Escreva o motivo para o candidato.", true);
     try{
-      await updateDoc(doc(db,"candidaturasCot",x.id), { status:novo, retorno, avaliadoPor:S.perfil.nome, avaliadoPorUid:auth.currentUser.uid, avaliadoEm:serverTimestamp() });
-      if(st) await log("Edital COT: candidatura movida", null, `${x.nome} (${x.passaporte}) → ${t}`);
+      await updateDoc(doc(db,E.col,x.id), { status:novo, retorno, avaliadoPor:S.perfil.nome, avaliadoPorUid:auth.currentUser.uid, avaliadoEm:serverTimestamp() });
+      if(st) await log(`Edital ${E.sigla}: candidatura movida`, null, `${x.nome} (${x.passaporte}) → ${t}`);
       toast(st ? `${x.nome}: ${t}.` : "Recado salvo."); m.remove();
     }catch(e){ toast(errMsg(e), true); }
   };
 }
-async function edConfigurar(){
-  const c = S.div.edital || {};
-  let hook = ""; try{ hook = (await getDoc(doc(db,"editaisHook","cot"))).data()?.url || ""; }catch(e){}
+async function edConfigurar(ed){
+  const E = EDS[ed], c = S.div.edital[ed] || {};
+  let hook = ""; try{ hook = (await getDoc(doc(db,"editaisHook",ed))).data()?.url || ""; }catch(e){}
   const pad = ["**Comunicação** objetiva no rádio","**Trabalho em equipe** e respeito à hierarquia","**Tomada de decisão** e adaptação durante a ocorrência","**Disponibilidade** nos horários de maior movimento","Microfone funcionando e **Discord** ativo","Respeito às **regras da cidade** e qualidade de RP"].join("\n");
-  const m = modal(`<h3>⚙️ Configurar edital COT</h3>
+  const m = modal(`<h3>⚙️ Configurar edital ${E.sigla}</h3>
     <label class="check" style="margin:10px 0 4px"><input type="checkbox" id="ecAb" ${c.aberto !== false ? "checked" : ""}> <span><b>Inscrições abertas</b> (desmarque para encerrar o edital)</span></label>
     <div class="row2" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
       <div class="field"><label>Vagas <small class="muted">(0 = não mostrar)</small></label><input class="input" id="ecVagas" inputmode="numeric" maxlength="3" value="${esc(c.vagas || "")}"></div>
       <div class="field"><label>Inscrições até <small class="muted">(ex.: 15/01)</small></label><input class="input" id="ecPrazo" maxlength="24" value="${esc(c.prazo || "")}"></div></div>
     <div class="field"><label>Requisitos <small class="muted">(um por linha · **texto** fica em destaque)</small></label><textarea class="input" id="ecReq" rows="7" maxlength="1500">${esc(c.requisitos || pad)}</textarea></div>
-    <div class="field"><label>Webhook do Discord da COT <small class="muted">(canal onde chegam as candidaturas do edital)</small></label>
+    <div class="field"><label>Webhook do Discord da ${E.sigla} <small class="muted">(canal onde chegam as candidaturas do edital)</small></label>
       <input class="input" id="ecHook" type="password" autocomplete="off" placeholder="https://discord.com/api/webhooks/…" value="${esc(hook)}">
       <div class="muted" style="font-size:11.5px;margin-top:4px">${hook ? "✅ Configurado. Cole outro para trocar ou apague para desligar." : "No Discord: canal → Editar canal → Integrações → Webhooks → Copiar URL."}</div></div>
     <div class="foot"><button class="btn" id="cancel">Cancelar</button><button class="btn primary" id="ok">Salvar edital</button></div>`);
@@ -1395,27 +1403,28 @@ async function edConfigurar(){
     try{
       const u = $("#ecHook",m).value.trim();
       if(u && !/^https:\/\/(discord|discordapp)\.com\/api\/webhooks\/\d+\/[\w-]+$/.test(u)) return toast("Webhook inválido: copie a URL completa do webhook do Discord.", true);
-      await setDoc(doc(db,"editais","cot"), { aberto, vagas:Math.max(0, Math.min(999, vagas)), prazo:$("#ecPrazo",m).value.trim(), requisitos:$("#ecReq",m).value.trim(), atualizadoPor:S.perfil.nome, atualizadoEm:serverTimestamp() });
-      if(u !== hook){ await setDoc(doc(db,"editaisHook","cot"), { url:u, atualizadoPor:S.perfil.nome, atualizadoEm:serverTimestamp() }); S.div.aviso.forEach(k => k.startsWith("ed:") && S.div.aviso.delete(k)); edEnviarDiscord(); }
-      await log("Edital COT configurado", null, aberto ? "inscrições abertas" : "edital encerrado");
+      await setDoc(doc(db,"editais",ed), { aberto, vagas:Math.max(0, Math.min(999, vagas)), prazo:$("#ecPrazo",m).value.trim(), requisitos:$("#ecReq",m).value.trim(), atualizadoPor:S.perfil.nome, atualizadoEm:serverTimestamp() });
+      if(u !== hook){ await setDoc(doc(db,"editaisHook",ed), { url:u, atualizadoPor:S.perfil.nome, atualizadoEm:serverTimestamp() }); S.div.aviso.forEach(k => k.startsWith("ed:") && S.div.aviso.delete(k)); edEnviarDiscord(ed); }
+      await log(`Edital ${E.sigla} configurado`, null, aberto ? "inscrições abertas" : "edital encerrado");
       toast("Edital salvo."); m.remove();
     }catch(e){ toast(errMsg(e), true); }
   };
 }
 // Leva cada candidatura nova ao canal da COT no Discord (mesmo webhook das inscrições da COT). Quem estiver com o painel aberto envia.
-async function edEnviarDiscord(){
-  const L = (S.div.cands || []).filter(c => !c.discordOk && Date.now() - tsMs(c.criadoEm) < 3*86400e3 && !S.div.aviso.has("ed:" + c.id));
+async function edEnviarDiscord(ed = "cot"){
+  const E = EDS[ed];
+  const L = (S.div.cands[ed] || []).filter(c => !c.discordOk && Date.now() - tsMs(c.criadoEm) < 3*86400e3 && !S.div.aviso.has("ed:" + c.id));
   if(!L.length) return;
-  let url = ""; try{ url = (await getDoc(doc(db,"editaisHook","cot"))).data()?.url || ""; }catch(e){ return; }
+  let url = ""; try{ url = (await getDoc(doc(db,"editaisHook",ed))).data()?.url || ""; }catch(e){ return; }
   if(!url) return;
-  const logo = location.origin + "/logo-cot.png";
+  const logo = location.origin + E.logo, nomeBot = `Edital ${E.sigla} · GIP`;
   for(const c of L){
     S.div.aviso.add("ed:" + c.id);
-    const ref = doc(db,"candidaturasCot",c.id);
+    const ref = doc(db,E.col,c.id);
     try{
       const peguei = await runTransaction(db, async tx => { const d = await tx.get(ref); if(!d.exists() || d.data().discordOk) return false; tx.update(ref, { discordOk:true }); return true; });
       if(!peguei) continue;
-      const temClipe = divLinkOk(c.clipe), abrir = `${location.origin}/?edital=${encodeURIComponent(c.id)}`;
+      const temClipe = divLinkOk(c.clipe), abrir = `${location.origin}/?edital=${encodeURIComponent(c.id)}${ed === "cot" ? "" : `&ed=${ed}`}`;
       const urlBotoes = url + (url.includes("?") ? "&" : "?") + "with_components=true&wait=true";
       const botoes = [{ type:2, style:5, label:"Analisar no Sistema GIP", url:abrir }];
       if(c.discordId && /^\d{17,20}$/.test(c.discordId)) botoes.push({ type:2, style:5, label:"Perfil no Discord", url:`https://discord.com/users/${c.discordId}` });
@@ -1426,32 +1435,32 @@ async function edEnviarDiscord(){
       const quando = Math.floor((tsMs(c.criadoEm) || Date.now()) / 1000);
       const motivo = String(c.motivo||"—").slice(0, 1200).split("\n").map(l => `> ${l}`).join("\n");
       // Visual novo do Discord (Components V2): painel com faixa azul, brasão, blocos e botões
-      const v2 = { username:"Edital COT · GIP", avatar_url:logo, flags:32768, allowed_mentions:{ parse:[] }, components:[{ type:17, accent_color:0x0066ff, components:[
-        { type:9, components:[ { type:10, content:`-# 🦍  EDITAL COT · NOVA CANDIDATURA\n# ${linha(c.nome)}\n-# Recebida <t:${quando}:F> · <t:${quando}:R>` } ], accessory:{ type:11, media:{ url:logo }, description:"COT" } },
+      const v2 = { username:nomeBot, avatar_url:logo, flags:32768, allowed_mentions:{ parse:[] }, components:[{ type:17, accent_color:0x0066ff, components:[
+        { type:9, components:[ { type:10, content:`-# ${E.emoji}  EDITAL ${E.sigla} · NOVA CANDIDATURA\n# ${linha(c.nome)}\n-# Recebida <t:${quando}:F> · <t:${quando}:R>` } ], accessory:{ type:11, media:{ url:logo }, description:E.sigla } },
         { type:14, divider:true, spacing:1 },
         { type:10, content:`🪪 **ID** \`${c.passaporte}\`　·　🎂 **Idade** ${c.idade} anos　·　💬 **Discord** ${dcTxt}` },
         { type:10, content:`🕒 **Horários** ${horarios}\n🧭 **Experiência** ${ED_EXP[c.experiencia] || c.experiencia || "—"}\n🎬 **Clipe** ${temClipe ? "logo abaixo deste cartão" : "não enviou"}` },
         { type:14, divider:true, spacing:1 },
-        { type:10, content:`### 📝 Por que quer entrar na COT\n${motivo}` },
+        { type:10, content:`### 📝 Por que quer entrar na ${E.sigla}\n${motivo}` },
         { type:14, divider:true, spacing:2 },
         { type:1, components:botoes },
-        { type:10, content:`-# Protocolo \`${c.id}\` · Sistema GIP · Divisões Táticas → Edital COT` } ] }] };
+        { type:10, content:`-# Protocolo \`${c.id}\` · Sistema GIP · Divisões Táticas → Edital ${E.sigla}` } ] }] };
       // Formato clássico, usado se o Discord recusar o novo
-      const classico = { username:"Edital COT · GIP", avatar_url:logo, allowed_mentions:{ parse:[] },
-        embeds:[{ color:0x0066ff, author:{ name:"NOVA CANDIDATURA · EDITAL COT", icon_url:logo }, title:c.nome, url:abrir, thumbnail:{ url:logo },
+      const classico = { username:nomeBot, avatar_url:logo, allowed_mentions:{ parse:[] },
+        embeds:[{ color:0x0066ff, author:{ name:`NOVA CANDIDATURA · EDITAL ${E.sigla}`, icon_url:logo }, title:c.nome, url:abrir, thumbnail:{ url:logo },
           fields:[
             { name:"ID", value:`\`${c.passaporte}\``, inline:true }, { name:"Idade", value:`${c.idade} anos`, inline:true }, { name:"Discord", value:dcTxt.slice(0,100) || "—", inline:true },
             { name:"Horários", value:horarios, inline:true },
             { name:"Experiência", value:ED_EXP[c.experiencia] || c.experiencia || "—", inline:true },
             { name:"Clipe", value: temClipe ? "Logo abaixo" : "Não enviou", inline:true },
-            { name:"Por que quer entrar na COT", value:String(c.motivo||"—").slice(0, 1000) } ],
+            { name:`Por que quer entrar na ${E.sigla}`, value:String(c.motivo||"—").slice(0, 1000) } ],
           footer:{ text:`Protocolo ${c.id} · Sistema GIP`, icon_url:location.origin + "/logo-gip.png" }, timestamp:new Date().toISOString() }],
         components:[{ type:1, components:botoes }] };
       const enviar = corpo => fetch(urlBotoes, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(corpo) });
       let r = await enviar(v2);
       if(!r.ok && r.status === 400){ console.warn("Discord recusou o cartão novo; usando o clássico", await r.text().catch(() => "")); r = await enviar(classico); }
       // O link sozinho numa mensagem própria faz o Discord mostrar o player (YouTube, Streamable, Twitch, Medal…)
-      if(r.ok && temClipe) await fetch(url, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ username:"Edital COT · GIP", avatar_url:logo, content:c.clipe }) }).catch(() => {});
+      if(r.ok && temClipe) await fetch(url, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ username:nomeBot, avatar_url:logo, content:c.clipe }) }).catch(() => {});
       if(!r.ok) throw new Error("discord " + r.status);
     }catch(e){ console.warn("edital → discord", e); try{ await updateDoc(ref, { discordOk:false }); }catch(_){} }
   }

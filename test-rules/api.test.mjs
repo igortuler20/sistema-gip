@@ -142,7 +142,20 @@ const casosEdital = [
   caso("edital: Sub apaga candidatura", "ALLOW", "sub", "delete", "candidaturasCot/c1", { atual:cand }),
   caso("edital: visitante NÃO apaga", "DENY", null, "delete", "candidaturasCot/c1", { atual:cand }),
 ];
-const casos = [...casosEdital, ...casosApoio,
+const coreSem = mock("exists", "editais/core", false), coreFech = [mock("exists", "editais/core", true), mock("get", "editais/core", { data:{ aberto:false } })];
+const casosCore = [
+  caso("edital CORE: candidato sem conta envia", "ALLOW", null, "create", "candidaturasCore/c1", { novo:cand, mocks:[coreSem] }),
+  caso("edital CORE: NÃO envia com edital fechado", "DENY", null, "create", "candidaturasCore/c1", { novo:cand, mocks:coreFech }),
+  caso("edital CORE: fechar a COT não fecha a CORE", "ALLOW", null, "create", "candidaturasCore/c1", { novo:cand, mocks:[...edFech, coreSem] }),
+  caso("edital CORE: NÃO nasce aprovado", "DENY", null, "create", "candidaturasCore/c1", { novo:{ ...cand, status:"aprovado" }, mocks:[coreSem] }),
+  caso("edital CORE: visitante NÃO lista", "DENY", null, "list", "candidaturasCore/c1", { atual:cand }),
+  caso("edital CORE: Sub lista e analisa", "ALLOW", "sub", "list", "candidaturasCore/c1", { atual:cand }),
+  caso("edital CORE: qualquer um lê a configuração", "ALLOW", null, "get", "editais/core", { atual:{ aberto:true } }),
+  caso("edital CORE: Sub configura", "ALLOW", "sub", "update", "editais/core", { novo:{ aberto:true, vagas:5, prazo:"20/01", requisitos:"Ter mic", atualizadoPor:"Sub", atualizadoEm:"t" }, atual:{ aberto:false } }),
+  caso("edital CORE: Instrutor NÃO configura", "DENY", "inst", "update", "editais/core", { novo:{ aberto:true }, atual:{ aberto:false } }),
+  caso("edital: edital inventado NÃO existe", "DENY", null, "get", "editais/xyz", { atual:{ aberto:true } }),
+];
+const casos = [...casosEdital, ...casosCore, ...casosApoio,
   caso("prova: salva tentativas de print e navegador", "ALLOW", "mil", "update", "solicitacoes/s1", { novo:{ ...emAnd, respostas:[0,1,2], tentativasPrint:2, navegador:"Google Chrome 131" }, atual:emAnd }),
   caso("prova: navegador gigante recusado", "DENY", "mil", "update", "solicitacoes/s1", { novo:{ ...emAnd, respostas:[0,1,2], navegador:"x".repeat(300) }, atual:emAnd }),
   caso("divisão: militar se inscreve na COT", "ALLOW", "mil", "create", "inscricoesDivisao/cot_mil", { novo:ins, mocks:[cotSemCfg] }),
