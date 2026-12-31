@@ -1104,7 +1104,7 @@ async function backupCompleto(prog){
    ===================================================================== */
 const DIVS = [
   { id:"cot",  sigla:"COT",  logo:"/logo-cot.png", nome:"", descricao:"Divisão tática com foco em ações pequenas.", aberta:true },
-  { id:"core", sigla:"CORE", logo:"",              nome:"", descricao:"Em breve.", aberta:false },
+  { id:"core", sigla:"CORE", logo:"/logo-core.png", nome:"", descricao:"Em breve.", aberta:false },
 ];
 const PERMS_DIV = { ver:c => rankOf(c) >= 5, config:c => rankOf(c) >= 6 };
 const divCfg = id => ({ ...DIVS.find(d => d.id===id), ...(S.div?.cfg[id] || {}) });
