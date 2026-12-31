@@ -12,6 +12,7 @@
 <link rel="icon" href="/logo-core.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#08090B">
 <style>
 @font-face{font-family:Anton;src:url(/fonts/anton.woff) format("woff");font-display:swap}
 :root{
@@ -298,6 +299,130 @@ footer img{width:34px;height:34px}
 .rv{opacity:0;transform:translateY(24px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
 .rv.vis{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+
+/* ===================== TEMA CORE — visual próprio (escuro grafite + vermelho) ===================== */
+@font-face{font-family:"Chakra Petch";src:url(/fonts/chakra-700.woff) format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:"Chakra Petch";src:url(/fonts/chakra-600.woff) format("woff");font-weight:600;font-display:swap}
+@font-face{font-family:"JB Mono";src:url(/fonts/jbmono.woff) format("woff");font-weight:100 800;font-display:swap}
+:root{
+  --bg:#08090B; --bg2:#0C0E11; --ink:#101317; --ink2:#161A20; --line:#21262E; --line2:#2C333D;
+  --blue:#E3262E; --blue-d:#B81C23; --blue-l:#FF8A8F; --blue2:#FF4D54;
+  --red:#E3262E; --steel:#8FA0B5; --azul:#2F7BFF;
+  --text:#F2F3F5; --soft:#BCC3CC; --muted:#7A838F; --r:4px;
+  --corte:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%);
+  --corte-b:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);
+}
+body{background:var(--bg);background-image:radial-gradient(#ffffff06 1px,transparent 1.2px);background-size:22px 22px}
+::selection{background:var(--red);color:#fff}
+h1,h2,.bar .id b,.ficha dd,.origens h3,.estrutura h3,.cargo h3,.etapa::before,.estado h3,.capa-txt b,.faixa div,.selo div{font-family:"Chakra Petch",Anton,Impact,sans-serif;font-weight:700}
+h2{letter-spacing:-.01em;line-height:1;font-size:clamp(32px,4.2vw,52px);overflow-wrap:break-word}
+h2 em,h1 span{color:var(--red);text-shadow:none}
+.eyebrow{font-family:"JB Mono",ui-monospace,monospace;font-weight:600;letter-spacing:.14em;color:var(--blue2);font-size:12.5px}
+section{counter-increment:sec}
+.eyebrow::before{content:counter(sec,decimal-leading-zero) " //";width:auto;height:auto;background:none;color:var(--muted);letter-spacing:.06em}
+.hero .eyebrow::before{content:"//"}
+:focus-visible{outline-color:var(--red);border-radius:0}
+/* botões com cantos cortados */
+.btn{border-radius:0;clip-path:var(--corte-b);font-family:"JB Mono",ui-monospace,monospace;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:13.5px;background:var(--ink2);border-color:var(--line2)}
+.btn.pri{background:var(--red);border-color:var(--red);box-shadow:none}
+.btn.pri:hover{background:#FF3B42}
+.btn:hover{border-color:var(--red)}
+.btn.dc{background:#5865f2;border-color:#5865f2}
+/* barra superior */
+.bar.solid{background:#08090Bf0;border-color:var(--line)}
+.bar .id b{font-size:22px;letter-spacing:3px}
+.bar .id span{font-family:"JB Mono",monospace;font-size:10.5px}
+.bar nav a.lk{font-family:"JB Mono",monospace;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em}
+/* hero */
+.hero{background:radial-gradient(ellipse 55% 60% at 80% 45%,#e3262e26,transparent 65%),linear-gradient(180deg,#0b0d10,var(--bg));align-items:center}
+.hero::before{background:repeating-linear-gradient(0deg,#ffffff07 0 1px,transparent 1px 4px);-webkit-mask:linear-gradient(180deg,#000,transparent 85%);mask:linear-gradient(180deg,#000,transparent 85%);opacity:.5}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:repeating-linear-gradient(-45deg,var(--red) 0 14px,transparent 14px 28px);opacity:.9}
+.hero-bg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;overflow:hidden}
+.hero-bg span{font-family:"Chakra Petch",Impact,sans-serif;font-weight:700;font-size:min(34vw,520px);line-height:1;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1.5px #ffffff10;transform:translate(8%,4%)}
+.hud{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:26px}
+.hud span{font-family:"JB Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);border:1px solid var(--line2);background:#ffffff05;padding:5px 9px}
+.hud span.r{color:#fff;background:var(--red);border-color:var(--red)}
+.hero h1{margin:16px 0 22px;line-height:.9}
+.hero h1 small{display:block;line-height:1.15;font-size:clamp(22px,2.4vw,32px);color:var(--soft);letter-spacing:.02em;margin-bottom:10px;font-weight:600}
+.hero h1 span{display:block;font-size:clamp(96px,14vw,196px);letter-spacing:-.03em;line-height:.85;color:#fff;position:relative;text-shadow:4px 0 0 var(--red),-3px 0 0 #2f7bff66}
+.hero .lead{color:var(--soft)}
+.ficha{border-radius:0;background:#0c0e11d9;border-color:var(--line2);clip-path:var(--corte)}
+.ficha dt{font-family:"JB Mono",monospace;font-weight:600}
+.ficha dd{font-size:24px;letter-spacing:.02em}
+.dot{border-radius:0;width:9px;height:9px;transform:rotate(45deg)}
+.brasao::before{inset:2%;border:0;border-radius:50%;background:repeating-conic-gradient(from 0deg,#ffffff10 0 1deg,transparent 1deg 10deg);-webkit-mask:radial-gradient(circle,transparent 62%,#000 63%,#000 66%,transparent 67%);mask:radial-gradient(circle,transparent 62%,#000 63%,#000 66%,transparent 67%);animation:gira 80s linear infinite}
+.brasao::after{inset:-4%;border:1px solid #e3262e33}
+.radar{position:absolute;inset:-4%;border-radius:50%;background:conic-gradient(from 0deg,#e3262e55,transparent 22%,transparent);animation:gira 5s linear infinite;-webkit-mask:radial-gradient(circle,#000 69%,transparent 70%);mask:radial-gradient(circle,#000 69%,transparent 70%)}
+.brasao img{filter:drop-shadow(0 30px 60px #000) drop-shadow(0 0 40px #e3262e44);animation:none}
+.mira i{border-color:var(--red);border-width:3px}
+.leitura{position:absolute;left:4%;right:4%;bottom:-8%;display:flex;justify-content:space-between;font-family:"JB Mono",monospace;font-size:11px;letter-spacing:.14em;color:var(--muted)}
+.leitura span:last-child{color:var(--red);animation:pisca 1.4s steps(2) infinite}
+@keyframes pisca{50%{opacity:.25}}
+@media(max-width:560px){.ficha dd{font-size:19px}.ficha div{padding:12px 16px}.ficha{clip-path:none}}
+@media(max-width:900px){.hero-bg span{font-size:44vw;transform:translate(0,-18%)}.leitura{display:none}.hero h1 span{font-size:clamp(84px,26vw,140px)}}
+/* faixa: reta, preta e vermelha (em vez da faixa azul inclinada) */
+.faixa-box{margin:0;padding:0}
+.faixa{transform:none;background:#0c0e11;border-block:1px solid var(--line2);box-shadow:none}
+.faixa div{font-family:"JB Mono",monospace;font-weight:700;font-size:14px;letter-spacing:.18em;padding:14px 0;color:var(--soft)}
+.faixa span::after{content:"■";color:var(--red);opacity:1;font-size:10px;vertical-align:2px}
+/* vídeo */
+.tela{border-radius:0;clip-path:var(--corte);box-shadow:none;outline:1px solid var(--line2);outline-offset:-1px}
+.tela-hud{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;justify-content:space-between;padding:14px 20px;pointer-events:none;font-family:"JB Mono",monospace;font-size:12px;font-weight:700;letter-spacing:.14em}
+.tela-hud i{font-style:normal;color:#fff;background:#000000a0;padding:4px 8px}
+.tela-hud i:first-child{color:#fff;background:var(--red);animation:pisca 1.4s steps(2) infinite}
+.play{border-radius:0;background:var(--red);clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);box-shadow:none}
+.play::before{display:none}
+.capa-txt span{border-radius:0;font-family:"JB Mono",monospace}
+/* blocos e cartões */
+section.alt{background:linear-gradient(180deg,#0c0e11,var(--bg))}
+.linha{border-radius:0;border-left:3px solid var(--red);clip-path:var(--corte)}
+.linha:hover{border-color:var(--red);box-shadow:none;background:var(--ink2)}
+.linha .ico{border-radius:0;background:#e3262e14;border-color:#e3262e55;color:var(--blue-l)}
+.origens div{border-radius:0;background:var(--ink);clip-path:var(--corte)}
+.origens div::before{height:2px;background:var(--red)}
+.origens div:hover{border-color:#e3262e88}
+.criterios li{border-radius:0}
+.criterios li::before{border-radius:0}
+.marcos{border-left-style:dashed}
+.marco::before{border-radius:0;transform:rotate(45deg);box-shadow:0 0 0 4px #e3262e22}
+.nota{border-radius:0;border-color:#e3262e55;background:linear-gradient(135deg,#e3262e17,#e3262e05)}
+.estrutura > div{border-radius:0;clip-path:var(--corte)}
+.estrutura .vtr{border-color:#e3262e66;background:radial-gradient(ellipse 60% 90% at 85% 50%,#e3262e26,transparent 65%),linear-gradient(120deg,#0a0b0d,#16181d);box-shadow:none}
+.estrutura .tag{font-family:"JB Mono",monospace}
+.vtr-chips span{border-radius:0}
+.giro{border-radius:0;background:radial-gradient(ellipse 75% 65% at 50% 62%,#3a1013,#0b0c0f 70%,#060708);box-shadow:none;outline:1px solid #e3262e44}
+.giro .chao{background:radial-gradient(ellipse at center,#e3262e55,#e3262e14 45%,transparent 70%);box-shadow:inset 0 0 0 1px #e3262e55}
+.giro-dica{border-radius:0;font-family:"JB Mono",monospace}
+.giro-pts i{border-radius:0}
+.grupo{border-radius:0;clip-path:var(--corte)}
+.grupo:nth-child(3){background:linear-gradient(180deg,#e3262e12,var(--ink) 55%);border-color:#e3262e44}
+.grupo:nth-child(4){background:linear-gradient(180deg,#e3262e26,#16090a 60%);border-color:var(--red);box-shadow:none}
+.grupo > span{font-family:"JB Mono",monospace;font-weight:600}
+.cargo h3 small{border-radius:0}
+.etapa{border-radius:0;clip-path:var(--corte)}
+.etapa::before{color:transparent;-webkit-text-stroke:1.5px var(--red);font-size:54px}
+.etapa::after{background:linear-gradient(90deg,var(--red),transparent)}
+.form-sec{background:radial-gradient(ellipse 60% 50% at 70% 0%,#e3262e18,transparent 70%),var(--bg)}
+.aside li svg{border-radius:0}
+.form-box{border-radius:0;clip-path:var(--corte);background:linear-gradient(180deg,#121519,#0e1014);box-shadow:none;border-top:3px solid var(--red)}
+legend{font-family:"JB Mono",monospace;font-weight:700}
+.in{border-radius:0;background:#0a0b0e}
+.in:focus{border-color:var(--red);box-shadow:0 0 0 3px #e3262e26}
+.opcoes span{border-radius:0}
+.opcoes input:checked + span{background:var(--red);border-color:var(--red);box-shadow:none}
+.radios span{border-radius:0}
+.radios span::before{border-radius:0}
+.radios input:checked + span{background:#e3262e12}
+.dc-box{border-radius:0}
+.msg{border-radius:0}
+.enviar{border-radius:0}
+.proto{border-radius:0;border-color:var(--red)}
+.st,.trilha div,.recado{border-radius:0}
+.trilha .feito{border-color:#e3262e66;color:#ffd0d2;background:#e3262e10}
+.trilha .atual{border-color:var(--red);background:#e3262e22;box-shadow:0 0 0 3px #e3262e22}
+details{border-radius:0}
+details[open]{border-color:#e3262e55}
+footer{border-top:3px solid var(--red)}
 </style>
 </head>
 <body>
@@ -323,10 +448,11 @@ footer img{width:34px;height:34px}
 </div></header>
 
 <main>
-<div class="hero"><div class="wrap">
+<div class="hero"><div class="hero-bg" aria-hidden="true"><span>CORE</span></div><div class="wrap">
   <div>
-    <span class="eyebrow">Processo seletivo · Unidade tática</span>
-    <h1>Seleção de novos integrantes da <span>CORE</span></h1>
+    <div class="hud" aria-hidden="true"><span>Dept. de Polícia Brava</span><span>Unidade tática</span><span class="r">Porte médio / grande</span></div>
+    <span class="eyebrow">Processo seletivo</span>
+    <h1><small>Seleção de novos integrantes da</small><span>CORE</span></h1>
     <p class="lead">A CORE é a unidade tática do Departamento de Polícia Brava, focada nas ações de médio e grande porte da cidade. Este processo seletivo está aberto a jogadores de fora da polícia, com ou sem experiência policial.</p>
     <div class="ctas">
       <a class="btn pri" href="#inscricao">Iniciar inscrição <svg aria-hidden="true"><use href="#i-seta"/></svg></a>
@@ -339,7 +465,7 @@ footer img{width:34px;height:34px}
       <div><dt>Ingresso</dt><dd>Probatório</dd></div>
     </dl>
   </div>
-  <div class="brasao"><img src="/logo-core.png" alt="Brasão da CORE, Departamento de Polícia Brava" width="440" height="440"><div class="mira" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+  <div class="brasao"><div class="radar" aria-hidden="true"></div><img src="/logo-core.png" alt="Brasão da CORE, Departamento de Polícia Brava" width="440" height="440"><div class="mira" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="leitura" aria-hidden="true"><span>ID · CORE-BRV</span><span>REC ●</span></div></div>
 </div></div>
 <div class="faixa-box" aria-hidden="true"><div class="faixa"><div id="faixa"></div></div></div>
 
@@ -350,6 +476,7 @@ footer img{width:34px;height:34px}
     <p class="lead">Ações em andamento, cerco, entrada coordenada e acompanhamento. Veja como a unidade trabalha nas ruas de Brava.</p>
   </div>
   <div class="tela rv" id="tela">
+    <span class="tela-hud" aria-hidden="true"><i>● REC</i><i>CORE · CAM 01</i></span>
     <button type="button" class="capa" id="capaPlay" aria-label="Assistir ao vídeo: descubra o que é ser #EQPCORE, com som">
       <img src="/img/core-compilado.jpg" alt="" loading="lazy" decoding="async">
       <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span>
