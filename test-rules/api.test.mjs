@@ -24,6 +24,8 @@ src = src.replace("request.resource.data.criadoEm == request.time; // hora-apoio
   .replace("return request.time < resource.data.get('prorrogadoEm', resource.data.criadoEm) + duration.value(24, 'h'); // prazo-apoio", "return true;");
 // Edital COT: o horário de envio (serverTimestamp) também não é representável
 src = src.replace("request.resource.data.criadoEm == request.time; // hora-cand", "true;");
+src = src.replace("request.resource.data.em == request.time; // hora-penal", "true;");
+if(/hora-penal/.test(src)) { console.log("ERRO: marcador do Curso Penal não substituído"); process.exit(1); }
 if(/hora-cand/.test(src)) { console.log("ERRO: marcador do edital não substituído"); process.exit(1); }
 if(/-apoio/.test(src.replace(/\/\/ ---------- Apoio/g, ""))) { console.log("ERRO: marcador de horário do apoio não substituído"); process.exit(1); }
 const D = p => `/databases/(default)/documents/${p}`;
@@ -57,6 +59,10 @@ const cont = mock("getAfter", "meta/contadores", { data:{ recrutamento:7 } });
 const blNovo = { nome:"Fulano", motivo:"desrespeito na prova", ate:null, ativo:true, incluidoPor:"Sub", incluidoPorUid:"sub" };
 const met = { leituras:100, escritas:10, bytes:5000, sessoes:2 };
 const erro = { msg:"permission-denied: x", tipo:"firebase", detalhe:"", pagina:"academia", uid:"mil", nome:"Joao", cargo:"Soldado", navegador:"Chrome", versao:"v" };
+const penalReg = o => ({ uid:"mil", nome:"Joao", passaporte:"10", cargo:"Soldado", aprovado:true, situacoes:[{ tipo:"prim" },{ tipo:"multa" }], em:"x", versao:1, ...o });
+const penalMock = o => mock("getAfter", "penal/PqRsTuVwXyZaBcDeFgHi", { data:penalReg(o) });
+const penalConc = o => ({ uid:"mil", nome:"Joao", passaporte:"10", cargo:"Soldado", provaId:"penal", provaTitulo:"Curso Penal", sigla:"PENAL", nota:100, acertosQtd:2, nQuestoes:2, penalId:"PqRsTuVwXyZaBcDeFgHi", aprovadoPor:"", em:"x", ...o });
+const penalCert = o => ({ penalId:"PqRsTuVwXyZaBcDeFgHi", nome:"Joao", passaporte:"10", cargo:"Soldado", provaTitulo:"Curso Penal", sigla:"PENAL", nota:100, acertosQtd:2, nQuestoes:2, aprovadoPor:"", em:"x", ...o });
 const solRk = { uid:"mil", nome:"Joao", provaId:"cfo", status:"corrigida", aprovado:true, acertosQtd:23, nQuestoes:25, duracaoMin:10 };
 const rk = { uid:"mil", nome:"Joao", cargo:"Soldado", provaId:"cfo", provaTitulo:"Prova do Curso CFO", acertos:23, total:25, segundos:600 };
 const solM = d => mock("get", "solicitacoes/r1", { data:{ ...solRk, ...d } });
@@ -283,6 +289,26 @@ const casos = [...casosEdital, ...casosCore, ...casosApoio,
   caso("recrutamento: Sub Comando altera o webhook do canal", "ALLOW", "sub", "create", "config/discordRec", { novo:{ webhook:"x", imagem:true } }),
   caso("recrutamento: NÃO altera a nota junto com a marca de envio", "DENY", "rec", "update", "recrutamentos/r1", { novo:{ ...recr, notaFinal:100 }, atual:recr }),
   caso("recrutamento: militar NÃO mexe no registro", "DENY", "mil", "update", "recrutamentos/r1", { novo:{ ...recr, discordEnviadoEm:"x" }, atual:recr }),
+  // ---------- Curso Penal ----------
+  caso("penal: militar grava o próprio registro aprovado", "ALLOW", "mil", "create", "penal/PqRsTuVwXyZaBcDeFgHi", { novo:penalReg() }),
+  caso("penal: NÃO grava com nome diferente do cadastro", "DENY", "mil", "create", "penal/PqRsTuVwXyZaBcDeFgHi", { novo:penalReg({ nome:"Outro" }) }),
+  caso("penal: NÃO grava em nome de outra pessoa", "DENY", "mil2", "create", "penal/PqRsTuVwXyZaBcDeFgHi", { novo:penalReg() }),
+  caso("penal: NÃO grava reprovado", "DENY", "mil", "create", "penal/PqRsTuVwXyZaBcDeFgHi", { novo:penalReg({ aprovado:false }) }),
+  caso("penal: NÃO grava com 1 situação só", "DENY", "mil", "create", "penal/PqRsTuVwXyZaBcDeFgHi", { novo:penalReg({ situacoes:[{}] }) }),
+  caso("penal: NÃO grava campo estranho", "DENY", "mil", "create", "penal/PqRsTuVwXyZaBcDeFgHi", { novo:penalReg({ admin:true }) }),
+  caso("penal: instrutor lê o registro", "ALLOW", "inst", "get", "penal/PqRsTuVwXyZaBcDeFgHi", { atual:penalReg() }),
+  caso("penal: outro militar NÃO lê", "DENY", "mil2", "get", "penal/PqRsTuVwXyZaBcDeFgHi", { atual:penalReg() }),
+  caso("penal: Sub Comando anula com motivo", "ALLOW", "sub", "update", "penal/PqRsTuVwXyZaBcDeFgHi", { novo:penalReg({ anulada:true, motivoAnulacao:"cola", anuladaPor:"Sub", anuladaPorUid:"sub", anuladaEm:"x" }), atual:penalReg() }),
+  caso("penal: instrutor NÃO anula", "DENY", "inst", "update", "penal/PqRsTuVwXyZaBcDeFgHi", { novo:penalReg({ anulada:true, motivoAnulacao:"cola", anuladaPor:"I", anuladaPorUid:"inst", anuladaEm:"x" }), atual:penalReg() }),
+  caso("penal: dono NÃO altera o registro", "DENY", "mil", "update", "penal/PqRsTuVwXyZaBcDeFgHi", { novo:penalReg({ situacoes:[{a:1},{b:2}] }), atual:penalReg() }),
+  caso("penal: selo junto com o registro aprovado", "ALLOW", "mil", "create", "conclusoes/penal_mil", { novo:penalConc(), mocks:[penalMock()] }),
+  caso("penal: NÃO cria selo de registro alheio", "DENY", "mil", "create", "conclusoes/penal_mil", { novo:penalConc(), mocks:[penalMock({ uid:"mil2" })] }),
+  caso("penal: NÃO cria selo de registro anulado", "DENY", "mil", "create", "conclusoes/penal_mil", { novo:penalConc(), mocks:[penalMock({ anulada:true })] }),
+  caso("penal: NÃO usa o registro penal para selo de outro curso", "DENY", "mil", "create", "conclusoes/cfo_mil", { novo:penalConc({ provaId:"cfo" }), mocks:[penalMock()] }),
+  caso("penal: certificado junto com o registro", "ALLOW", "mil", "create", "certificados/GIP-PQRS-TUVW-XYZA", { novo:penalCert(), mocks:[penalMock()] }),
+  caso("penal: certificado NÃO aceita nota inventada", "DENY", "mil", "create", "certificados/GIP-PQRS-TUVW-XYZA", { novo:penalCert({ nota:90 }), mocks:[penalMock()] }),
+  caso("penal: certificado NÃO aceita código que não bate", "DENY", "mil", "create", "certificados/GIP-ZZZZ-TUVW-XYZA", { novo:penalCert(), mocks:[penalMock()] }),
+  caso("penal: certificado NÃO sai para outra pessoa", "DENY", "mil2", "create", "certificados/GIP-PQRS-TUVW-XYZA", { novo:penalCert(), mocks:[penalMock()] }),
 ];
 const r = await fetch("https://firebaserules.googleapis.com/v1/projects/sistema-gip:test", { method:"POST",
   headers:{ Authorization:`Bearer ${token}`, "Content-Type":"application/json", "x-goog-user-project":"sistema-gip" },

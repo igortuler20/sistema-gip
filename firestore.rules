@@ -380,12 +380,39 @@ service cloud.firestore {
       allow create, update: if logado()
         && request.resource.data.uid == request.auth.uid
         && cid == request.resource.data.provaId + '_' + request.auth.uid
-        && request.resource.data.solicitacaoId is string
-        && getAfter(solPath(request.resource.data.solicitacaoId)).data.uid == request.auth.uid
-        && getAfter(solPath(request.resource.data.solicitacaoId)).data.provaId == request.resource.data.provaId
-        && getAfter(solPath(request.resource.data.solicitacaoId)).data.status == 'corrigida'
-        && getAfter(solPath(request.resource.data.solicitacaoId)).data.aprovado == true;
+        && ((request.resource.data.get('solicitacaoId', null) is string
+            && getAfter(solPath(request.resource.data.solicitacaoId)).data.uid == request.auth.uid
+            && getAfter(solPath(request.resource.data.solicitacaoId)).data.provaId == request.resource.data.provaId
+            && getAfter(solPath(request.resource.data.solicitacaoId)).data.status == 'corrigida'
+            && getAfter(solPath(request.resource.data.solicitacaoId)).data.aprovado == true)
+          ||
+          // Curso Penal: o selo nasce junto com o registro aprovado do simulador
+          (request.resource.data.provaId == 'penal' && request.resource.data.get('penalId', null) is string
+            && getAfter(penalPath(request.resource.data.penalId)).data.uid == request.auth.uid
+            && getAfter(penalPath(request.resource.data.penalId)).data.aprovado == true
+            && getAfter(penalPath(request.resource.data.penalId)).data.get('anulada', false) == false));
       allow delete: if equipe() && meuRank() >= 6;
+    }
+
+    // ---------- Academia: Curso Penal (simulador do MDT) ----------
+    // A correção das 2 situações finais roda no navegador (é um simulador interativo).
+    // Fica gravado o registro completo (situações e respostas) para a GIP conferir;
+    // Comando e Sub Comando podem anular. O nome e o ID vêm do próprio cadastro.
+    function penalPath(id) { return /databases/$(database)/documents/penal/$(id); }
+    match /penal/{pid} {
+      allow read: if logado() && (resource.data.uid == request.auth.uid || prof());
+      allow create: if ativo()
+        && request.resource.data.keys().hasOnly(['uid','nome','passaporte','cargo','aprovado','situacoes','em','versao'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.nome == eu().nome && request.resource.data.passaporte == eu().passaporte
+        && request.resource.data.aprovado == true
+        && request.resource.data.situacoes is list && request.resource.data.situacoes.size() == 2
+        && request.resource.data.em == request.time; // hora-penal
+      allow update: if equipe() && meuRank() >= 6
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['anulada','motivoAnulacao','anuladaPor','anuladaPorUid','anuladaEm'])
+        && request.resource.data.anulada == true && request.resource.data.anuladaPorUid == request.auth.uid
+        && request.resource.data.motivoAnulacao is string && request.resource.data.motivoAnulacao.size() >= 3;
+      allow delete: if false;
     }
 
     // ---------- Academia: certificados (consulta pública pelo código) ----------
@@ -399,12 +426,25 @@ service cloud.firestore {
         && d.nome == s.nome && d.passaporte == s.passaporte && d.provaTitulo == s.provaTitulo
         && d.acertosQtd == s.acertosQtd && d.nQuestoes == s.nQuestoes;
     }
+    function certPenalOk(cod, d) {
+      let p = getAfter(penalPath(d.penalId)).data;
+      return cod.matches('^GIP-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$')
+        && d.penalId.upper().matches('^' + cod.replace('GIP-', '').replace('-', '') + '.*')
+        && p.uid == request.auth.uid && p.aprovado == true
+        && d.nome == p.nome && d.passaporte == p.passaporte && d.provaTitulo == 'Curso Penal'
+        && d.acertosQtd == 2 && d.nQuestoes == 2 && d.nota == 100;
+    }
     match /certificados/{cod} {
       allow get: if true;
       allow list: if false;
-      allow create: if logado() && request.resource.data.solicitacaoId is string
-        && request.resource.data.keys().hasOnly(['solicitacaoId','nome','passaporte','cargo','provaTitulo','sigla','nota','acertosQtd','nQuestoes','aprovadoPor','em'])
-        && certOk(cod, request.resource.data);
+      allow create: if logado() && (
+        (request.resource.data.get('solicitacaoId', null) is string
+          && request.resource.data.keys().hasOnly(['solicitacaoId','nome','passaporte','cargo','provaTitulo','sigla','nota','acertosQtd','nQuestoes','aprovadoPor','em'])
+          && certOk(cod, request.resource.data))
+        ||
+        (request.resource.data.get('penalId', null) is string
+          && request.resource.data.keys().hasOnly(['penalId','nome','passaporte','cargo','provaTitulo','sigla','nota','acertosQtd','nQuestoes','aprovadoPor','em'])
+          && certPenalOk(cod, request.resource.data)));
       allow update: if false;
       allow delete: if equipe() && meuRank() >= 6;
     }

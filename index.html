@@ -1071,7 +1071,7 @@ async function backupCompleto(prog){
   const emLotes = async (lista, fn, n = 8) => { for(let i = 0; i < lista.length; i += n) await Promise.all(lista.slice(i, i+n).map(fn)); };
   prog("Configurações…");
   for(const [c, id] of [["meta","setup"],["meta","contadores"],["config","recrutamento"],["config","academia"],["config","discordRec"],["config","discord"],["config","aula"]]) await lerDoc(c, id);
-  for(const c of ["users","ids","blacklist","recrutamentos","conclusoes","progresso","tentativas","ranking","logs","metricas","erros"]){
+  for(const c of ["users","ids","blacklist","recrutamentos","conclusoes","penal","progresso","tentativas","ranking","logs","metricas","erros"]){
     prog(`Lendo ${c}…`); await lerColecao(c);
   }
   prog("Cursos e conteúdos…");
@@ -2414,10 +2414,13 @@ function acadRenderRanking(body){
 
 /* ---------- Tela principal ---------- */
 function renderAcademia(c){
+  if(S.acad.tab==="penal" && $("#penalFrame") && !S.acad._penalRedesenhar) return;
+  S.acad._penalRedesenhar = false;
   const p = S.perfil, mil = ehMilitar(p), gerir = !mil && PERMS_ACAD.gerir(p.cargo), prof = !mil && PERMS_ACAD.aplicar(p.cargo);
   const pend = S.acad.solic.filter(s => s.status==="pendente").length;
   const tabs = [["conteudo","📘 Conteúdos de estudo", S.acad.lista.filter(x => gerir || x.publicado).length],
-                ["provas","📝 Provas", S.acad.provas.filter(x => x.ativa || gerir).length]];
+                ["provas","📝 Provas", S.acad.provas.filter(x => x.ativa || gerir).length],
+                ["penal","⚖️ Curso Penal"]];
   const vivas = (S.acad.aulas || []).filter(aulaViva).length;
   tabs.push(["aula","🎥 Sala de aula", vivas || undefined, vivas ? "alert" : ""]);
   tabs.push(["ranking","🏆 Ranking"]);
@@ -2445,7 +2448,104 @@ function renderAcademia(c){
   const bi = $("#acBusca");
   if(bi) bi.oninput = () => { S.acad.busca = bi.value; const pos = bi.selectionStart; render(); const nb=$("#acBusca"); nb.focus(); nb.setSelectionRange(pos,pos); };
   const body = $("#acBody");
-  ({conteudo:acadRenderConteudos, provas:acadRenderProvas, solicitacoes:acadRenderSolicitacoes, aula:acadRenderAula, ranking:acadRenderRanking, estatisticas:acadRenderEstatisticas, gerir:acadRenderGerir, cargos:acadRenderCargos})[S.acad.tab](body);
+  ({penal:acadRenderPenal, conteudo:acadRenderConteudos, provas:acadRenderProvas, solicitacoes:acadRenderSolicitacoes, aula:acadRenderAula, ranking:acadRenderRanking, estatisticas:acadRenderEstatisticas, gerir:acadRenderGerir, cargos:acadRenderCargos})[S.acad.tab](body);
+}
+
+/* =====================================================================
+   CURSO PENAL — tutorial do MDT em missões + 2 situações finais.
+   O simulador roda em /curso-penal.html (iframe). Ao aprovar, ele avisa
+   esta página, que grava o registro, o selo e o certificado.
+   ===================================================================== */
+const PENAL_TIPOS = { prim:"Prisão · réu primário", reinc:"Prisão · já tem ficha", noite:"Prisão · madrugada sem advogado", bopend:"Prisão · com B.O. pendente", absent:"Prisão · advogado não chegou", multa:"Multa" };
+const penalCert = c => ({ id:c.penalId, penal:true, aprovado:true, provaTitulo:"Curso Penal", nome:c.nome, passaporte:c.passaporte, cargo:c.cargo||"", acertosQtd:2, nQuestoes:2, corrigidoEm:c.em, aprovadoPor:"" });
+function acadRenderPenal(body){
+  const p = S.perfil, uid = auth.currentUser.uid, prof = !ehMilitar(p) && PERMS_ACAD.aplicar(p.cargo);
+  const meu = concluiu(uid, "penal"), treino = S.acad._penalTreino;
+  const lista = prof ? S.acad.conclusoes.filter(c => c.provaId === "penal").sort((a,z) => tsMs(z.em)-tsMs(a.em)) : [];
+  body.innerHTML = `
+    ${meu && !treino ? `<div class="card" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+      <div style="font-size:38px">⚖️</div><div style="flex:1;min-width:220px"><h3 style="margin:0">Curso Penal concluído</h3>
+      <div class="muted">Aprovado em ${fmtHora(meu.em)} · as duas situações finais corretas.</div></div>
+      <button class="btn primary" id="pnCert">🏅 Ver certificado</button><button class="btn" id="pnTreino">Refazer como treino</button></div>`
+    : `<div class="card" style="padding:0;overflow:hidden"><iframe id="penalFrame" src="/curso-penal.html" title="Curso Penal" style="display:block;width:100%;height:min(1000px,calc(100vh - 120px));min-height:640px;border:0;background:#04070d"></iframe></div>
+      ${meu ? `<p class="muted" style="font-size:12px;margin-top:8px">Você já concluiu o curso. Se aprovar de novo, o selo e o certificado são reemitidos com a data nova. <a href="#" id="pnVoltar">Voltar ao certificado</a></p>` : `<p class="muted" style="font-size:12px;margin-top:8px">Faça o tutorial e as duas situações finais. Acertando as duas, o selo <b>PENAL</b> aparece no seu cadastro e o certificado é emitido aqui.</p>`}`}
+    ${prof ? `<div class="card" style="margin-top:16px"><h3 style="margin-top:0">Concluíram o Curso Penal <span class="muted" style="font-size:14px">(${lista.length})</span></h3>
+      <p class="muted" style="font-size:12px;margin:-4px 0 10px">A correção das situações roda no simulador. Abra o registro para ver o que cada um respondeu.${rankOf(p.cargo) >= 6 ? " Comando e Sub Comando podem anular." : ""}</p>
+      ${lista.length ? `<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Nome</th><th>ID</th><th>Cargo</th><th>Concluído em</th><th></th></tr></thead><tbody>
+      ${lista.map(c => `<tr><td>${esc(c.nome)}</td><td>${esc(c.passaporte)}</td><td>${esc(c.cargo||"—")}</td><td>${fmtHora(c.em)}</td><td style="text-align:right;white-space:nowrap"><button class="btn sm" data-pnver="${esc(c.id)}">Ver registro</button>${rankOf(p.cargo) >= 6 ? ` <button class="btn sm bad" data-pnanular="${esc(c.id)}">Anular</button>` : ""}</td></tr>`).join("")}</tbody></table></div>`
+      : `<div class="empty muted">Ninguém concluiu ainda.</div>`}</div>` : ""}`;
+  const redesenha = () => { S.acad._penalRedesenhar = true; render(); };
+  if($("#pnCert")) $("#pnCert").onclick = () => certificado(penalCert(meu));
+  if($("#pnTreino")) $("#pnTreino").onclick = () => { S.acad._penalTreino = true; redesenha(); };
+  if($("#pnVoltar")) $("#pnVoltar").onclick = e => { e.preventDefault(); S.acad._penalTreino = false; redesenha(); };
+  body.querySelectorAll("[data-pnver]").forEach(b => b.onclick = () => penalVerRegistro(lista.find(c => c.id === b.dataset.pnver)));
+  body.querySelectorAll("[data-pnanular]").forEach(b => b.onclick = () => penalAnular(lista.find(c => c.id === b.dataset.pnanular), redesenha));
+}
+async function penalRegistrar(situacoes, origem){
+  const p = S.perfil, uid = auth.currentUser.uid;
+  const limpo = (Array.isArray(situacoes) ? situacoes : []).slice(0, 2).map(x => JSON.parse(JSON.stringify(x || {})));
+  if(limpo.length !== 2) return origem.postMessage({ tipo:"gip-penal-erro", msg:"resultado incompleto." }, location.origin);
+  try{
+    const ref = doc(collection(db, "penal"));
+    const base = { nome:p.nome, passaporte:p.passaporte, cargo:p.cargo||"" };
+    const sc = { ...base, id:ref.id, penal:true, aprovado:true, provaTitulo:"Curso Penal", acertosQtd:2, nQuestoes:2, aprovadoPor:"", corrigidoEm:Date.now() };
+    const b = writeBatch(db);
+    b.set(ref, { uid, ...base, aprovado:true, situacoes:limpo, em:serverTimestamp(), versao:1 });
+    b.set(doc(db, "conclusoes", "penal_"+uid), { uid, ...base, provaId:"penal", provaTitulo:"Curso Penal", sigla:"PENAL", nota:100, acertosQtd:2, nQuestoes:2, penalId:ref.id, aprovadoPor:"", em:serverTimestamp() });
+    b.set(doc(db, "certificados", codigoCert(sc)), { penalId:ref.id, ...base, provaTitulo:"Curso Penal", sigla:"PENAL", nota:100, acertosQtd:2, nQuestoes:2, aprovadoPor:"", em:serverTimestamp() });
+    await b.commit();
+    origem.postMessage({ tipo:"gip-penal-salvo" }, location.origin);
+    toast("🎓 Curso Penal concluído! O selo já aparece no seu cadastro.");
+    certificado(sc);
+  }catch(e){ origem.postMessage({ tipo:"gip-penal-erro", msg:errMsg(e) }, location.origin); }
+}
+addEventListener("message", e => {
+  const f = $("#penalFrame");
+  if(e.origin !== location.origin || !f || e.source !== f.contentWindow || !e.data || e.data.tipo !== "gip-penal") return;
+  if(!auth.currentUser || !S.perfil) return;
+  penalRegistrar(e.data.situacoes, e.source);
+});
+async function penalVerRegistro(c){
+  if(!c) return;
+  let r = null; try{ const d = await getDoc(doc(db, "penal", c.penalId)); r = d.exists() ? d.data() : null; }catch(e){ return toast("Não foi possível abrir: "+errMsg(e), true); }
+  if(!r) return toast("Registro não encontrado.", true);
+  const dinheiro = n => "R$ " + Number(n||0).toLocaleString("pt-BR");
+  const adv = { present:"presente (9001)", absent:"não chegou em 5 min", night:"nenhum (madrugada)", none:"não precisa", called:"chamado" };
+  const m = modal(`<h3>⚖️ Curso Penal · ${esc(r.nome)}</h3><p class="muted">ID ${esc(r.passaporte)} · ${fmtHora(r.em)}</p>
+    ${r.anulada ? `<div class="msg err" style="margin-top:10px">⛔ Anulado por ${esc(r.anuladaPor||"")}: ${esc(r.motivoAnulacao||"")}</div>` : ""}
+    ${(r.situacoes||[]).map((x,i) => `<div class="card" style="margin-top:12px"><b>Situação ${i+1} · ${esc(PENAL_TIPOS[x.tipo]||x.tipo)}</b>
+      <div class="muted" style="font-size:13px;margin:4px 0 8px">Suspeito: ${esc(x.pessoa||"")} (${esc(x.passaporte)}) · ${esc(x.hora||"")}${x.acordo ? " · acordo de "+x.acordo+"%" : ""}${(x.boPendente||[]).length ? " · tinha B.O. pendente" : ""}</div>
+      <table class="tbl"><thead><tr><th></th><th>Esperado</th><th>Respondido</th></tr></thead><tbody>
+      <tr><td>Pessoa</td><td>${esc(x.passaporte)}</td><td>${esc(x.resposta?.passaporte ?? "—")}</td></tr>
+      <tr><td>${x.tipo==="multa"?"Infrações":"Crimes"}</td><td>${esc((x.crimes||[]).join(", "))}</td><td>${esc((x.resposta?.crimes||[]).join(", "))}</td></tr>
+      ${x.tipo!=="multa" ? `<tr><td>Advogado</td><td>${esc(adv[x.advogado]||x.advogado)}</td><td>${esc(adv[x.resposta?.advogado]||x.resposta?.advogado||"—")}</td></tr>
+      <tr><td>Réu Primário</td><td>${x.tipo==="prim"||x.tipo==="bopend" ? "sim" : x.tipo==="reinc" ? "não" : "—"}</td><td>${x.resposta?.reuPrimario ? "sim" : "não"}</td></tr>
+      <tr><td>Sentença</td><td>${x.esperado?.meses ?? 0} meses</td><td>${x.resposta?.meses ?? 0} meses</td></tr>` : ""}
+      <tr><td>Multa</td><td>${dinheiro(x.esperado?.multa)}</td><td>${dinheiro(x.resposta?.multa)}</td></tr></tbody></table></div>`).join("")}
+    <div class="foot"><button class="btn" id="cancel">Fechar</button></div>`);
+  m.querySelector(".modal").style.maxWidth = "720px";
+  $("#cancel",m).onclick = () => m.remove();
+}
+function penalAnular(c, depois){
+  if(!c) return;
+  const m = modal(`<h3>⛔ Anular Curso Penal de ${esc(c.nome)}</h3><p class="muted" style="margin:6px 0 12px">ID ${esc(c.passaporte)} · concluído em ${fmtHora(c.em)}</p>
+    <div class="msg warn" style="font-size:12px">O selo PENAL sai do cadastro e o certificado deixa de valer. O registro fica guardado com o motivo, e a pessoa pode refazer o curso.</div>
+    <div class="field" style="margin-top:12px"><label>Motivo</label><textarea class="input" id="aMot" rows="3" maxlength="300"></textarea></div><div id="aMsg"></div>
+    <div class="foot"><button class="btn" id="cancel">Cancelar</button><button class="btn bad" id="conf">Anular</button></div>`);
+  $("#cancel",m).onclick = () => m.remove();
+  $("#conf",m).onclick = async () => {
+    const mot = $("#aMot",m).value.trim();
+    if(mot.length < 3) return $("#aMsg",m).innerHTML = `<div class="msg err" style="font-size:12px;margin-top:8px">Escreva o motivo.</div>`;
+    const bt = $("#conf",m); bt.disabled = true; bt.textContent = "Anulando…";
+    try{
+      const b = writeBatch(db);
+      b.update(doc(db, "penal", c.penalId), { anulada:true, motivoAnulacao:mot, anuladaPor:S.perfil.nome, anuladaPorUid:auth.currentUser.uid, anuladaEm:serverTimestamp() });
+      b.delete(doc(db, "conclusoes", c.id));
+      b.delete(doc(db, "certificados", codigoCert({ id:c.penalId })));
+      await b.commit();
+      m.remove(); toast("Curso Penal anulado."); depois();
+    }catch(e){ bt.disabled = false; bt.textContent = "Anular"; $("#aMsg",m).innerHTML = `<div class="msg err" style="font-size:12px;margin-top:8px">${esc(errMsg(e))}</div>`; }
+  };
 }
 
 const visTexto = c => !c.publicado ? "Oculto" : (c.paraTodas ? "Todos os cargos" : (c.patentes||[]).join(", ") || "Ninguém");
@@ -3363,7 +3463,7 @@ async function certificado(s){
   g.fillStyle = "#ffffff"; g.font = F(700,58); g.fillText((s.provaTitulo||"").toUpperCase(), W/2, 990);
   g.fillStyle = "#dbe3f0"; g.font = F(400,30,"Inter");
   const dtA = new Date(tsMs(s.corrigidoEm) || tsMs(s.enviadoEm) || Date.now());
-  g.fillText(`com aproveitamento de ${notaPct(s)}% (${s.acertosQtd} de ${s.nQuestoes} questões)`, W/2, 1046);
+  g.fillText(s.penal ? `resolvendo corretamente as ${s.nQuestoes} situações finais no simulador do MDT` : `com aproveitamento de ${notaPct(s)}% (${s.acertosQtd} de ${s.nQuestoes} questões)`, W/2, 1046);
   g.fillText(`em ${dtA.toLocaleDateString("pt-BR",{day:"2-digit",month:"long",year:"numeric"})}.`, W/2, 1088);
   // Selo
   const sx = W-300, sy = H-330;
@@ -3377,7 +3477,7 @@ async function certificado(s){
   // Assinaturas
   const ass = (x, nome, cargo) => { g.strokeStyle = "rgba(192,199,209,.7)"; g.lineWidth = 2; g.beginPath(); g.moveTo(x-230,1172); g.lineTo(x+230,1172); g.stroke();
     g.fillStyle = "#ffffff"; g.font = F(700,34); g.fillText(nome, x, 1212); g.fillStyle = "#9fb3d6"; g.font = F(500,24,"Inter"); g.fillText(cargo, x, 1244); };
-  ass(560, (s.aprovadoPor||"Instrutor GIP").toUpperCase(), "Instrutor responsável");
+  ass(560, s.penal ? "SIMULADOR DO MDT" : (s.aprovadoPor||"Instrutor GIP").toUpperCase(), s.penal ? "Avaliação automática" : "Instrutor responsável");
   ass(1180, "COMANDO GIP", "Grupamento de Instrução Policial");
   // Rodapé
   g.fillStyle = "#6f86ad"; g.font = F(500,22,"Inter");
