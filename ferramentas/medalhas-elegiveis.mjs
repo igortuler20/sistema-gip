@@ -31,8 +31,9 @@ const diaBR = d => d instanceof Date ? new Date(d.getTime() - 3*3600e3).toISOStr
 const horaBR = d => d instanceof Date ? new Date(d.getTime() - 3*3600e3).getUTCHours() : -1;
 const conta = (L, f) => { const m = {}; L.forEach(x => { const k = f(x); if(k != null && k !== "") m[k] = (m[k] || 0) + 1; }); return m; };
 
-const [users, recs, sols, aulas, apoios, ranking] = await Promise.all(["users","recrutamentos","solicitacoes","aulas","apoios","ranking"].map(todos));
-[["users",users],["recrutamentos",recs],["solicitacoes",sols],["aulas",aulas],["apoios",apoios],["ranking",ranking]].forEach(([n, L]) => chaves(n, L));
+const [users, recs0, sols, aulas, apoios, ranking] = await Promise.all(["users","recrutamentos","solicitacoes","aulas","apoios","ranking"].map(todos));
+const recs = recs0.filter(r => !r.excluido).map(r => ({ ...r, recrutadorUid: r.aplicadorUid }));
+[["users",users],["recrutamentos",recs0],["solicitacoes",sols],["aulas",aulas],["apoios",apoios],["ranking",ranking]].forEach(([n, L]) => chaves(n, L));
 const nome = uid => { const u = users.find(x => x._id === uid); return u ? `${u.nome} (${u.cargo || u.patente || "—"})` : uid; };
 const graus = (n, lim) => lim.filter(x => n >= x).length;
 
